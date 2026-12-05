@@ -1,0 +1,461 @@
+name: Public crystalline baseline verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/joint-height.yml'
+
+permissions:
+  contents: read
+
+# Each job gets its own GitHub-hosted runner and six-hour execution budget.
+# Only workflow logic is changed; the research integration and audit targets
+# are retained. The legacy cache prefix is intentionally kept for restoration.
+jobs:
+  verify_complete:
+    name: Joint height propagation and verified regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      STAGE: complete
+    steps: &verification_steps
+      - name: Record job start
+        run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h
+
+      - name: Checkout verification repository
+        uses: actions/checkout@v4
+
+      - name: Extract research package
+        run: |
+          mkdir -p candidate
+          unzip crystalline_integration_v4.zip -d candidate
+          sha256sum crystalline_integration_v4.zip
+
+      - name: Download pinned GRH repository
+        run: |
+          git init upstream
+          git -C upstream remote add origin https://github.com/lsernau/grh-lean.git
+          git -C upstream fetch --depth 1 origin 72fead102f663d5c7a407964a13dc0cf9d977207
+          git -C upstream checkout --detach FETCH_HEAD
+          git -C upstream rev-parse HEAD
+          test "$(git -C upstream rev-parse HEAD)" = 72fead102f663d5c7a407964a13dc0cf9d977207
+
+      - name: Install Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare research integration
+        run: |
+          DEST=upstream/grh-compact/src/New/Selmer
+          cp candidate/*.lean "$DEST/"
+          python - "$DEST/LocalLossInterface.lean" <<'PYTHON'
+          from pathlib import Path
+          import sys
+
+          p = Path(sys.argv[1])
+          src = p.read_text(encoding="utf-8")
+          edits = [
+              ("{Γ : Type*}", "{Γ : Type}"),
+              ("∀ s, IsWeilPair (toGp s) 0",
+               "∀ s : Γ, IsWeilPair (𝒥.toGp s) 0"),
+              ("LocalLossProvider D ℓ (_root_.loss D ℓ) := by\n  intro",
+               "LocalLossProvider D ℓ (_root_.loss D ℓ) := by\n  unfold LocalLossProvider\n  intro"),
+          ]
+          for old, new in edits:
+              if src.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one patch anchor: {old!r}")
+              src = src.replace(old, new, 1)
+          p.write_text(src, encoding="utf-8")
+          PYTHON
+          sha256sum "$DEST/LocalLossInterface.lean"
+          rm "$DEST/OnePlaceDefectSharp.lean"
+          python candidate/generate_local.py upstream --out "$DEST/OnePlaceDefectSharp.lean"
+          python candidate/generate_consumers.py upstream --out "$DEST/CrystallineConsumers.lean"
+          python - "$DEST/CrystallineConsumers.lean" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          import re
+
+          p = Path(sys.argv[1])
+          src = p.read_text(encoding="utf-8")
+
+          def replace_once(old, new):
+              global src
+              if src.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one consumer patch anchor: {old!r}; got {src.count(old)}")
+              src = src.replace(old, new, 1)
+
+          # Isolate opens of the three source modules, instead of accumulating them.
+          replace_once(
+              "open Module CoeffRing ENNReal Filter Finset Fintype Function Lift Matrix NeZero NumberField\n"
+              "  Polynomial Matrix.Module\nnamespace SharpCrystalline\nsection Ribet\n",
+              "namespace SharpCrystalline\nsection Ribet\n"
+              "open Module CoeffRing ENNReal Filter Finset Fintype Function Lift Matrix NeZero NumberField\n"
+              "  Polynomial Matrix.Module\n")
+          replace_once(
+              "end Ribet\n\nopen Polynomial Fintype Module Filter Isotypic Real LinearMap LevelPlaces.LevelForm Submodule IsApt\n"
+              "  NeZero PadicInt Units\n",
+              "end Ribet\n\nsection Denominator\n"
+              "open Polynomial Fintype Module Filter Isotypic Real LinearMap LevelPlaces.LevelForm Submodule IsApt\n"
+              "  NeZero PadicInt Units\n"
+              "attribute [-simp] map_eq_zero nsmul_eq_mul Pi.smul_apply\n")
+          replace_once("theorem denominatorLe_rowBudget_with_loss ",
+                       "set_option maxHeartbeats 12000000 in\ntheorem denominatorLe_rowBudget_with_loss ")
+          replace_once("\nopen Submodule Data Polynomial Multiset Finset Real\n",
+                       "\nend Denominator\n\nsection Fit\nopen Submodule Data Polynomial Multiset Finset Real\n")
+          replace_once("\nend SharpCrystalline\n", "\nend Fit\nend SharpCrystalline\n")
+          # Explicit disambiguation, no change to the intended real-valued formula.
+          src, n_log = re.subn(r"(?<![\w.])log (ℓ|l)\b", r"Real.log \1", src)
+          if n_log != 6:
+              raise SystemExit(f"Unexpected count of unqualified log applications: {n_log}; expected 6")
+          replace_once("eval (1 : EllAdicIntegers) _ = 1", "Polynomial.eval (1 : EllAdicIntegers) _ = 1")
+          p.write_text(src, encoding="utf-8")
+          print(f"Restored consumer proof context; qualified {n_log} real logarithms and polynomial evaluation.")
+          PYTHON
+          sha256sum "$DEST/CrystallineConsumers.lean"
+
+          # Proof-only adapter fixes against pinned Mathlib; leave research ZIP unchanged.
+          python - "$DEST/CrystallineDataBridge.lean" <<'PYTHON'
+          from pathlib import Path
+          import sys
+
+          p = Path(sys.argv[1])
+          src = p.read_text(encoding="utf-8")
+          edits = [
+              ("log_mono .refl hp.out.one_lt he",
+               "Nat.log_mono_right he"),
+              ("log_mono .refl hp.out.one_lt (by omega)",
+               "Nat.log_mono_right (by omega)"),
+              ("          (11 : NNReal)*(μ*(a+1)+R*(W+1)) ≤\n"
+               "              11*((R : NNReal)*((D.m : NNReal)/D.k)*(a+1)+R*(W+1)) := by gcongr\n"
+               "          _ = _ := by ring",
+               "          _ ≤ 11*((R : NNReal)*((D.m : NNReal)/D.k)*(a+1)+R*(4*(D.t : NNReal)+1)) := by\n"
+               "            gcongr\n"
+               "          _ = _ := by\n"
+               "            have hW : (W : NNReal) = 4 * (D.t : NNReal) := by\n"
+               "              change ((4 * D.t : ℕ) : NNReal) = 4 * (D.t : NNReal)\n"
+               "              push_cast <;> rfl\n"
+               "            simp only [Nat.cast_add, hW] <;> ring"),
+          ]
+          for old, new in edits:
+              if src.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one DataBridge patch anchor: {old!r}")
+              src = src.replace(old, new, 1)
+          p.write_text(src, encoding="utf-8")
+          PYTHON
+          sha256sum "$DEST/CrystallineDataBridge.lean"
+
+          # Elaborate the generated local proof without changing its statement.
+          python - "$DEST/OnePlaceDefectSharp.lean" <<'PYTHON'
+          from pathlib import Path
+          import sys
+
+          p = Path(sys.argv[1])
+          src = p.read_text(encoding="utf-8")
+          edits = [
+              ("by cases c <;> simp [x, D.t_odd.pos]",
+               "by cases c <;> simp [x, D.t_odd.pos] <;> omega", 2),
+              ("        exact annihilator_fits hx.1 hx.2",
+               "        have hfit := annihilator_fits (R := finrank O (L c))\n"
+               "          (A := 3*D.r^2*((D.r+D.t)*D.r+1)^2+150*(localEta D+localWidth D+1)) hx.1 hx.2\n"
+               "        simpa [localEta, localWidth, Nat.cast_mul, Nat.mul_assoc, mul_assoc] using hfit", 1),
+              ("  calc\n    _ ≤ 𝒥.toGp.range.index * ↑(finrank O (L c).tateDual * (crystallineLossCandidate D ℓ / x)) := by",
+               "  let crystallineDualBound : NNReal := (finrank O (L c).tateDual : NNReal) * (crystallineLossCandidate D ℓ / x)\n"
+               "  let crystallineRankBound : NNReal := (finrank O (L c) : NNReal) * (crystallineLossCandidate D ℓ / x)\n"
+               "  calc\n"
+               "    _ ≤ 𝒥.toGp.range.index * (↑crystallineDualBound : ENNReal) := by", 1),
+              ("    _ = 𝒥.toGp.range.index * ↑(finrank O (L c) * (crystallineLossCandidate D ℓ / x)) := by\n"
+               "      simp [finrank_linearMap_self]\n"
+               "    _ ≤ _ := by gcongr <;> exact crystallineLossCandidate_le_proposedLoss D ℓ",
+               "    _ = 𝒥.toGp.range.index * (↑crystallineRankBound : ENNReal) := by\n"
+               "      simp [crystallineDualBound, crystallineRankBound, finrank_linearMap_self]\n"
+               "    _ ≤ _ := by\n"
+               "      have hbound : crystallineRankBound ≤ (finrank O (L c) : NNReal) * (proposedLoss D ℓ / x) := by\n"
+               "        dsimp only [crystallineRankBound]\n"
+               "        exact _root_.mul_le_mul_right (_root_.div_le_div_of_nonneg_right (crystallineLossCandidate_le_proposedLoss D ℓ) (by positivity : 0 ≤ (x : NNReal))) _\n"
+               "      exact _root_.mul_le_mul_right (ENNReal.coe_le_coe.mpr hbound) _", 1),
+          ]
+          for old, new, count in edits:
+              if src.count(old) != count:
+                  raise SystemExit(f"Expected {count} local patch anchors: {old!r}; got {src.count(old)}")
+              src = src.replace(old, new)
+          p.write_text(src, encoding="utf-8")
+          PYTHON
+          sha256sum "$DEST/OnePlaceDefectSharp.lean"
+          cp extensions/CrystallineUniformCertificates.lean "$DEST/"
+          sha256sum "$DEST/CrystallineUniformCertificates.lean"
+          cp extensions/CrystallineWeightedBudget.lean "$DEST/"
+          sha256sum "$DEST/CrystallineWeightedBudget.lean"
+          cp extensions/CrystallineTransitionLower.lean "$DEST/"
+          sha256sum "$DEST/CrystallineTransitionLower.lean"
+          cp extensions/CrystallineWeightedUpper.lean "$DEST/"
+          sha256sum "$DEST/CrystallineWeightedUpper.lean"
+          cp extensions/CrystallineExceptionCounting.lean "$DEST/"
+          sha256sum "$DEST/CrystallineExceptionCounting.lean"
+          cp extensions/CrystallineMertensCore.lean "$DEST/"
+          sha256sum "$DEST/CrystallineMertensCore.lean"
+          cp extensions/CrystallineMertensInterval.lean "$DEST/"
+          sha256sum "$DEST/CrystallineMertensInterval.lean"
+          cp extensions/CrystallineTransitionAggregate.lean "$DEST/"
+          sha256sum "$DEST/CrystallineTransitionAggregate.lean"
+          cp extensions/CrystallineJointHeight.lean "$DEST/"
+          sha256sum "$DEST/CrystallineJointHeight.lean"
+
+      - name: Prepare Mathlib
+        working-directory: upstream/grh-compact
+        run: |
+          lean --version
+          lake exe cache get
+          rm -rf "$HOME/.cache/mathlib"
+          df -h
+
+      - name: Set build cache key
+        id: cache-key
+        env:
+          PACKAGE_HASH: ${{ hashFiles('crystalline_integration_v4.zip') }}
+        run: |
+          test -n "$PACKAGE_HASH"
+          BASE="public-crystalline-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS:-ubuntu}-72fead102f663d5c7a407964a13dc0cf9d977207-${PACKAGE_HASH}"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "prefix=${BASE}-consumers-v3" >> "$GITHUB_OUTPUT"
+          echo "staged=${BASE}-consumers-v3-staged-v1" >> "$GITHUB_OUTPUT"
+
+      - name: Restore previously compiled upstream modules
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream/grh-compact/.lake/build
+          fail-on-cache-miss: false
+          key: ${{ steps.cache-key.outputs.staged }}-joint-height-v1
+          restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-47366984026-1
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
+            ${{ steps.cache-key.outputs.staged }}-transition-aggregate-v1
+            ${{ steps.cache-key.outputs.staged }}-mertens-interval-v1
+            ${{ steps.cache-key.outputs.staged }}-mertens-core-v1
+            ${{ steps.cache-key.outputs.staged }}-exception-counting-v1
+            ${{ steps.cache-key.outputs.staged }}-
+
+      - name: Report restored checkpoint
+        env:
+          MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        run: |
+          echo "Restored cache: ${MATCHED_KEY:-NONE}"
+          du -sh upstream/grh-compact/.lake/build || true
+          if [ -z "$MATCHED_KEY" ]; then
+            echo 'Cold start: building upstream dependency closure.'
+          fi
+
+      - name: Verify Lean target with checkpoint time reserve
+        id: build
+        working-directory: upstream/grh-compact
+        run: |
+          set -o pipefail
+          case "$STAGE" in
+            local) target=New.Selmer.CrystallineByRegime; logfile=crystalline-local.log ;;
+            interface) target=New.Selmer.LocalLossInterface; logfile=interface.log ;;
+            regression) target=New.Selmer.CrystallineOldRegression; logfile=old-regression.log ;;
+            complete) target=New.Selmer.CrystallineEndToEnd; logfile=verification.log ;;
+            *) echo "Unknown stage: $STAGE"; exit 2 ;;
+          esac
+          # Stop the build at most 315 minutes after job setup began, leaving
+          # approximately 45 minutes for checkpoint saving and diagnostics.
+          # GNU timeout fails the step without deliberately cancelling the job.
+          remaining=$((315 * 60 - ($(date +%s) - JOB_STARTED_AT)))
+          if (( remaining > 300 * 60 )); then remaining=$((300 * 60)); fi
+          if (( remaining <= 0 )); then
+            echo '::error::Setup consumed the build time budget.' | tee "$logfile"
+            exit 124
+          fi
+          echo "Target: $target; time budget: ${remaining}s" | tee "$logfile"
+          timeout --signal=TERM --kill-after=30s "${remaining}s" lake build "$target" New.Selmer.CrystallineOldRegression New.Selmer.CrystallineUniformCertificates New.Selmer.CrystallineWeightedBudget New.Selmer.CrystallineTransitionLower New.Selmer.CrystallineWeightedUpper New.Selmer.CrystallineExceptionCounting New.Selmer.CrystallineMertensCore New.Selmer.CrystallineMertensInterval New.Selmer.CrystallineTransitionAggregate New.Selmer.CrystallineJointHeight 2>&1 | tee -a "$logfile"
+
+      - name: Audit stage theorem axioms
+        working-directory: upstream/grh-compact
+        run: |
+          set -o pipefail
+          case "$STAGE" in
+            local)
+              logfile=axioms-local.log
+              cat > audit-local.lean <<'LEAN'
+          import New.Selmer.CrystallineByRegime
+          #print axioms SharpCrystalline.crystalline_defect_le_by_regime
+          LEAN
+              audit=audit-local.lean ;;
+            interface)
+              logfile=axioms-interface.log
+              cat > audit-interface.lean <<'LEAN'
+          import New.Selmer.LocalLossInterface
+          #print axioms SharpCrystalline.oldLocalLossProvider
+          #print axioms SharpCrystalline.outputBudget_le
+          #print axioms SharpCrystalline.outputBudget_old
+          #print axioms SharpCrystalline.outputDepth_lt
+          LEAN
+              audit=audit-interface.lean ;;
+            regression)
+              logfile=axioms-regression.log
+              cat > audit-regression.lean <<'LEAN'
+          import New.Selmer.CrystallineOldRegression
+          #print axioms SharpCrystalline.exists_fitFamily_original_budget
+          LEAN
+              audit=audit-regression.lean ;;
+            complete)
+              logfile=axioms-complete.log
+              cat > audit-complete.lean <<'LEAN'
+          import New.Selmer.CrystallineEndToEnd
+          import New.Selmer.CrystallineOldRegression
+          import New.Selmer.CrystallineUniformCertificates
+          import New.Selmer.CrystallineWeightedBudget
+          import New.Selmer.CrystallineTransitionLower
+          import New.Selmer.CrystallineWeightedUpper
+          import New.Selmer.CrystallineExceptionCounting
+          import New.Selmer.CrystallineMertensCore
+          import New.Selmer.CrystallineMertensInterval
+          import New.Selmer.CrystallineTransitionAggregate
+          import New.Selmer.CrystallineJointHeight
+          #print axioms SharpCrystalline.joint_heightLe_inv_ratio
+          #print axioms SharpCrystalline.joint_heightLe_inv_heckeValueProd_div
+          #print axioms SharpCrystalline.jointComparison_original
+          #print axioms SharpCrystalline.joint_heightLe_liftVolume_ratio
+          #print axioms SharpCrystalline.joint_heightLe_volume_ratio_sq
+          #print axioms SharpCrystalline.joint_integral_forms_long
+          #print axioms SharpCrystalline.joint_star_inequality
+          #print axioms SharpCrystalline.joint_certified_star
+          #print axioms SharpCrystalline.joint_exact_saving
+          #print axioms SharpCrystalline.transition_floor_ratio
+          #print axioms SharpCrystalline.data_transition_endpoints
+          #print axioms SharpCrystalline.data_transition_log_lower
+          #print axioms SharpCrystalline.certified_transition_log_lower
+          #print axioms SharpCrystalline.certifiedLoss_zero_outside_support
+          #print axioms SharpCrystalline.sqrt_reciprocal_step
+          #print axioms SharpCrystalline.harmonic_of_sqrt_mass
+          #print axioms SharpCrystalline.higherPowerHarmonic_uniform
+          #print axioms SharpCrystalline.primeHarmonic_uniform
+          #print axioms SharpCrystalline.primeHarmonic_interval_uniform
+          #print axioms SharpCrystalline.log_factorial_eq_mangoldt_floor
+          #print axioms SharpCrystalline.nat_floor_real_bounds
+          #print axioms SharpCrystalline.mangoldtHarmonic_factorial_sandwich
+          #print axioms SharpCrystalline.mangoldtHarmonic_uniform
+          #print axioms SharpCrystalline.mangoldtHarmonic_prime_split
+          #print axioms SharpCrystalline.primeHarmonic_bounds_with_power_error
+          #print axioms SharpCrystalline.large_prime_divisor_unique
+          #print axioms SharpCrystalline.exceptional_prime_le_endpoint
+          #print axioms SharpCrystalline.large_exception_card_le
+          #print axioms SharpCrystalline.large_cutoff_arithmetic
+          #print axioms SharpCrystalline.data_large_cutoff
+          #print axioms SharpCrystalline.data_large_exception_card
+          #print axioms SharpCrystalline.large_exception_reciprocal_weight
+          #print axioms SharpCrystalline.data_large_exception_weighted_cost
+          #print axioms SharpCrystalline.ceilDiv_cast_le_real
+          #print axioms SharpCrystalline.smallX_real_upper
+          #print axioms SharpCrystalline.twoK_real_upper
+          #print axioms SharpCrystalline.fewA_real_upper
+          #print axioms SharpCrystalline.crystallineLoss_le_upperEnvelope
+          #print axioms SharpCrystalline.certifiedLoss_le_crystalline_add_tame
+          #print axioms SharpCrystalline.large_exception_crystalline_upper
+          #print axioms SharpCrystalline.certifiedLoss_far_zero
+          #print axioms SharpCrystalline.certified_weighted_upperEnvelope
+          #print axioms SharpCrystalline.factorial_floor_le_lambdaLoss
+          #print axioms SharpCrystalline.transition_leading_le_oldLoss
+          #print axioms SharpCrystalline.transition_leading_le_proposedLoss
+          #print axioms SharpCrystalline.transition_leading_le_certifiedLoss
+          #print axioms SharpCrystalline.transition_weighted_lower
+          #print axioms SharpCrystalline.certifiedRowBudget_weighted_gap
+          #print axioms SharpCrystalline.certified_weighted_budget_subtract
+          #print axioms SharpCrystalline.uniform_arithmetic_certificates
+          #print axioms SharpCrystalline.arithmeticReady_of_data_ge_two
+          #print axioms SharpCrystalline.arithmeticReady_of_data
+          #print axioms SharpCrystalline.certifiedLoss_eq_min_of_ge_two
+          #print axioms SharpCrystalline.certifiedRowBudget_eq_candidate_of_ge_two
+          #print axioms SharpCrystalline.crystalline_defect_le_by_regime
+          #print axioms SharpCrystalline.oldLocalLossProvider
+          #print axioms SharpCrystalline.outputBudget_le
+          #print axioms SharpCrystalline.outputBudget_old
+          #print axioms SharpCrystalline.outputDepth_lt
+          #print axioms SharpCrystalline.exists_fitFamily_original_budget
+          #print axioms SharpCrystalline.crystalline_defect_le_forData
+          #print axioms SharpCrystalline.proposedLocalLossProvider
+          #print axioms SharpCrystalline.block_defect_le_at_place_proposed
+          #print axioms SharpCrystalline.sharpLocalLossProvider
+          #print axioms SharpCrystalline.exists_fitFamily_certified_budget
+          LEAN
+              audit=audit-complete.lean ;;
+            *) echo "Unknown stage: $STAGE"; exit 2 ;;
+          esac
+          timeout --signal=TERM --kill-after=30s 600s lake env lean "$audit" 2>&1 | tee "$logfile"
+          python - "$logfile" <<'PYTHON'
+          import re, sys
+          from pathlib import Path
+          rows = re.findall(r"^'(SharpCrystalline\.[^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)$", Path(sys.argv[1]).read_text(), re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if len(rows) != 65 or len({name for name, _ in rows}) != 65:
+              raise SystemExit(f"Expected 65 distinct axiom audit results, got {len(rows)}")
+          for name, axioms in rows:
+              if not set(a.strip() for a in axioms.split(",") if a.strip()) <= allowed:
+                  raise SystemExit(f"Unexpected axiom dependency: {name}: {axioms}")
+          print("All 65 theorem audits passed the axiom allowlist.")
+          PYTHON
+
+      - name: Save successful stage checkpoint
+        if: ${{ success() && steps.restore.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-joint-height-v1
+
+      - name: Save partial stage checkpoint on failure
+        if: ${{ failure() && !cancelled() && steps.cache-key.outcome == 'success' && steps.build.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Disk diagnostics
+        if: always()
+        run: |
+          df -h
+          df -i
+          du -sh upstream/grh-compact/.lake/* || true
+
+      - name: Save verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-verification-logs-${{ env.STAGE }}-attempt-${{ github.run_attempt }}
+          path: |
+            upstream/grh-compact/*.log
+            upstream/grh-compact/audit-*.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineConsumers.lean
+            upstream/grh-compact/src/New/Selmer/LocalLossInterface.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineByRegime.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineOldRegression.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineDataBridge.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineUniformCertificates.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineWeightedBudget.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineTransitionLower.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineWeightedUpper.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineExceptionCounting.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineMertensCore.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineMertensInterval.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineTransitionAggregate.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineJointHeight.lean
+            upstream/grh-compact/src/New/Selmer/CrystallineEndToEnd.lean
+            upstream/grh-compact/src/New/Selmer/OnePlaceDefectSharp.lean
+
