@@ -10,8 +10,8 @@ noncomputable def factRowCap {P} (D : Data P) : ℝ :=
     log⁺ (exists_length_shaOdd_le _ D.t _ D.algebraMap_mem_cycloField).choose) +
   4 * (D.f : ℝ) * (10^6 * ((D.m : ℝ) / D.k) *
     ((D.b₁ : ℝ) * log⁺ D.gProd +
-      log⁺ ((2 * D.b₁).factorial *
-        ((∏ k ∈ (Ioc (D.b₁ - 30 * D.h₂^3) (D.b₁ + 30 * D.h₂^3) : Finset ℕ), k)^D.h₂^3 : ℕ))))
+      log⁺ (((2 * D.b₁).factorial *
+        (∏ k ∈ (Ioc (D.b₁ - 30 * D.h₂^3) (D.b₁ + 30 * D.h₂^3) : Finset ℕ), k)^D.h₂^3 : ℕ) : ℝ)))
 
 -- Keep the prime-factorization and geometric-series steps of FitTwistsExist,
 -- but do NOT replace their right hand sides by halves of B₀.
