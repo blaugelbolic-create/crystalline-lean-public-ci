@@ -117,6 +117,16 @@ the end-to-end obligation is the joint composition above. A local estimate
 for one twist, separate scalars `qₚ`, separate row families, or submodules
 that vary with the twist is insufficient.
 
+The follow-on candidate
+[`CrystallineSplitDepthProvider.lean`](../../extensions/CrystallineSplitDepthProvider.lean)
+adapts `Data.exists_indexDvd_Bmu_divisible_depth` from
+[`CrystallineSplitDepthLocal.lean` at b342f7138769b22d42ba34a5be842125f8127add](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/b342f7138769b22d42ba34a5be842125f8127add/extensions/CrystallineSplitDepthLocal.lean)
+to the provider's `witness` field. It defines the exact finite cap
+`∑ p ∈ S₀, splitDepthIndexLoss(p) * log p`, proves the arbitrary-finite-set
+cap from support and nonnegativity, and specializes the global theorem
+without assuming the old `splitIndexCap`. The adapter is a source candidate,
+not an elaborated theorem.
+
 The new candidate replay,
 [`CrystallineSplitProvider.lean`](../../extensions/CrystallineSplitProvider.lean),
 packages the per-prime estimate as `JointLocalProvider D A I`. Its
@@ -146,6 +156,11 @@ K_I = ∑ p ∈ S₀, Iₚ * log p.
 allowance at `N`, and zero elsewhere
 ([`CrystallineSplitLocal.lean`](../../extensions/columns/CrystallineSplitLocal.lean#L11-L17)).
 The marked-index expression already contains `jetCeil p`.
+The support-sensitive depth replay instead uses zero at unserved nonsplit
+primes and the depth-sensitive marked and level-prime bounds at served
+primes and `N` ([`CrystallineSplitDepthLocal.lean` at b342](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/b342f7138769b22d42ba34a5be842125f8127add/extensions/CrystallineSplitDepthLocal.lean)).
+Its finite cost is the sum displayed by the depth adapter, not `K_I` from
+the old cap.
 The generic `I : ℕ → ℝ` is a prime-by-prime provider budget, including at
 `p = D.N`; it does not assert that `I(D.N) = ceil(3*m*f*b)`. The pinned
 `TwistedHeckeType.lean` gauge estimate has exponent `3*m*f*b`, whereas the
@@ -261,9 +276,13 @@ The previous baseline run `47572147406` built and audited the existing
 combined, comparison, and norm modules. Run `47578081653` repeated all 11
 previous module checks successfully and then failed only the experimental
 `CrystallineSplitLinear` module; neither run includes the new provider replay.
-The new file has not been compiled, and no Lean goals or error output for it
-are available because this checkout has no local Lean/Lake executable or
-toolchain. Elaboration, the axiom audit, and the original specialization are
-therefore pending consolidated CI; no exact remaining Lean goals are claimed.
+The first provider build `47583125867` failed on the reserved field name
+`local`; the b342 commit changes that projection to `witness`. Run
+`47584933260` was in progress at the last status check and targets the b342
+provider/depth replay; it predates and does not include this adapter. The
+depth adapter in this branch has not been compiled: its imported
+`CrystallineSplitDepthLocal` and `witness` API are only present at b342, not
+in this checkout. No Lean goals or errors for this adapter are claimed;
+elaboration and the axiom audit remain pending consolidated CI.
 The requested linear remainder inequality remains **INSUFFICIENT** on the
 evidence recorded here.
