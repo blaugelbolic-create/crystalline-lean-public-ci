@@ -47,8 +47,18 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_split :
       (#Λ : ℝ) * D.x^40) * finrank ℂ D.Column ≤
     D.splitMarkedIndex p * finrank ℂ D.Column
   unfold Data.splitMarkedIndex
-  rw [one_div, mul_add]
-  gcongr <;> try positivity
+  have hinner :
+      128 * ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) * (D.logB / (D.m * p)) +
+      (#Λ : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p + (#Λ : ℝ) * D.x^40 ≤
+      128 * ((D.a : ℝ) * D.f) * (D.logB / (D.m * p)) +
+      (D.f : ℝ) * (1 / D.x^14 * D.jetCeil p + D.x^40) := by
+    calc
+      _ ≤ 128 * ((D.a : ℝ) * D.f) * (D.logB / (D.m * p)) +
+          (D.f : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p + (D.f : ℝ) * D.x^40 := by
+        gcongr <;> first | exact hmass | exact hcard | positivity
+      _ = _ := by ring
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hinner (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
 
 
 set_option maxHeartbeats 12000000 in

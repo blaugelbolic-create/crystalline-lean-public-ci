@@ -24,7 +24,7 @@ lemma factRowCap_le_sum_bound {P} (D : Data P) (T : Finset ℕ)
     grw [log_of_nat_eq_posLog, log_nat_eq_sum_factorization,
       Finsupp.sum_of_support_subset _ subset_union_right, ← T.subset_union_left] <;>
       simp_all [Nat.factorization_def]
-  unfold factRowCap
+  -- Keep the cap folded until all casts on the left have been normalized.
   push_cast [rowBudget, _root_.loss, lambdaLoss, crudeUnit, add_mul, @mul_assoc ℝ,
       sum_add_distrib, ← mul_sum]
   have hgeo : (1 / 2 : ℝ) / (1 - 1 / 2)^2 = 2 := by norm_num
@@ -32,12 +32,20 @@ lemma factRowCap_le_sum_bound {P} (D : Data P) (T : Finset ℕ)
   rw [hgeo] at hg
   grw [L, sum_le_sum fun _ _ ↦ by grw [mul_comm, log_le_self (by simp)],
     sum_le_hasSum _ (by simp) hg, L, L, L]
-  -- First try reflexivity, then polynomial equality rather than broad simp.
-  all_goals first
-    | exact le_rfl
-    | exact le_of_eq (by ring)
-    | trace_state
-      ring_nf <;> exact le_rfl
+  unfold factRowCap
+  -- The factorization term is a symbolic real atom. Never normalize a
+  -- gigantic natural factorial or exponent with ring or norm_num.
+  generalize hfact : (log⁺ (((2 * D.b₁).factorial *
+    ((∏ j ∈ (Ioc (D.b₁ - 30 * D.h₂^3) (D.b₁ + 30 * D.h₂^3) : Finset ℕ), j)^D.h₂^3 : ℕ) : ℕ) : ℝ)) = F
+  generalize hgprod : (log⁺ (D.gProd : ℝ)) = G
+  generalize hgroup : (log⁺ (D.chosenGroupOrder : ℝ)) = U
+  generalize hsha : (log⁺ ((exists_length_shaOdd_le _ D.t _ D.algebraMap_mem_cycloField).choose : ℝ)) = S
+  generalize hh : (D.h₂ : ℝ) = H
+  generalize hf : (D.f : ℝ) = f
+  generalize hm : (D.m : ℝ) = m
+  generalize hk : (D.k : ℝ) = k
+  generalize hb : (D.b₁ : ℝ) = B
+  exact le_of_eq (by ring)
 
 private theorem direct_finite_budget_subtract {old new : ℕ → ℝ} {cap : ℝ}
     (hOld : ∀ U : Finset ℕ, (∀ p ∈ U, Nat.Prime p) → U.sum old ≤ cap)

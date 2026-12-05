@@ -298,6 +298,41 @@ jobs:
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; exit "$rc"; fi
           done
 
+      - name: Audit successful independent suppliers even if another module failed
+        if: ${{ always() && !cancelled() && steps.build.outcome != 'skipped' }}
+        working-directory: upstream/grh-compact
+        run: |
+          set -o pipefail
+          python - <<'PYTHON'
+          from pathlib import Path
+          import subprocess, re
+          status = Path("split-status.log")
+          if not status.exists():
+              print("No completed supplier builds.")
+              raise SystemExit(0)
+          targets = {
+              "New.Columns.CrystallineSplitLocal": ["Data.IsMarked.hasType_prod_markOperator_pow_split", "Data.exists_indexDvd_Bmu_divisible_split"],
+              "New.Selmer.CrystallineDirectCap": ["SharpCrystalline.factRowCap_le_sum_bound", "SharpCrystalline.certified_fact_budget_subtract"],
+              "New.Selmer.CrystallineSplitArch": ["SharpCrystalline.heightPerRow_split_le", "SharpCrystalline.span_short_ramifiedColumns_split"],
+          }
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          passed = set(status.read_text().splitlines())
+          for mod, names in targets.items():
+              if mod + " PASS" not in passed:
+                  continue
+              audit = Path("audit-" + mod.split(".")[-1] + ".lean")
+              audit.write_text("import " + mod + "\n" + "\n".join("#print axioms " + n for n in names) + "\n")
+              p = subprocess.run(["lake", "env", "lean", str(audit)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+              print(p.stdout, end="")
+              Path("axioms-" + mod.split(".")[-1] + ".log").write_text(p.stdout)
+              rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)$", p.stdout, re.M)
+              if p.returncode or len(rows) != len(names) or {n for n, _ in rows} != set(names):
+                  raise SystemExit("Independent axiom audit failed: " + mod)
+              for name, axioms in rows:
+                  if not {a.strip() for a in axioms.split(",") if a.strip()} <= allowed:
+                      raise SystemExit("Unexpected axiom: " + name + " " + axioms)
+          PYTHON
+
       - name: Audit split-budget declarations
         working-directory: upstream/grh-compact
         run: |
