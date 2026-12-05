@@ -110,6 +110,26 @@ def support_sensitive_level_index(m, f, a, k):
     return Fraction(varrho + 2) * f * a / k
 
 
+def pointwise_box_min_with_ask(source_boxes, target_boxes, k, source_weight,
+                               target_weight, q, delta):
+    source_boxes, target_boxes, k, source_weight, target_weight, q, delta = map(
+        Fraction,
+        (source_boxes, target_boxes, k, source_weight, target_weight, q, delta),
+    )
+    return max(
+        Fraction(0),
+        min(source_boxes / q, target_boxes)
+        + k * max(source_weight / q - target_weight, 0)
+    )
+
+
+def pointwise_top_min_with_ask(a, target_cap, target_weight, q):
+    a, target_cap, target_weight, q = map(
+        Fraction, (a, target_cap, target_weight, q)
+    )
+    return min(a / q, target_cap) + max(a / q - target_weight, 0)
+
+
 class LinearCostArithmeticTests(unittest.TestCase):
     def test_ramified_prime_cost_is_not_uniformly_linear(self):
         d = 13
@@ -221,6 +241,78 @@ class LinearCostArithmeticTests(unittest.TestCase):
                 Fraction(0),
             )
             self.assertLessEqual(m * tail, 2)
+
+    def test_pinned_scale_makes_nominal_weight_dominate_x60(self):
+        # X=log x, B=log b, Y=log x1.  Data.scale gives B>=1e6Y,
+        # Y>=1e6X, and a>=xb.  Compare logarithms to avoid approximations.
+        X, B, Y = Fraction(1), Fraction(10**12), Fraction(10**6)
+        self.assertGreaterEqual(Y, 10**6 * X)
+        self.assertGreaterEqual(B, 10**6 * Y)
+        self.assertGreaterEqual(X + B - Y, 60 * X)  # log(a/x1) >= log(x^60)
+        self.assertGreaterEqual(B - Y, 60 * X)      # log(a/(x*x1)) >= log(x^60)
+
+    def test_scaled_target_delta_is_paid_when_local_ask_is_active(self):
+        # If z=w_source/q exceeds w_target>=Delta and w_source<=a/x,
+        # then a/(x*q)>=z>Delta.  This scale term pays the unscaled target
+        # perturbation in min(A/q,B); Delta/q alone would not.
+        q = Fraction(8)
+        source_weight, target_weight, delta, a_over_x = map(
+            Fraction, (800, 50, 10, 800)
+        )
+        self.assertGreaterEqual(target_weight, delta)
+        self.assertLessEqual(source_weight, a_over_x)
+        self.assertGreater(source_weight / q, target_weight)
+        self.assertGreaterEqual(a_over_x / q, delta)
+
+    def test_target_minimum_alone_does_not_have_delta_over_q_error(self):
+        q, source, before, after = map(Fraction, (8, 80, 5, 6))
+        self.assertEqual(min(source / q, after) - min(source / q, before), 1)
+        self.assertGreater(1, Fraction(1, q))
+
+    def test_box_min_and_forced_ask_have_geometric_source_error(self):
+        # With kw_s <= B_s <= kw_s+Delta and B_t <= kw_t+Delta,
+        # the source Data.scale condition w_t>=Delta makes the target
+        # perturbation payable by a/(xq), rather than Delta alone.
+        cases = (
+            (Fraction(8), Fraction(13), Fraction(4), Fraction(2),
+             Fraction(3), Fraction(2), Fraction(1), Fraction(20)),
+            (Fraction(16), Fraction(5), Fraction(4), Fraction(4),
+             Fraction(1), Fraction(2), Fraction(1), Fraction(8)),
+            (Fraction(81), Fraction(21), Fraction(10), Fraction(8),
+             Fraction(2), Fraction(2), Fraction(1), Fraction(20)),
+        )
+        for source_boxes, target_boxes, k, source_weight, target_weight, q, delta, a_over_x in cases:
+            self.assertGreaterEqual(source_boxes, k * source_weight)
+            self.assertLessEqual(source_boxes, k * source_weight + delta)
+            self.assertLessEqual(target_boxes, k * target_weight + delta)
+            self.assertGreaterEqual(target_weight, delta)
+            self.assertLessEqual(source_weight, a_over_x)
+            left = pointwise_box_min_with_ask(
+                source_boxes, target_boxes, k, source_weight, target_weight, q, delta
+            )
+            right = (
+                source_boxes / q
+                + 2 * a_over_x / q
+                + delta / (k * q)
+            )
+            self.assertLessEqual(left, right)
+
+    def test_top_min_and_ask_use_source_scale_for_target_error(self):
+        a, q, target_weight, delta, a_over_x = map(
+            Fraction, (1600, 8, 100, 5, 200)
+        )
+        target_cap = target_weight + delta
+        left = pointwise_top_min_with_ask(a, target_cap, target_weight, q)
+        self.assertLessEqual(left, a / q + a_over_x / q)
+        self.assertGreaterEqual(a_over_x / q, delta)
+
+    def test_marked_top_reserve_is_paid_at_e_one(self):
+        a, p, x1 = map(Fraction, (120, 3, 10))
+        target_weights = (Fraction(12), Fraction(40), Fraction(80))
+        for target_weight in target_weights:
+            ask = max(a / p - target_weight, 0)
+            reserve = a / x1
+            self.assertLessEqual(ask + reserve, a / p)
 
 
 if __name__ == "__main__":

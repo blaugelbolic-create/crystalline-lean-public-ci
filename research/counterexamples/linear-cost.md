@@ -327,3 +327,169 @@ charge therefore contains \(6faB^2\log(d)/d\).
   \(m\,\mathrm{remainder}\le C_Pfa\log b\). The proposed mark-depth supplier
   is not kernel-checked in this checkout, and no lower bound for the actual
   remainder was found.
+
+## Follow-up: finite pointwise coupling refinement
+
+This section audits the refined gauge request directly against the pinned
+`JetExponentBound.lean` definitions. It gives a finite arithmetic replacement
+under the displayed source bounds and `Data.scale`; it is **not** a Lean proof
+or a theorem already available to the global consumer.
+
+Let \(q=p^e\), \(\Delta=x^{60}\), \(w_\sigma=\mathrm{nominalWeight}(\sigma)\),
+\(B_\sigma=\mathrm{lowBoxes}_j(\sigma)\), and let
+\(r_\sigma=\sum_{h\ne1}\kappa_\sigma(h)\). The pinned bounds and column
+definition give
+\[
+w_\sigma\le a/x,\quad w_\sigma\ge a/x_1,\quad
+kw_\sigma\le B_\sigma\le kw_\sigma+\Delta,\quad
+\mathrm{lowColumns}_j(\sigma)\le w_\sigma+\Delta,\quad
+r_\sigma\le B_\sigma/k.
+\]
+The last inequality follows because every non-height-one column has height
+\(h\ge k\). These are the bounds at
+[`JetExponentBound.lean:153-163`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/JetExponentBound.lean#L153-L163)
+and the definition of `lowBoxes`/`r` in
+[`LiveSum.lean:67-73`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Curve/LiveSum.lean#L67-L73).
+
+### Scale resolves the target-side minimum error
+
+Write \(X=\log x\), \(Y=\log x_1\), \(B=\log b\). `Data.scale` gives
+\(Y\ge10^6X\), \(B\ge10^6Y\), and therefore \(B\ge10^{12}X\);
+`Data.a` gives \(a\ge xb\). Also \(Y\le B/10^6\). Hence
+\[
+\log(a/x_1)\ge X+B-Y\ge60X,\qquad
+\log(a/(xx_1))\ge B-Y\ge60X,
+\]
+so \(a/x_1\ge\Delta\) and \(a/(xx_1)\ge\Delta\). In particular, if a
+forced ask is active, \(w_\sigma/q>w_{\sigma'}\ge a/x_1\), then
+\(a/(xq)\ge w_\sigma/q>\Delta\). If a top ask is active,
+\(a/q>w_{\sigma'}\ge a/x_1\), so \(q<x_1\) and
+\(a/(xq)>a/(xx_1)\ge\Delta\).
+
+This matters for interpreting the generic minimum countermodel in
+`jet-pointwise-replacement-report.md`: the target-side change in
+\(\min(A/q,B)\) really can be \(\Delta\), not \(\Delta/q\), from the
+low-column bounds alone. But in the actual active-ask cases that unscaled
+\(\Delta\) is absorbed by \(a/(xq)\) using `Data.scale`. Thus the generic
+countermodel refutes the \(\Delta/q\)-only step; it is **not** a counterexample
+to the combined source error with the admissible scale hypotheses.
+
+For a noncollision, the top contribution satisfies
+\[
+\min(t_\sigma/q,r_{\sigma'}+t_{\sigma'})
+ +\mathbf1_{\sigma\in\mathrm{tops}}(a/q-w_{\sigma'})^+
+\le {\kappa_\sigma(1)\over q}+{a\over xq}.
+\]
+Indeed, \(t_\sigma\le\kappa_\sigma(1)\); when the top ask is active, the
+target cap is at most \(w_{\sigma'}+\Delta\), and the scale inequality above
+absorbs \(\Delta\). A collision is handled by adding its actual \(a/q\)
+collision summand. At \(e=1\), if
+\(\sigma\in\mathrm{tops}\cap\mathrm{evenPlaces}(\Lambda)\), then
+\(t_\sigma=0\) and the marked reserve pairs exactly:
+\[
+(a/p-w_{\sigma'})^+ + a/x_1\le a/p,
+\]
+since \(w_{\sigma'}\ge a/x_1\) and \(p<x_1\). This is the source reserve,
+not an additional independent loss.
+
+For the box and forced-ask terms, split on whether
+\(w_\sigma/q\le w_{\sigma'}\). If so, the minimum is at most
+\(B_\sigma/q\) and the forced ask is zero. Otherwise,
+\[
+\min(B_\sigma/q,B_{\sigma'})
++k(w_\sigma/q-w_{\sigma'})^+
+\le B_\sigma/q+\Delta
+\le B_\sigma/q+a/(xq).
+\]
+Adding \(r_\sigma/q\le B_\sigma/(kq)\) and
+\(B_\sigma\le kw_\sigma+\Delta\) yields the conservative bound
+\[
+{r_\sigma\over q}
++\min(B_\sigma/q,B_{\sigma'})
++k(w_\sigma/q-w_{\sigma'})^+
+\le {B_\sigma\over q}
++{2a\over xq}+{\Delta\over kq}.
+\]
+Combining the two displays, including the marked reserve and collision case,
+gives the following pointwise replacement for every supported \(e\ge1\):
+\[
+\boxed{\;
+\texttt{couplingCount}_{\sigma,e}
++A^{\rm top}_{\sigma,e}+kA^{\rm forced}_{\sigma,e}
++R^{\rm mark}_{\sigma,e}
+\le {\kappa_\sigma(1)+B_\sigma\over p^e}
++\mathbf1_{\mathrm{IsCollision}}{a\over p^e}
++{3a/x\over p^e}+{\Delta/k\over p^e}.
+\;}
+\]
+Here \(A^{\rm top}\) and \(A^{\rm forced}\) are the unweighted positive-part
+summands of `localAsk`, and \(R^{\rm mark}=a/x_1\) only at \(e=1\) on
+`tops ∩ evenPlaces`; the actual `localAsk` coefficient is
+\(\omega_p=(1-\chi_K(p))/2\). The \(\Delta\)-part above is a source-side
+geometric error (at most \(\Delta/k\) after summing all positive exponents),
+not a repeated per-cutoff charge. The coarser \((a/x+\Delta)/p^e\) form also
+follows, with a larger constant.
+
+### Finite cutoff, ramified zero exponent, and resulting bound
+
+Let \(M_j\) be the box count in `jetExponent` and
+\(E=\lfloor\log_p M_j\rfloor\). The source writes
+\(M_j=\#(\mathrm{tops})\,a+\sum_\sigma B_\sigma\), with the identity top,
+so \(M_j\ge a\). Since \(a\ge xb\ge x_1\), every omitted exponent \(e>E\)
+has \(p^e>M_j\ge a\); for every local ask numerator \(y\le a\),
+\(y/p^e<1\le a/x_1\le w_{\sigma'}\). Thus the `localAsk` tail past the jet
+cutoff is exactly zero under `Data.scale`, not an uncontrolled infinite
+tail. The finite source weight sum is at most its infinite geometric sum, so
+the \((1/(p-1)-\rho_p)M_j\) term cancels the positive-exponent source term;
+the omitted tail of that source geometric series is nonnegative in the lower
+bound.
+
+At \(p=d,e=0\), keep a separate term. `localAsk` and collisions both exclude
+zero exponent, while the finite jet filter admits it. The original source
+proof subtracts \(4u\), \(u=a/(pm)\), before its pointwise comparison and
+explicitly cases on \(e=0\); its zero-exponent branch is
+\(\texttt{couplingCount}_{\sigma,0}\le4u\)
+([`JetExponentBound.lean:168-204`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/JetExponentBound.lean#L168-L204)).
+Retain this \(4u\) charge once at \(p=d\); do not apply the positive geometric
+sum to \(e=0\). For \(e\ge1\), the displayed refinement avoids the old
+\(4u(E+1)\) cutoff loss.
+
+Summing the finite pointwise inequality gives the candidate lower bound
+\[
+\texttt{jetExponent}(p)\ \ge\
+{\texttt{gain}(p)\over m}-\texttt{collisionSum}(p)
++\omega_p\,\#(\mathrm{tops}\cap\mathrm{evenPlaces})\,{a\over x_1}
+-\omega_p f\left(
+4u\,\mathbf1_{p=d}
++{3a/x+\Delta/k\over p-1}\right).
+\]
+The positive polynomial \(+\omega_p f n^3(E+1)\) already present in
+`jetExponent` may be retained or dropped. This inequality is a conventional
+finite derivation from the source definitions above, not kernel-checked. Its
+adversarial checks were added to `linear_cost_arithmetic.py` using exact
+`Fraction` comparisons. In particular, they include the scale-sensitive
+target-minimum case, the `e=1` reserve, and the geometric error split; they do
+not instantiate Lean `Data`.
+
+The collision contribution is unchanged: `IsCollision` requires \(e>0\),
+\(p\ne d\), odd \(e\), and \(o_0(p)\mid e\)
+(`LiveSum.lean:34-57`). Served primes have no collision on the marked
+`evenPlaces`, while for unserved inert primes the pinned short/nonshort order
+split bounds the collision sum by `loss`
+(`JetExponentBound.lean:135-151`). For nonsplit strict rounding, the source
+has `allowedLoss=3*loss` and `loss≥1`, whereas the gauge exponent is at most
+\(2\,\texttt{loss}-\texttt{gain}\); hence
+\[
+\beta<\texttt{gain}-3\,\texttt{loss}+1
+\le\texttt{gain}-2\,\texttt{loss}
+\quad\Longrightarrow\quad
+2\,\texttt{loss}-\texttt{gain}<-\beta.
+\]
+The \(p=N\) Fourier branch and zero-allowance branch remain separate and are
+not covered by this nonsplit rounding argument.
+
+**Status:** the generic \(\Delta/q\) countermodel is not admissible evidence
+against the scale-aware combined pointwise inequality. The finite replacement
+above survives the arithmetic audit under its explicitly stated source
+bounds, but still needs a Lean proof and a checked integration with the joint
+gauge/`IndexDvd` witness and the global consumer. No full build was run here.
