@@ -137,6 +137,12 @@ Result at the initial audit: **6 tests run, 6 passed**. After the
 support-sensitive follow-up, the same script runs **11 tests, all passed**.
 The checks use only Python's standard library and exact `Fraction`
 arithmetic. The separate surrogate suite was also rerun: **18 tests passed**.
+Follow-up commands were
+`python3 research/counterexamples/linear_cost_arithmetic.py -v` and
+`python3 research/counterexamples/test_linear_cost_surrogates.py -v`.
+One intermediate run failed the new short-prime assertion because its helper
+arguments were reversed; the fixture was corrected to prime \(127\) with
+\(64\mid127+1\), and both final commands passed.
 
 No Lean build or test was run. The pinned experimental attempt
 recorded in `research/STATE.md` (run `47578081653`, job `145855976588`) failed
