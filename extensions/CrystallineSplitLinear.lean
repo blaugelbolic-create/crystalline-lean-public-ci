@@ -55,7 +55,7 @@ lemma Data.exists_indexDvd_fourierOp_pow_depth {P} {D : Data P} [PadicPlace _] (
   simp [finrank_levelSpace_smoothFormRep, classAut_columnLevel_eq_bot, ↓card_X, n, ← @Nat.cast_le ℝ,
     ← le_div_iff₀', -Fintype.card_pi, -MonoidHom.coe_range, s _ (.inr ())] at *
   first
-  | grw [a]; field <;> rfl
+  | grw [a]; field <;> first | exact le_rfl | rfl
   | grw [a]; ring
   | grw [a]; nlinarith
   | nlinarith [mul_le_mul_of_nonneg_right a (show 0 ≤ (D.ϱ : ℝ) + 1 + 1 by positivity)]
