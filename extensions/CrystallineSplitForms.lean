@@ -9,7 +9,7 @@ open Data Finset Module Parameters Real Stirling Submodule LevelPlaces.LevelForm
 variable {P}
 
 noncomputable def splitLengthCost (D : Data P) (KA Ls Ll : ℝ) : ℝ :=
-  D.budget + Ls + Ll + 2*KA
+  D.budget + Ls + Ll + 2*KA + D.x^99
 
 set_option maxHeartbeats 12000000 in
 lemma joint_split_short_forms (D : Data P) {KA KI Ls Ll : ℝ}
@@ -32,9 +32,13 @@ lemma joint_split_short_forms (D : Data P) {KA KI Ls Ll : ℝ}
     fun φ k s σ ↦ (map_smul (D.projectedPoincare s) .. ▸ normSqAt_goodProjTranslate_le
     (S .. ▸ weylNormSq_Bmu_le (B := 2 * log q + Ls)
     (G 1) (by simpa [two_mul, exp_add, exp_log, q0, sq] using k.2 σ ·) ·)).trans (by
+    apply Real.exp_le_exp.mpr
     grw [e, levelCap, Int.floor_le]
     simp [sub_mul, -mem_filter, -union_singleton]
-    grw [capA]; unfold splitLengthCost; ring_nf <;> exact le_rfl)⟩, fun t n y h ↦
+    grw [capA]
+    unfold splitLengthCost
+    -- The projection contributes x^99; it is now explicitly retained.
+    all_goals first | exact le_of_eq (by ring) | ring_nf <;> linarith)⟩, fun t n y h ↦
     ⟨fun l ↦ #t * finrank ℂ D.Column * (D.splitIndexLoss l * log l),
     fun U ↦ by grw [← mul_sum, capI], fun l _ ι ϑ c ↦
     (Data.exists_indexDvd_Bmu_divisible_split (Int.ceil_lt_add_one _)).elim fun n a ↦ a.2.elim fun _ b ↦

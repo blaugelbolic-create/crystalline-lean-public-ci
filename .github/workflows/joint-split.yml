@@ -314,6 +314,9 @@ jobs:
               "New.Columns.CrystallineSplitLocal": ["Data.IsMarked.hasType_prod_markOperator_pow_split", "Data.exists_indexDvd_Bmu_divisible_split"],
               "New.Selmer.CrystallineDirectCap": ["SharpCrystalline.factRowCap_le_sum_bound", "SharpCrystalline.certified_fact_budget_subtract"],
               "New.Selmer.CrystallineSplitArch": ["SharpCrystalline.heightPerRow_split_le", "SharpCrystalline.span_short_ramifiedColumns_split"],
+              "New.Selmer.CrystallineSplitEndgame": ["SharpCrystalline.joint_star_from_split_family"],
+              "New.Selmer.CrystallineSplitForms": ["SharpCrystalline.joint_split_short_forms", "SharpCrystalline.joint_split_exists_family", "SharpCrystalline.joint_split_fact_star"],
+              "New.Selmer.CrystallineSplitMain": ["SharpCrystalline.splitGaugeCap_bound", "SharpCrystalline.splitIndexCap_bound", "SharpCrystalline.joint_split_explicit_star"],
           }
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           passed = set(status.read_text().splitlines())
