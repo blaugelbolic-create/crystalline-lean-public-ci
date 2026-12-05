@@ -16,6 +16,7 @@ noncomputable def factRowCap {P} (D : Data P) : ℝ :=
 -- Keep the prime-factorization and geometric-series steps of FitTwistsExist,
 -- but do NOT replace their right hand sides by halves of B₀.
 set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 8192 in
 lemma factRowCap_le_sum_bound {P} (D : Data P) (T : Finset ℕ)
     (hT : ∀ l ∈ T, Nat.Prime l) :
     ∑ l ∈ T, (rowBudget D l : ℝ) * log l ≤ factRowCap D := by
@@ -31,7 +32,12 @@ lemma factRowCap_le_sum_bound {P} (D : Data P) (T : Finset ℕ)
   rw [hgeo] at hg
   grw [L, sum_le_sum fun _ _ ↦ by grw [mul_comm, log_le_self (by simp)],
     sum_le_hasSum _ (by simp) hg, L, L, L]
-  all_goals ring_nf <;> exact le_rfl
+  -- First try reflexivity, then polynomial equality rather than broad simp.
+  all_goals first
+    | exact le_rfl
+    | exact le_of_eq (by ring)
+    | trace_state
+      ring_nf <;> exact le_rfl
 
 private theorem direct_finite_budget_subtract {old new : ℕ → ℝ} {cap : ℝ}
     (hOld : ∀ U : Finset ℕ, (∀ p ∈ U, Nat.Prime p) → U.sum old ≤ cap)

@@ -31,7 +31,7 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_split :
     gcongr
     rw [sum_card_fiberwise_eq_card_filter]
     exact (card_filter_le _ _).trans (card_le_univ _)
-  have hmass : ∑ l ∈ Λ, (D.markExponent l : ℝ) ≤ (D.a : ℝ) * D.f := by
+  have hmass : ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) ≤ (D.a : ℝ) * D.f := by
     exact_mod_cast hnat
   have hcard : (#Λ : ℝ) ≤ D.f := by exact_mod_cast hΛ.card_le
   have hlog : 0 ≤ D.logB := (HasLogBound.pos D).le
@@ -39,11 +39,16 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_split :
     (List.replicate D.m Λ.attach.toList).flatten fun l _ ↦ hΛ.hasType_markOperator (D.jetCeil p) l.2
   simp [← sum_mul, ← mul_assoc, ← mul_sum, ← Nat.cast_sum, sum_attach, -List.map_subtype] at h
   refine ⟨h.1, h.2.imp fun _ ↦ .imp_left (le_trans' ?_)⟩
-  erw [← mul_sum]
+  -- The simplifier above already gives the cast of the natural mark sum.
+  -- Keep that expression opaque, instead of expanding markExponent again.
+  change (D.m : ℝ) *
+    (128 * ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) * (D.logB / (D.m * p)) +
+      (#Λ : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p +
+      (#Λ : ℝ) * D.x^40) * finrank ℂ D.Column ≤
+    D.splitMarkedIndex p * finrank ℂ D.Column
   unfold Data.splitMarkedIndex
-  try simp only [sum_add_distrib, ← sum_mul, ← mul_sum, sum_const, nsmul_eq_mul]
-  grw [hmass, hcard] <;> try positivity
-  all_goals ring_nf <;> exact le_rfl
+  rw [one_div, mul_add]
+  gcongr <;> try positivity
 
 
 set_option maxHeartbeats 12000000 in

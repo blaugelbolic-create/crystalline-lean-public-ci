@@ -34,8 +34,7 @@ lemma heightPerRow_split_le :
     _ = D.mainHeight - D.m * D.remainder + #D.tops * (D.m * (1 + log D.a / 2) + D.a * (G + 15 / 2 * D.logB)) := by ring
     _ ≤ _ := by
       unfold splitLevelCost
-      apply add_le_add_left
-      exact le_max_right _ _
+      exact add_le_add_right (le_max_right 0 _) _
 
 -- Keep the rank and box-count majorant supplied in the original proof.
 noncomputable def splitShortSize : ℝ :=
@@ -60,7 +59,9 @@ lemma span_short_ramifiedColumns_split :
   (M := Fintype.card (D.X 0) * D.f + D.f * D.a)
   (by
     grw [boxes, sum_height_mul_kappa_le]
-    simp [Data.f, NumberField.numInfPlaces, Nat.mul_comm]) (B := _ / 4 ^ D.f)
+    change Fintype.card (D.X 0) * D.f + (∑ τ : InfinitePlace D.E, D.a) ≤
+      Fintype.card (D.X 0) * D.f + D.f * D.a
+    simp [Finset.sum_const, nsmul_eq_mul, Data.f, numInfPlaces]) (B := _ / 4 ^ D.f)
   (by
     rw [le_div_iff₀' (by positivity), splitShortCost, exp_log (by unfold splitShortSize; positivity)]
     unfold splitShortSize
