@@ -333,6 +333,8 @@ theorem linked_split_explicit_star {P} (D : Data P) (A : Finset ℕ)
     (splitShortCost_nonneg D) (by unfold splitLevelCost; exact le_max_left _ _)
 
 
+open Parameters
+
 noncomputable def linkedGlobalCost {P} (D : Data P) (A : Finset ℕ) : ℝ :=
   linkedTheoremCCost D (factRowCap D - A.sum (fun p ↦ 4*(D.f : ℝ)*
     ((_root_.loss D p : ℝ)-(certifiedLoss D p : ℝ))*log (p : ℝ)))
