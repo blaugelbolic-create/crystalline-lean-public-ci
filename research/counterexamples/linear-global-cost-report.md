@@ -68,6 +68,26 @@ theorem.
    gluing terms; the proposed chain-norm improvement alone does not remove
    those (`CrystallineSplitComparison.lean:104-125,177-180`).
 
+## Prime regimes and witness routing
+
+The original all-prime theorem splits into (i) `p` in `nonsplitPrimes`, where
+the proof chooses a served/full marked set or the unserved collision fallback;
+(ii) `p=N`, where it uses the Fourier-operator index witness; and (iii) all
+remaining primes, where it uses the integral-column witness of exponent zero
+(`src/New/Columns/LocalStatement.lean:292-307`). The experimental routing has
+the same shape (`extensions/columns/CrystallineSplitLocal.lean:75-92`):
+first the nonsplit case, then `N`, then zero-index fallback. Its reserve
+`splitIndexLoss` is defined by this prime partition at lines 11-17; the
+nonsplit clause takes priority, so proving the `N` cost requires the source
+separation assumptions on `N` and the small-prime interval.
+
+The candidate Fourier supplier is a separate lemma with
+`k*e ≤ (ϱ+2)*f*a*finrank` and an `N^e` index witness
+(`extensions/CrystallineSplitLinear.lean:16-19`). It must be checked against
+the original Fourier theorem and the exact `p=N` exponent cap, not inferred
+from the nonsplit marked-prime arithmetic. In particular, the CI failure at
+candidate line 19 is not evidence that the bound is false.
+
 ## Exact adversarial findings
 
 All calculations below are over `Fraction` in the executable file. They
@@ -103,7 +123,11 @@ the toy is realized by a `Data P`.
   (`CrystallineSplitLinear.lean:154-157`). This is a missing-assumption
   counterexample to the weaker generic implication, not a proof that the
   original Lean theorem is false; check whether its integer/floor facts
-  establish the stronger premise in every branch.
+  establish the stronger premise in every branch. Notably, the candidate
+  local theorem still states the weaker `β < gain-allowedLoss+1` at
+  `CrystallineSplitLocal.lean:65-70`, while its helper asks for
+  `c≤-β` at line 72. This is a concrete obligation for that replay, not an
+  assertion that a checked Lean theorem is unsound.
 * **The candidate index reserve has a repeated `x^40` term.** Its exact
   formula contributes at least `m*f*x^40` per marked nonsplit prime after
   summing mark cardinality, and the finite cap adds these terms over primes.
@@ -154,7 +178,12 @@ python3 research/counterexamples/test_linear_cost_surrogates.py -v
 
 Result: **18 tests run, 18 passed**. They are exact-rational surrogate tests,
 not a Lean build, proof checker, or source theorem test. No Lean test was run
-in this session. Per `research/STATE.md`, the experimental CI run
+in this session. The first run of the same 18 cases produced 2 harness
+failures because the helper computed the weight `1/2` as a Python float;
+the helper was changed to `Fraction`, then the final run passed all 18.
+The first run ended `FAILED (failures=2)`; the corrected run ended `Ran 18
+tests ... OK`.
+Per `research/STATE.md`, the experimental CI run
 `47578081653` failed elaboration at `CrystallineSplitLinear.lean` lines 19,
 120 and 126; the state file explicitly classifies those as proof/elaboration
 failures, not mathematical counterexamples. The prior 11 modules passed in
@@ -189,3 +218,17 @@ definitions and witnesses and test, separately:
 
 No theorem, CI, or pinned source file was modified. Only this report and its
 test script were added.
+
+## Pinned source links
+
+* [Upstream `LiveSum.lean`, pinned commit](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Curve/LiveSum.lean#L17-L73)
+* [Upstream `JetExponentBound.lean`, pinned commit](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/JetExponentBound.lean#L113-L221)
+* [Upstream `LocalStatement.lean`, pinned commit](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/LocalStatement.lean#L198-L307)
+* [Upstream `AdmissibleData.lean`, pinned commit](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L129-L151)
+* [Upstream `SizeEstimates.lean`, pinned commit](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/SizeEstimates.lean#L23-L103)
+* [Candidate `CrystallineSplitLinear.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/CrystallineSplitLinear.lean#L16-L19)
+* [Candidate `CrystallineSplitLocal.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/columns/CrystallineSplitLocal.lean#L11-L92)
+* [Candidate `CrystallineSplitNorm.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/CrystallineSplitNorm.lean#L11-L43)
+* [Candidate `CrystallineSplitCombined.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/CrystallineSplitCombined.lean#L21-L113)
+* [Candidate `CrystallineSplitComparison.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/CrystallineSplitComparison.lean#L104-L180)
+* [Candidate `CrystallineJointHeight.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/17a9fd4fc4a45e58bf81420f411434101c908290/extensions/CrystallineJointHeight.lean#L13-L21)

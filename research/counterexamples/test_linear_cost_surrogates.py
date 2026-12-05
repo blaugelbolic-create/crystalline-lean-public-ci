@@ -18,7 +18,7 @@ def local_ask_zero_weight(p, chi, y=F(1), cutoff=None):
     (p=d, all positive e).  A finite cutoff is useful to expose its tail.
     """
     p, y = F(p), F(y)
-    omega = (1 - chi) / 2
+    omega = F(1 - chi, 2)
     if cutoff is None:
         if chi == -1:
             return omega * y * p / (p * p - 1)
@@ -51,6 +51,11 @@ def jet_e_is_retained(p, d, e, N):
             n += 1
         return n
     return e <= floor_log() and (e % 2 == 1 or p == d)
+
+
+def positive_series_e_is_retained(p, d, e):
+    """The localAsk and IsCollision exponent condition."""
+    return e > 0 and (e % 2 == 1 or p == d)
 
 
 def ceil_log_m(p, m):
@@ -87,7 +92,7 @@ class LinearCostSurrogateTests(unittest.TestCase):
     def test_e_zero_is_in_jet_at_p_d_but_not_ask_or_collision(self):
         p = d = 2
         self.assertTrue(jet_e_is_retained(p, d, 0, 4))
-        self.assertFalse(0 < 0 and (0 % 2 == 1 or p == d))  # localAsk/IsCollision
+        self.assertFalse(positive_series_e_is_retained(p, d, 0))
         # One height-one source/target yields couplingCount(p,e=0)=1.
         self.assertEqual(coupling_height_one(p, 0), F(1))
         # Its coefficient in jetExponent is (chi-1)/2 = -1/2.
