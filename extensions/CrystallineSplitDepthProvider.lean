@@ -38,6 +38,7 @@ noncomputable def splitDepthIndexCap {P} (D : Data P) : ℝ :=
 
 lemma splitDepthIndexCap_bound {P} (D : Data P) (U : Finset ℕ) :
     ∑ p ∈ U, D.splitDepthIndexLoss p * log p ≤ splitDepthIndexCap D := by
+  classical
   unfold splitDepthIndexCap
   apply cap_of_support
   · intro p hp
