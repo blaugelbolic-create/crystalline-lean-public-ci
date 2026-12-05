@@ -1,0 +1,3 @@
+# Copilot research instructions
+
+Read /AGENTS.md and /research/STATE.md before work. Apply the full research protocol even when the issue is narrowly scoped. Follow the assigned role and use an isolated PR. Preserve baseline source and existing axioms. Prefer source replay, explicit finite inequalities, exact arithmetic and auditable witnesses over broad rewrites. Distinguish proof repair from changing a theorem. Report actual validation and unresolved claims. Do not trigger repetitive full builds, merge PRs, publish papers or modify repository permissions. For unfamiliar upstream facts fetch the pinned source, not a moving branch. Coordinate dependencies through issue/PR references.
