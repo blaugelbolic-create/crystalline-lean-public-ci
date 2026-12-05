@@ -44,14 +44,17 @@ give `chiK(d,N) = 1`, hence `N` is not in the
    ([proof](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Seesaw/LiftCharacters.lean#L20-L33)).
 3. This is separate from the
    [Fourier preimage witness](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Seesaw/LiftCharacters.lean#L125-L169):
-   for each `N`-adic embedding, the submodule `S = F^-(ϱ+1)
-   (integralFormsAt Column (diagPointN 0))`, intersected with the integral
-   columns as required by `IndexDvd`, has an index exponent at most
+   for each `N`-adic embedding, the submodule `S = (F^(ϱ+1))⁻¹
+   (integralFormsAt Column (diagPointN 0))` has an index exponent at most
    `4M * dim(Column)`. The proof uses the actual tableau sum `t(inr ())`
    and the exponent `t(inr ()) * (ϱ+2)` before its final coarse estimate.
    The same `S` works for all twists and good data; only the scalar `t`
-   may depend on the twist. Intersect with `ramifiedColumns` where used;
-   do not replace that hypothesis by all columns. It is the range of
+   may depend on the twist. It may also be intersected with the integral
+   columns without increasing this index, since the `IndexDvd` witnesses
+   are integral linear combinations of integral inputs. Apply the gauge
+   conclusion only to `φ ∈ S ∩ ramifiedColumns`; no index bound for
+   `S ∩ ramifiedColumns` in the full column lattice is claimed. Do not
+   replace that hypothesis by all columns. It is the range of
    [`∏(1-z_w)`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/ChainValuation.lean#L195-L209),
    and it is essential to the paired-chain identity.
 
@@ -74,6 +77,9 @@ These expressions are not shown to collapse to a smaller uniform sum at
 and its [lower bound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/JetExponentBound.lean#L166-L170)
 are not a level-prime gain: the latter assumes `IsSmallNonsplit`, false at
 `N`. No branch or jet saving is subtracted a second time.
+The finite jet sum can contain `e=0` when `p=d`, unlike the collision
+sum which requires `0<e`; this distinction matters in any separate
+nonsplit-prime replay.
 
 ## Safe finite local refinement and rounding
 
@@ -116,3 +122,110 @@ example `M = 11/10`, `β = -3`, one gets `-3 < -23/10` but `33/10 > 3`.
 This is an admissible counterexample to the **abstract real/integer
 threshold implication**, not a constructed instance of the source's
 `Data`, nor a counterexample to its true gauge bound.
+
+## What a sharper bound would need to prove
+
+The full-matrix normalization in the same commit's **expanded** construction
+is `N^(2f n_j n_(j+1))` before its estimate by `N^(fb)`
+([source](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Divisibility/ValuationAtLevel.lean#L157-L213)).
+It motivates the compact-source candidate
+
+`L_full = 2mfb + 2f ∑_{j<m} n_j n_(j+1) ≤ 3mfb`,
+
+where the last inequality follows if the source's stage-size estimate
+`2 n_j n_(j+1) ≤ b` holds at each stage. The first term remains the
+compact scalar bound. This is a **candidate proof replay**, not a theorem
+established here: the intermediate standard-datum normalization and its
+transport through the compact `name` construction must still be checked
+with the actual `κ`, local norms, and all twists. The expanded source
+also states a `mfb` scalar bound and `2mfb` total gauge bound
+([scalar](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Divisibility/ValuationAtLevel.lean#L403-L439),
+[gauge](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Divisibility/ValuationAtLevel.lean#L502-L557)).
+Its source forms, ramification, Fourier operator, good data and branching
+must be identified with the compact witnesses before it can replace the
+compact theorem; this audit has not checked that identification or built
+the expanded file.
+
+An adversarial **abstract** non-Archimedean model shows why the coarse
+compact bounds alone cannot give `2M`. Take the `5`-adic line, its
+integral lattice `Z₅`, `m=2`, `f=b=1`, and let `z=-1`. The ramified
+range `(1-z)Q₅` contains the integral input `1`; take `F=1`, so its
+preimage lattice has index one. Let each of the two direct maps multiply
+by `5^(-1)` and the scalar `t` by `5^(-4)`. Their norms meet the stated
+stage bound `5^(fb)` and scalar bound `5^(2M)` exactly, but the output
+from `1` has gauge `5^6 > 5^4 = 5^(2M)`. This is a genuine
+countermodel to inferring the smaller bound from those numerical
+hypotheses, even with a ramified input and zero Fourier index; it is
+**not** an instance of `Data` or a counterexample to the actual theta
+operators. An admissible source-data counterexample, or an exact signed
+scalar evaluation proving a better bound, remains open.
+
+## Related work and novelty
+
+The fixed
+[`JoseBrox/GRH_distillation@16b62f13bdcc8694919d9224530a5400df5fe7b6`](https://github.com/JoseBrox/GRH_distillation/tree/16b62f13bdcc8694919d9224530a5400df5fe7b6)
+[level-lift note](https://github.com/JoseBrox/GRH_distillation/blob/16b62f13bdcc8694919d9224530a5400df5fe7b6/notes/lsernau-split-transfer-and-level-lifts.md#L563-L670)
+proposes a last-column Fourier cost `f ∑ n_(j+1)` and a signed scalar
+formula, yielding at most `mfb + f ∑ n_(j+1)` in its expanded setup.
+It retains the original global allowance pending gauge and period
+interfaces. This overlaps the intended sharpening, but its assertions and
+transfer to the compact source have not been independently checked here.
+At the same revision, the
+[marked-chain charges](https://github.com/JoseBrox/GRH_distillation/blob/16b62f13bdcc8694919d9224530a5400df5fe7b6/notes/lsernau-marked-chain-charges.md#L320-L356)
+explicitly distinguish gauge and index, the
+[marked Hecke index](https://github.com/JoseBrox/GRH_distillation/blob/16b62f13bdcc8694919d9224530a5400df5fe7b6/notes/lsernau-marked-hecke-index.md#L315-L355)
+discusses a common nonsplit summand, and the
+[one-lift comparison](https://github.com/JoseBrox/GRH_distillation/blob/16b62f13bdcc8694919d9224530a5400df5fe7b6/notes/lsernau-one-lift-comparison.md#L1-L14)
+retains additional gluing inputs. These are related claims, not checks of
+this compact-source candidate. The separate
+[common-chain norm note at `cb86f1ca`](https://github.com/JoseBrox/GRH_distillation/blob/cb86f1ca250903bd5930a3d2116c74344691e883/notes/lsernau-common-chain-norm-budget.md#L5-L36)
+claims a `108fa log b` replacement for a *norm error term* under its
+supplied-chain hypotheses; it is not the central `m * remainder` bound.
+No novelty or GRH proof is claimed.
+
+## Validation and remaining obligations
+
+- Research checkout started at `4977c581f560449b0abd1ec795aa3c28ace01c8f`;
+  only this note is intended to change. No Lean file, ZIP, allowlist or CI
+  setting was modified.
+- Reused [baseline CI run 47572147406](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/47572147406),
+  job 145837174643: success for commit
+  `0001aa0e3342935d833a63a3f56ad09422f347cb`. It does not check this note.
+  The separate [experimental run 47578081653](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/47578081653),
+  job 145855976588, failed on `CrystallineSplitLinear.lean` at lines
+  19, 120 and 126; this is not evidence that the hypothesis is false.
+- A `python3` exact-`Fraction` enumeration of `M=n/d`, `1≤d≤20`,
+  `d≤n≤200`, checked **3,810** values of
+  `⌊4M⌋ ≥ ⌈3M⌉`, all passed; it also printed the rounding counterexample
+  above. This is an arithmetic sanity check, not a proof of source-data
+  realization. The general inequality follows directly from `M≥1`.
+  No new Lean tests, builds, or kernel checks were run: Lean and Lake are
+  not installed in this checkout, and no full toolchain was installed.
+- Exact arithmetic command and output:
+
+  ```sh
+  python3 - <<'PY'
+  from fractions import Fraction
+  from math import floor, ceil
+  cases = [Fraction(n,d) for d in range(1,21) for n in range(d,201)]
+  assert all(floor(4*x)>=ceil(3*x) for x in cases)
+  print('exact rational checks:',len(cases),'passed: floor(4M) >= ceil(3M) for M>=1')
+  x=Fraction(11,10); beta=-floor(3*x)
+  print('rounding obstruction: M=',x,', beta=',beta,', beta<1-3M:',beta<1-3*x,', 3M<=-beta:',3*x<=-beta)
+  PY
+  ```
+
+  ```text
+  exact rational checks: 3810 passed: floor(4M) >= ceil(3M) for M>=1
+  rounding obstruction: M= 11/10 , beta= -3 , beta<1-3M: True , 3M<=-beta: False
+  ```
+- A request for the Brox `main` commit through the GitHub API returned
+  HTTP 403; comparisons above instead use raw files fetched at the
+  explicit fixed commits. No claim relies on the moving branch.
+
+Outstanding: establish or refute the actual-weight signed bound using
+the original witnesses; prove any one-column support estimate; validate
+expanded-to-compact identification; replay a simultaneous local supplier
+and global consumer with unchanged index and all other savings. The
+one-sided `m * remainder ≤ C_P f a log b` hypothesis remains unverified;
+no absolute big-O or global asymptotic conclusion follows.
