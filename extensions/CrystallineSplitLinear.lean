@@ -55,7 +55,7 @@ lemma Data.exists_indexDvd_fourierOp_pow_depth {P} {D : Data P} [PadicPlace _] (
   simp [finrank_levelSpace_smoothFormRep, classAut_columnLevel_eq_bot, ↓card_X, n, ← @Nat.cast_le ℝ,
     ← le_div_iff₀', -Fintype.card_pi, -MonoidHom.coe_range, s _ (.inr ())] at *
   first
-  | grw [a]; field
+  | grw [a]; field <;> first | exact le_rfl | rfl
   | grw [a]; ring
   | grw [a]; nlinarith
   | nlinarith [mul_le_mul_of_nonneg_right a (show 0 ≤ (D.ϱ : ℝ) + 1 + 1 by positivity)]
@@ -117,13 +117,24 @@ theorem IsMarked.hasType_markOperator_depth {P p} {D : Data P} [h₀ : Fact p.Pr
   use D.le_of_hasLogBound
   have hmass : (orderOf c : ℝ) * D.a = 2 * D.markExponent l := by
     have hnat : orderOf c * D.a = 2 * D.markExponent l := by
-      rw [A, ← e]
-      ring
+      have hcycle : orderOf c = 2 * #{s | T.isEven s} := by omega
+      calc
+        orderOf c * D.a = (2 * #{s | T.isEven s}) * D.a :=
+          congrArg (fun n : ℕ ↦ n * D.a) hcycle
+        _ = 2 * D.markExponent l := by rw [A]; ring
     exact_mod_cast hnat
   rw [hmass]
   have hpow : p ≤ p ^ d := le_pow hd.pos
   have hpR : (p : ℝ) ≤ ((p ^ d : ℕ) : ℝ) := by exact_mod_cast hpow
-  gcongr <;> first | exact hpR | exact_mod_cast hpow | positivity
+  have hk : (0 : ℝ) < D.k := by exact_mod_cast D.k_pos
+  have hp : (0 : ℝ) < p := by exact_mod_cast h₀.1.pos
+  have hq : (0 : ℝ) < ((p ^ d : ℕ) : ℝ) := lt_of_lt_of_le hp hpR
+  have hdepth : 1 / (((p ^ d : ℕ) : ℝ) ^ (2 * D.ceilLogM p)) +
+      (D.ceilLogM p : ℝ)^2 / (D.k * ((p ^ d : ℕ) : ℝ)) ≤
+      1 / (p : ℝ) ^ (2 * D.ceilLogM p) +
+      (D.ceilLogM p : ℝ)^2 / (D.k * p) := by
+    gcongr <;> first | exact hpR | positivity
+  exact mul_le_mul_of_nonneg_left hdepth (by positivity)
 
 end Data
 
