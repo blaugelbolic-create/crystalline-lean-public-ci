@@ -229,3 +229,198 @@ expanded-to-compact identification; replay a simultaneous local supplier
 and global consumer with unchanged index and all other savings. The
 one-sided `m * remainder ≤ C_P f a log b` hypothesis remains unverified;
 no absolute big-O or global asymptotic conclusion follows.
+
+## Follow-up: comparison cost and actual thick count
+
+**Status: AMBIGUOUS / OBSTRUCTED.** The finite determinant-count
+inequality below follows from the pinned source. The proposed full
+comparison cap and its scale reduction still require a replay of the
+common comparison witnesses; the numerical inequalities alone do not
+prove a new `JointComparisonAt`. This is a separate cost from the
+level-prime gauge discussed above.
+
+Write `T = #D.thick`, `B = log b`, `G = D.gProd`, and, for
+`j ∈ D.LiftIndex`, define
+
+`S_j = ∑_{τ : D.Φ} #(DetIndex j τ)` and `E_j = bigCharExp j`.
+
+The source proves the exact identity
+[`#DetIndex j τ + E_j = w_j(τ)`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L136-L138).
+Using the actual [rounded weights](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L87-L109)
+and [their definition](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L126-L131),
+the equality and nonnegativity of `E_j` give, without any thick-set
+equidistribution hypothesis,
+
+`S_j = T b₁ + (f-T) b₂ + f (j h + h₂ - E_j)`
+`    ≤ T b₁ + (f-T) b₂ + f (m h + h₂)`.                 (1)
+
+The equality is over the reals; subtraction on the right is **not**
+truncated natural subtraction. In particular `T=0` is allowed.
+The [rounding bound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/Magnitudes.lean#L167-L170)
+gives `b₁ ≤ a/x + N₁` and `b₂ ≤ a/x₁ + N₁`. Hence the explicit finite
+inequality
+
+`S_j ≤ T a/x + (f-T) a/x₁ + f(N₁ + m h + h₂)`.        (2)
+
+There is also a source-backed estimate avoiding an independent check of
+that rounding remainder: for `j ≤ 2m`,
+[`log_w_le`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/Weights.lean#L49-L54)
+gives `log w_j(τ) ≤ log(nominalWeight τ) + 1/x`. Since `x ≥ 1`, weights
+and nominal weights are positive, and `nominalWeight` is `a/x` on
+`thick` and `a/x₁` elsewhere, exponentiating yields
+
+`S_j ≤ e a (T/x + (f-T)/x₁)`.                            (2a)
+
+This uses the source's proved scale-dependent estimate; (1) and (2)
+themselves do not discard any rounding or gap terms.
+
+### Denominator, norm and common witnesses
+
+The [coordinate lemma](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L245-L251)
+chooses a **single** `d,H` for all line choices, matrices and coordinates,
+with `d ≤ D_j := 31 m S_j`, integer `0 < H ≤ d^(3d)`, and integral
+homogeneous coordinates. The
+[squared Weyl norm estimate](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L198-L204)
+is `‖y‖² ≤ (G^9)^(31m S_j)`, **not** a bound for the unsquared norm.
+Consequently, with `H² ‖y‖²` denoting the squared norm after
+denominator scaling,
+
+`H² ‖y‖² ≤ exp(6 D_j log(max(1,D_j)) + 9 D_j log G)`. (3)
+
+For `D_j = 0`, use `max(1,D_j)` in the logarithm and the source convention
+`0^0 = 1`, giving zero in the exponent. The multiplicative statement
+also covers `y = 0`. This retains the actual `S_j`;
+the [verified comparison replay](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/0001aa0e3342935d833a63a3f56ad09422f347cb/extensions/CrystallineSplitComparison.lean#L13-L24)
+currently replaces the determinant counts by a uniform bound before
+closing the estimate.
+
+The [three kernel suppliers](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineArithmetic.lean#L33-L53)
+choose the **same** nonzero line scalar for all twists and choices; each
+kernel has an `exp(x₁)` norm factor under the stated degree/rank and
+untwisted hypotheses
+([precise statement](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/MemberKernels.lean#L138-L150)).
+The two nested class sums and `chosenGroupOrder²` contribute their
+class counts and the square of that scalar to squared norms. The
+`lPlusDatum` is a sum over a finite `GL` and contributes its cardinality
+([definition](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L166-L183)).
+None of these factors may be dropped merely because `S_j` is small.
+
+The gluing map multiplies by `G^loss`, where the **actual**
+[`DividedSplitting.loss`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/CartanIntegrality.lean#L17-L20)
+is `∑τ (|CarrierIndex| ∑ colsPlus + |SmallIndex| ∑ colsMinus)`.
+The first sum is `S_j` by
+[`card_detIndex`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L189-L192),
+and `|CarrierIndex|=3m`; the second sum is a real additional cost.
+The factor is needed for the original
+[integrality cancellation](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/CartanIntegrality.lean#L53-L58).
+Its squared norm costs `2 loss log G`. The small hook number appears on
+the **left** of the
+[comparison norm](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/ComparisonForms.lean#L128-L163);
+bounding it costs up to `3Z log(max(1,Z))`, with
+`Z = f |SmallIndex|² h`, by `colsMinus ≤ h` and
+[`hookNumber_le`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/GLn/SchurModule/Hook.lean#L111-L112).
+The gluing class counts must be included as well; the pinned uniform
+[class bound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/SizeEstimates.lean#L62-L65)
+is `exp(x^29 (1 + log G'))`, with the appropriate level parameter `G'`.
+
+For an auditable **candidate**, define `c = x^29(1 + 2 log G)`,
+`O = chosenGroupOrder`, `U = max(1, #GL_(3m)(O_E/ϖ²))`,
+`V = max(1, #(MemberIndex j × SmallClasses))`,
+`K = smallHookNumber j`, and `L = (splittingV j 1).loss`. A factor-by-factor
+replay suggests the following exponent for the desired common witness:
+
+`A_candidate = 6x₁ + 6 log O + 7c + 2 log U + 2 log V`
+`              + log K + 2L log G`
+`              + 6D_j log(max(1,D_j)) + 9D_j log G`.    (C)
+
+The provisional terms respectively account for three kernels, the
+line scalar and comparison stabilizer, two line class sums and three
+gluing/target class factors, the `GL` and table sums, the hook and
+Cartan loss, and (3). In particular all these are **squared-norm**
+costs. This is a proposed finite cap, **not a proved source theorem**:
+the exact class-level inclusions, ranks, stabilizer and product-form
+norms must be replayed with all quantifiers. The existing `lineScale` is
+an opaque choice satisfying the old coarse estimate; it cannot simply
+be asserted to satisfy (C). A successful replay must select a new
+common scalar while preserving every original integrality and adjoint
+property.
+
+The true condition on `g` is `g_i ∈ [exp(B)^10, exp(B)^11]`, **not**
+`[exp(B^10), exp(B^11)]`; therefore `20B ≤ log G ≤ 22B`
+([data](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L38-L43),
+[log bounds](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/Magnitudes.lean#L163-L165)).
+If `D_j ≤ G`, combining (2a), (3), `log G ≤ 22B`, and `m² ≤ 4x`
+gives the **finite coordinate contribution**
+
+`m (6D_j log(max(1,D_j)) + 9D_j log G)`
+`    ≤ 40920 e a B (T + (f-T)x/x₁)`.                     (4)
+
+is only for the coordinate and denominator factors: it is **not** yet a
+bound for `m A_G`.
+
+To turn it into the requested comparison result one must bound the
+remaining kernel, class, choice, small-hook and gluing terms by a common
+`C f m (a/x₁) B`, with constants independent of admissible `D`, and
+replay them for the same `c`, `gl`, `A` and all twists. The existing
+[`JointComparisonAt`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/0001aa0e3342935d833a63a3f56ad09422f347cb/extensions/CrystallineJointHeight.lean#L141-L147)
+requires the adjoint, testedness, surjectivity and all local integrality
+properties **together** with the squared-norm cap. The
+[consumer](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/0001aa0e3342935d833a63a3f56ad09422f347cb/extensions/CrystallineSplitRankOne.lean#L51-L56)
+then charges `m A_G`. No source theorem found in this audit supplies
+the needed sharpened common cap, and (4) alone does not establish
+`m A_G ≤ C a B (T + f x/x₁)`.
+
+As an adversarial check, for `T=0` the *existing* supplier's exponent
+`2rB₀/B`, after multiplying by `m` and dividing by the desired scale
+`a B f x/x₁`, has ratio `2(r/k) B x₁/x`, using
+[`B₀ = faB³/(mk)`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Selmer/FitTwists.lean#L249-L250)
+and the [budget definition](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L140-L143).
+For the abstract arithmetic values `x=16`, `x₁=256`, `b=2^128`,
+`m=4`, `r=81`, `k=78`, the ratio exceeds `27648/13`. These values do
+**not** satisfy the `Data` scale hypotheses: this is a countermodel
+only to reading the coarse cap itself as the desired sharp cap, not to
+the desired bound for admissible `Data`. Similarly, a sum of `V`
+aligned unit vectors has squared norm `V²`; replacing the corresponding
+naive factor by `V` requires a separate Cauchy–Schwarz argument and
+its input norm sum. Neither example disproves the source construction.
+
+At fixed [`JoseBrox/GRH_distillation@16b62f13bdcc8694919d9224530a5400df5fe7b6`](https://github.com/JoseBrox/GRH_distillation/blob/16b62f13bdcc8694919d9224530a5400df5fe7b6/notes/lsernau-one-lift-comparison.md#L135-L225),
+related finite gluing estimates explicitly retain class counts, the
+small hook and common first-factor input. They concern an expanded
+construction and do not by themselves prove the compact supplier or
+the thick-count asymptotic stated here.
+
+### Validation and remaining work
+
+The following exact arithmetic check of (1)'s inequality and (2) ran in
+this follow-up and printed `abstract exact rounded-weight checks: 3960
+passed`. It covers `T=0` and `T=f` and several rounding residues; these
+toy tuples are **not** constructed admissible `Data`, and the test
+does not check (C), the common witness, or the asymptotic claim.
+
+```sh
+python3 - <<'PY'
+from fractions import Fraction
+from math import ceil
+n = 0
+for f in range(1, 9):
+ for T in range(f + 1):
+  for x, x1, b, N in [(2, 4, 17, 3), (3, 9, 31, 4), (4, 16, 47, 5)]:
+   a = N * ceil(Fraction(x*b, N)); b1 = N * ceil(Fraction(a, x*N)); b2 = N * ceil(Fraction(a, x1*N))
+   for m in range(1, 5):
+    for j in range(1, m + 1):
+     h, h2 = 4, 2
+     for E in (0, 1, 2):
+      S = T*b1 + (f-T)*b2 + f*(j*h+h2-E)
+      assert S <= T*b1+(f-T)*b2+f*(m*h+h2)
+      assert S <= T*Fraction(a,x)+(f-T)*Fraction(a,x1)+f*(N+m*h+h2)
+      n += 1
+print(f'abstract exact rounded-weight checks: {n} passed')
+PY
+```
+
+`git diff --check` passed. No Lean test, build or kernel check was run in
+this follow-up. In particular, proving (C) for a shared supplier,
+establishing uniform absorption of all residual terms, and connecting it
+to the global family remain open; no new unconditional `O(fa log b)`
+claim is made.
