@@ -290,7 +290,7 @@ jobs:
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
           done
           if (( status != 0 )); then exit 1; fi
-          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear; do
+          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider; do
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; exit "$rc"; fi
           done
 
@@ -316,6 +316,7 @@ jobs:
               "New.Selmer.CrystallineSplitRankOne": ["SharpCrystalline.linked_heightLe_norm_trivialLift_sq_raw","SharpCrystalline.linked_heightLe_norm_trivialLift_sq","SharpCrystalline.linked_heightLe_inv_ratio","SharpCrystalline.linked_heightLe_inv_heckeValueProd_div","SharpCrystalline.linked_heightLe_liftVolume_ratio","SharpCrystalline.linked_heightLe_volume_ratio_sq","SharpCrystalline.linked_integral_forms_long","SharpCrystalline.linked_star_from_split_family","SharpCrystalline.linked_split_fact_star","SharpCrystalline.linked_split_explicit_star","SharpCrystalline.linked_primeError_from_window","SharpCrystalline.linked_exact_joint_saving"],
               "New.Selmer.CrystallineSplitCombined": ["SharpCrystalline.chainNorm_original", "SharpCrystalline.combined_short_forms", "SharpCrystalline.combined_exists_family", "SharpCrystalline.combined_explicit_star", "SharpCrystalline.combined_exact_saving"],
               "New.Selmer.CrystallineSplitNorm": ["Data.weylNormSq_Bmu_le_linear_candidate", "SharpCrystalline.chainNorm_linear_candidate"],
+              "New.Selmer.CrystallineSplitProvider": ["SharpCrystalline.provider_short_forms", "SharpCrystalline.provider_exists_family", "SharpCrystalline.provider_explicit_star", "SharpCrystalline.original_local_provider", "SharpCrystalline.provider_explicit_star_original"],
               "New.Selmer.CrystallineSplitLinear": ["Data.exists_indexDvd_fourierOp_pow_depth", "Data.IsMarked.hasType_markOperator_depth", "SharpCrystalline.linear_min_error", "SharpCrystalline.linear_box_error", "SharpCrystalline.linear_rounding_buffer"],
               "New.Selmer.CrystallineSplitComparison": ["Data.lineMultiplier_integral_and_small_divlog", "inner_adjoint_comparisonForm_divlog", "comparisonForm_mem_integralForms_divlog", "normSqAt_comparisonForm_le_divlog", "tableTheta_adjoint_eq_zero_divlog", "exists_comparison_forms_divlog", "SharpCrystalline.comparison_divlog", "SharpCrystalline.combined_divlog_star", "SharpCrystalline.combined_divlog_window"],
           }
