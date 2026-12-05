@@ -126,8 +126,10 @@ Run from the repository root:
 python3 research/counterexamples/linear_cost_arithmetic.py
 ```
 
-The script uses only Python's standard library and exact `Fraction`
-arithmetic. No Lean build or test was run. The pinned experimental attempt
+Result: **6 tests run, 6 passed**. The checks use only Python's standard
+library and exact `Fraction` arithmetic.
+
+No Lean build or test was run. The pinned experimental attempt
 recorded in `research/STATE.md` (run `47578081653`, job `145855976588`) failed
 to elaborate the new source at lines 19, 120, and 126; those are not
 mathematical counterexamples and were not rerun.

@@ -8,7 +8,12 @@ import unittest
 def is_prime(n: int) -> bool:
     if n < 2:
         return False
-    return all(n % d for d in range(2, int(n**0.5) + 1))
+    divisor = 2
+    while divisor * divisor <= n:
+        if n % divisor == 0:
+            return False
+        divisor += 1
+    return True
 
 
 def coupling_count(p, n_prime, kappa, ev, sigma, sigma_prime, exponent):
@@ -39,6 +44,10 @@ def coupling_count(p, n_prime, kappa, ev, sigma, sigma_prime, exponent):
 
 def local_support(p, d, exponent, chi):
     return exponent > 0 and (exponent % 2 == 1 or p == d)
+
+
+def finite_jet_support(p, d, exponent, cutoff):
+    return exponent <= cutoff and (exponent % 2 == 1 or p == d)
 
 
 def positive_part(value):
@@ -87,6 +96,7 @@ class LinearCostArithmeticTests(unittest.TestCase):
         count = coupling_count(d, 2, kappa, set(), tau, tau, 0)
         self.assertEqual(count, 3)
         self.assertEqual(Fraction(0 - 1, 2) * count, Fraction(-3, 2))
+        self.assertTrue(finite_jet_support(d, d, 0, 1))
         self.assertFalse(local_support(d, d, 0, 0))
         self.assertTrue(local_support(d, d, 1, 0))
 
