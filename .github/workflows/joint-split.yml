@@ -2,6 +2,13 @@ name: Public split-budget verification
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'extensions/CrystallineDirectCap.lean'
+      - 'extensions/CrystallineSplit*.lean'
+      - 'extensions/columns/CrystallineSplitLocal.lean'
+      - '.github/workflows/joint-split.yml'
   workflow_run:
     workflows: ["Public crystalline baseline verification"]
     types: [completed]
@@ -20,7 +27,7 @@ permissions:
 jobs:
   verify_complete:
     name: Split-budget chain and axiom audit
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:

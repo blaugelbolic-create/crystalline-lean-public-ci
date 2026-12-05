@@ -31,10 +31,11 @@ lemma heightPerRow_split_le :
         ring
     _ ≤ D.mainHeight - D.m * D.remainder + #D.tops * (D.m * (_ + (1 + log D.a / 2)) -
         D.a * (_ - (G + _))) := by bound
-    _ = _ + #D.tops * (D.m * (1 + log D.a / 2) + D.a * (G + 15 / 2 * D.logB)) := by ring
+    _ = D.mainHeight - D.m * D.remainder + #D.tops * (D.m * (1 + log D.a / 2) + D.a * (G + 15 / 2 * D.logB)) := by ring
     _ ≤ _ := by
       unfold splitLevelCost
-      exact add_le_add_left (le_max_right _ _) _
+      apply add_le_add_left
+      exact le_max_right _ _
 
 -- Keep the rank and box-count majorant supplied in the original proof.
 noncomputable def splitShortSize : ℝ :=
@@ -44,9 +45,10 @@ noncomputable def splitShortSize : ℝ :=
 noncomputable def splitShortCost : ℝ := log (1 + splitShortSize D)
 
 lemma splitShortCost_nonneg : 0 ≤ splitShortCost D := by
-  unfold splitShortCost splitShortSize
+  unfold splitShortCost
   apply log_nonneg
-  positivity
+  have hs : 0 ≤ splitShortSize D := by unfold splitShortSize; positivity
+  linarith
 
 set_option maxHeartbeats 12000000 in
 lemma span_short_ramifiedColumns_split :
@@ -56,11 +58,12 @@ lemma span_short_ramifiedColumns_split :
   (D.ramifyingOp_finrank_comap_and_short univ ⊥).2 _ φ h))
   (span_isShort_eq_top D.classAut_columnLevel_eq_bot P.cycloConductor_mem_different
   (M := Fintype.card (D.X 0) * D.f + D.f * D.a)
-  (by grw [boxes, sum_height_mul_kappa_le]) (B := _ / 4 ^ D.f)
+  (by
+    grw [boxes, sum_height_mul_kappa_le]
+    simp [Data.f, NumberField.numInfPlaces, Nat.mul_comm]) (B := _ / 4 ^ D.f)
   (by
     rw [le_div_iff₀' (by positivity), splitShortCost, exp_log (by unfold splitShortSize; positivity)]
     unfold splitShortSize
-    ring_nf
-    linarith)))
+    ring_nf <;> linarith)))
 
 end SharpCrystalline

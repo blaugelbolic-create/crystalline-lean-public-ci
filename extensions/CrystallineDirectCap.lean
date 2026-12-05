@@ -11,7 +11,7 @@ noncomputable def factRowCap {P} (D : Data P) : ℝ :=
   4 * (D.f : ℝ) * (10^6 * ((D.m : ℝ) / D.k) *
     ((D.b₁ : ℝ) * log⁺ D.gProd +
       log⁺ ((2 * D.b₁).factorial *
-        (∏ k ∈ Ioc (D.b₁ - 30 * D.h₂^3) (D.b₁ + 30 * D.h₂^3), k)^D.h₂^3)))
+        ((∏ k ∈ (Ioc (D.b₁ - 30 * D.h₂^3) (D.b₁ + 30 * D.h₂^3) : Finset ℕ), k)^D.h₂^3 : ℕ))))
 
 -- Keep the prime-factorization and geometric-series steps of FitTwistsExist,
 -- but do NOT replace their right hand sides by halves of B₀.
@@ -26,10 +26,12 @@ lemma factRowCap_le_sum_bound {P} (D : Data P) (T : Finset ℕ)
   unfold factRowCap
   push_cast [rowBudget, _root_.loss, lambdaLoss, crudeUnit, add_mul, @mul_assoc ℝ,
       sum_add_distrib, ← mul_sum]
+  have hgeo : (1 / 2 : ℝ) / (1 - 1 / 2)^2 = 2 := by norm_num
+  have hg := hasSum_coe_mul_geometric_of_norm_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
+  rw [hgeo] at hg
   grw [L, sum_le_sum fun _ _ ↦ by grw [mul_comm, log_le_self (by simp)],
-    sum_le_hasSum _ (by simp) (hasSum_coe_mul_geometric_of_norm_lt_one (by bound)),
-    L, L, L]
-  norm_num <;> ring_nf <;> exact le_rfl
+    sum_le_hasSum _ (by simp) hg, L, L, L]
+  all_goals ring_nf <;> exact le_rfl
 
 private theorem direct_finite_budget_subtract {old new : ℕ → ℝ} {cap : ℝ}
     (hOld : ∀ U : Finset ℕ, (∀ p ∈ U, Nat.Prime p) → U.sum old ≤ cap)

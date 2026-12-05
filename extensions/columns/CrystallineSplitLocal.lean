@@ -41,7 +41,7 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_split :
   refine ⟨h.1, h.2.imp fun _ ↦ .imp_left (le_trans' ?_)⟩
   erw [← mul_sum]
   unfold Data.splitMarkedIndex
-  simp only [sum_add_distrib, ← sum_mul, ← mul_sum, sum_const, nsmul_eq_mul]
+  try simp only [sum_add_distrib, ← sum_mul, ← mul_sum, sum_const, nsmul_eq_mul]
   grw [hmass, hcard] <;> try positivity
   all_goals ring_nf <;> exact le_rfl
 
@@ -70,7 +70,7 @@ lemma Data.exists_indexDvd_Bmu_divisible_split {β : ℤ}
     obtain ⟨_, ⟨u, U, rfl⟩, _, ⟨v, V, rfl⟩, rfl⟩ := mem_sup.1 e
     simpa using!
       add_mem (k (G.gaugeLe_Bmu_of_isMarked Q U hΛ)) (k (G.gaugeLe_pow_jetCeil_smul Q V h))
-  all_goals use 0, mod_cast by (simp [Data.splitMarkedIndex]; positivity), D.integralColumns, by simp,
+  all_goals use 0, mod_cast by (simp [Data.splitMarkedIndex] <;> positivity), D.integralColumns, by simp,
     fun _ _ G Q φ c _ ↦ ?_
   exact k (G.gaugeLe_collisionSum Q c h)
   exact k (rpow_zero _ ▸ G.gaugeLe_one Q c hN
