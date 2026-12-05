@@ -1,5 +1,32 @@
 # Adversarial report: proposed linear global cost
 
+## Follow-up correction: support-sensitive index replacement
+
+The ramified-prime obstruction described later in this report applies to the
+older all-nonsplit `splitIndexLoss`, not to the replacement
+\(I(p)=0\) at unserved \(p\ne N\). In particular, \(p=d\) is unserved and
+has index exponent zero under that replacement. The support-sensitive
+weighted index sum is \(O_P(fa)\) under `Data.scale`: split at
+\(\sqrt m,m\), use \(\vartheta(t)=\sum_{p\le t}\log p=O(t)\) for the
+\(p>m\) tail, and use the pinned bounds \(k\gg e^{5\log x}\),
+\(m\ll e^{(\log x)/2}\), \(f\ll_P x^{11}(\log b)^{1/5}\),
+\(a\ge xb\), and \(\log x_1\le(\log b)/10^6\) for the remaining terms.
+The detailed source-scale calculation and its exact-rational boundary tests
+are recorded in `linear-cost.md` and `linear_cost_arithmetic.py`.
+
+This only repairs the index-cost objection. The checked-out consumer still
+uses the coarse `splitGaugeCap` based on `allowedLoss=3*loss` at nonsplit
+primes, and pinned `le_jetExponent` only states the coarser
+\(f(\log b)^2a/(pm)\) gauge loss. A sharper joint gauge/IndexDvd proof must
+retain the finite \(e\le\lfloor\log_p M_j\rfloor\) cutoff, the negative
+\(e=0,p=d\) contribution, actual \(p^{-e}\) coupling decay, and the marked
+reserve. No actual remainder counterexample has been found.
+
+The original detailed audit below records the earlier all-nonsplit proposal.
+Its repeated-\(x^{40}\) concern is superseded for the support-sensitive
+candidate by the scale estimate above and in `linear-cost.md`; it is not a
+separate obstruction to the replacement.
+
 ## Result and scope
 
 **Status: INSUFFICIENT** for the proposed global claim; **OBSTRUCTED** as a
@@ -157,10 +184,11 @@ the toy is realized by a `Data P`.
   unsquared norm. From a norm exponent `1`, the square has exponent `2`.
   Dropping the factor is false. Current `comparison_divlog` correctly keeps
   `2*r*B0/logB`; the source does not show that `r*B0/logB` suffices.
-* **Large deterministic costs remain downstream.** The existing combined
-  cost adds `x^99`; the comparison side includes `x^999`, finite class
-  counts, a hook factor, and glued forms (citations above). No bound from
-  these terms to `C_P*f*a*log b` follows from the tested local cancellation.
+* **Comparison costs remain downstream.** The fixed powers `x^99` and
+  `x^999` are negligible relative to `f*a*log b` under the pinned
+  `Data.scale` and `a≥xb`; they are not independent asymptotic obstructions.
+  The class counts, hook factor, and glued forms still require their own
+  uniform source-derived bounds (citations above).
 
 The elementary candidate lemmas `linear_min_error`, `linear_box_error`, and
 `linear_rounding_buffer` are not themselves falsified by the control case.
@@ -194,10 +222,12 @@ that run, but this does not verify the new claims.
 Strongest exact counterexample to a proposed intermediate inference:
 `gain=5/2, loss=1, β=2` refutes the weak `β<gain-loss+1 ⇒
 loss-gain≤-β` implication. Strongest source-structure objection to the
-global linear conclusion is that the current finite consumer still carries
-the per-prime `m*f*x^40` reserve and independent `x^99`/`x^999`/class-count/
-hook/gluing charges, while no uniform hypotheses bounding their combined
-size by `C_P*f*a*log b` are supplied here.
+global linear conclusion in the checked-out consumer is its coarse
+`splitGaugeCap`/`allowedLoss` charge. The support-sensitive index replacement
+removes the old \(p=d\) index obstruction and its weighted sum is linear as
+shown above; the \(x^{40}\), \(x^{99}\), and \(x^{999}\) terms are negligible
+under `Data.scale`. The remaining gauge refinement and uniform bounds for
+class counts, hook factors, and gluing are still unproved.
 
 Before asserting the global conclusion, run Lean checks that retain original
 definitions and witnesses and test, separately:

@@ -2,14 +2,16 @@
 
 ## Result
 
-**Status: INSUFFICIENT for falsifying the actual remainder inequality; the proposed global cost majorant is not linear.**
+**Status: INSUFFICIENT for falsifying the actual remainder inequality.** The
+old all-nonsplit index cap is not linear, but that obstruction does not apply
+to the support-sensitive replacement in the follow-up review.
 
-The exact cost in `extensions/CrystallineSplitComparison.lean` cannot be
-bounded by \(C_P f a\log b\) with a constant depending only on the fixed
-parameter set \(P\), uniformly over admissible data. A single term in
-`splitIndexCap`, at the ramified prime \(p=d\), already grows by an unbounded
-factor relative to \(f a\log b\). This falsifies linearity of the *displayed
-cost majorant*, not the separate inequality
+The old checked-out cost in `extensions/CrystallineSplitComparison.lean`
+cannot be bounded by \(C_P f a\log b\) with a constant depending only on the
+fixed parameter set \(P\), uniformly over admissible data. A single term in
+the old `splitIndexCap`, at the ramified prime \(p=d\), already grows by an
+unbounded factor relative to \(f a\log b\). This falsifies linearity of that
+*displayed cost majorant*, not the separate inequality
 \(m\cdot\mathrm{remainder}\le C_P f a\log b\): the source only proves an
 upper bound of the remainder by that majorant, and a large upper bound is not
 a lower bound on the remainder.
@@ -20,7 +22,12 @@ lower bound for that combination would be needed to refute the actual
 one-sided inequality. Neither the arithmetic checks below nor the failed
 experimental Lean build provide such a lower bound.
 
-## Exact cost obstruction
+## Exact cost obstruction in the old cap
+
+This obstruction is specific to the checked-out, older `splitIndexLoss` in
+`extensions/columns/CrystallineSplitLocal.lean:15-17`. It does **not** apply
+to the support-sensitive replacement described in the follow-up review, which
+assigns zero index cost to unserved primes.
 
 Use the pinned experimental source in
 `extensions/columns/CrystallineSplitLocal.lean:11-17` and
@@ -126,8 +133,10 @@ Run from the repository root:
 python3 research/counterexamples/linear_cost_arithmetic.py
 ```
 
-Result: **6 tests run, 6 passed**. The checks use only Python's standard
-library and exact `Fraction` arithmetic.
+Result at the initial audit: **6 tests run, 6 passed**. After the
+support-sensitive follow-up, the same script runs **11 tests, all passed**.
+The checks use only Python's standard library and exact `Fraction`
+arithmetic. The separate surrogate suite was also rerun: **18 tests passed**.
 
 No Lean build or test was run. The pinned experimental attempt
 recorded in `research/STATE.md` (run `47578081653`, job `145855976588`) failed
@@ -135,7 +144,180 @@ to elaborate the new source at lines 19, 120, and 126; those are not
 mathematical counterexamples and were not rerun.
 
 **What remains open:** decide whether the actual remainder has an independent
-lower bound contradicting \(C_Pfa\log b\), or whether a sharper replacement
-for the explicit `splitIndexLoss`/`splitIndexCap` contribution can remove the
-extra factor. Until one of those is supplied, the actual one-sided linear
-remainder hypothesis remains unverified, not disproved.
+lower bound contradicting \(C_Pfa\log b\), or whether sharper gauge and index
+suppliers remove the excess in the displayed majorant. Until one of those is
+supplied, the actual one-sided linear remainder hypothesis remains
+unverified, not disproved.
+
+## Follow-up: support-sensitive index candidate
+
+The proposed replacement is
+
+\[
+I(p)=
+\begin{cases}
+0,&p\ne N\text{ is unserved},\\
+2mfa\bigl(p^{-2s_p}+s_p^2/(kp)\bigr)
+ +mf\bigl(\texttt{jetCeil}(p)/x^{14}+x^{40}\bigr),
+ &p\text{ is served},\\
+(\varrho+2)fa/k,&p=N,
+\end{cases}
+\qquad s_p=\lceil\log_p m\rceil.
+\]
+
+**Correction:** the old \(p=d\) index obstruction above does not refute this
+candidate. At \(p=d\), \(\chi_K(d)=0\), so \(d\) is unserved; also \(d\ne N\)
+because the level prime lies above the small-prime interval. Thus \(I(d)=0\).
+The prior repeated-\(x^{40}\) concern also does not by itself obstruct this
+candidate under `Data.scale`: the \(x^{40}\) sum is exponentially smaller than
+\(fa\log b\), since \(a\ge xb\), \(\log x_1\le(\log b)/10^6\), and
+\(\log b\ge10^{12}\log x\).
+
+### Weighted index sum
+
+Write \(X=\log x\), \(Y=\log x_1\), and \(B=\log b\). The pinned
+`Data.scale` (`AdmissibleData.lean:29-33`) gives
+
+\[
+10^{12}X\le B,\qquad 10^6Y\le B,\qquad
+\log B\le X/100.
+\]
+
+The magnitude bounds give \(m\le2e^{X/2}\), \(k\ge e^{5X}/2\) (using
+\(m\ge10^4\), `Magnitudes.lean:137-145`), \(f\le C_Pe^{11X}B^{1/5}\), and
+\(a\ge xb\) (`Magnitudes.lean:154-177`). In particular,
+\[
+Y\le e^{X/100}/10^6\ll e^{X/2}=\sqrt{x}.
+\]
+This is the direction implied by the scale: \(Y\) is much smaller than
+\(\sqrt{x}\); no converse comparison is used.
+
+For the first summand, split served primes at \(\sqrt m\) and \(m\). Since
+\(m\) is a power of two and \(m\ge10^4\), it is not prime, so
+\(s_p=2\) on \(\sqrt m<p\le m\), and \(s_p=1\) on \(p>m\). For
+\(p\le\sqrt m\), \(p^{s_p}\ge m\), hence \(p^{-2s_p}\le m^{-2}\).
+The elementary Chebyshev bound
+\(\vartheta(t)=\sum_{p\le t}\log p\le Ct\) and dyadic summation give
+\[
+m\sum_{p<x_1}\frac{\log p}{p^{2s_p}}=O(1).
+\]
+Indeed, the first two ranges contribute \(O(m^{-1/2})\) and
+\(O(\log(m)/\sqrt m)\); on \(p>m\),
+\(\sum_{p>m}\log p/p^2=O(1/m)\). This yields an \(O(fa)\) weighted
+contribution from \(2mfa\,p^{-2s_p}\), not the \(O(fa\log m)\) bound obtained
+by replacing primes with all integers in the tail.
+
+For the \(s_p^2/(kp)\) term, comparison with all integers gives
+\[
+\sum_{p<x_1}s_p^2\frac{(\log p)^2}{p}
+=O\bigl(X^3+Y^3\bigr).
+\]
+Thus its contribution divided by \(fa\) is
+\(O((m/k)(X^3+Y^3))=o(1)\), using
+\(m/k\le4e^{-4.5X}\) and \(Y\le e^{X/100}/10^6\).
+
+Using \(\texttt{jetCeil}(p)\le2mfa/p+1\),
+\(\sum_{p<x_1}\log p/p=O(Y)\), and \(\vartheta(x_1)=O(x_1)\), the two
+remaining local terms are bounded by
+\[
+\frac{mf}{x^{14}}\left(O(mfaY)+O(x_1)\right)
++O(mf x^{40}x_1)=o(fa).
+\]
+Here the scale inequalities and \(a\ge xb\) control \(x_1/a\) and
+\(x^{40}x_1/a\). At \(N\), \(\log N\le30mB\) and
+\(\varrho+2\le m\), so
+\[
+I(N)\log N\le30faB\,m^2/k=o(fa),
+\]
+because \(m^2B/k=O(e^{-3.99X})\). Therefore the **proposed index cap alone**
+\[
+\sum_{\substack{p<x_1\\p\ {\rm served}}} I(p)\log p+I(N)\log N
+=O_P(fa)
+\]
+is consistent with a linear \(fa\log b\) global charge after multiplication
+by the consumer's \(O(\log b)\) factor. This is a conventional bound using
+the elementary Chebyshev upper estimate, not a Lean theorem and not a lower
+bound on the actual remainder. The executable checks added below validate
+the exact candidate formula and finite support/tail cases; they do not prove
+the uniform prime-sum estimate.
+
+### Gauge and common IndexDvd witness
+
+The local witness quantifiers are compatible with a single integral module
+across twists, provided the proposed marked-depth theorem is proved:
+
+* If \(p\ne N\) is unserved, the pinned route uses the integral columns with
+  index exponent zero. At \(p=d\), `IsCollision.ne_and_odd_and_dvd` rules out
+  collisions, while the gauge estimate still has to retain the finite-jet
+  \(e=0\) case.
+* If \(p\) is served, one marked set gives the common module
+  \(Y^mM+p^{\texttt{jetCeil}}M\), before the universal twist/good-datum
+  quantifiers. The gauge estimates hold for every such twist on that same
+  module. Its proposed index cost is the sum of the marked-operator depth
+  bound and is exactly the displayed \(I(p)\).
+* At \(N\), the Fourier supplier has
+  \(ke\le(\varrho+2)fa\,\texttt{finrank}\), giving the stated \(I(N)\);
+  `gaugeLe_Bmu_at_N` supplies the common gauge witness. The Fourier index
+  argument and the small-prime marked argument are separate branches.
+
+For the gauge arithmetic, the actual finite jet is not an infinite
+prime-power sum: it uses \(0\le e\le\lfloor\log_p M_j\rfloor\), with filter
+\(\texttt{Odd}(e)\lor p=d\) (`JetExponentBound.lean:115-118`). The coefficient
+is \((\chi_K(p)-1)/2\), and `couplingCount` contains the three actual terms
+\[
+\min(t_\sigma/p^e,r_{\sigma'}+t_{\sigma'})
++r_\sigma/p^e+\min(B_\sigma/p^e,B_{\sigma'}).
+\]
+For \(e\ge1\), the source-side terms retain their \(p^{-e}\) decay and their
+geometric sum is finite. Replacing them by a uniform per-exponent error and
+then multiplying by the cutoff can introduce an unnecessary
+\(\lfloor\log_p M_j\rfloor\) factor. At \(p=d,e=0\), however, the coefficient
+is \(-1/2\): this is a genuine negative term in the gauge lower bound, not a
+local-ask or collision term, and it cannot be dropped. The pinned proof
+handles this branch explicitly (`JetExponentBound.lean:192-204`).
+
+The source also has the polynomial error
+\(\Delta=x^{60}\) in `lowColumns_lowBoxes_bounds` and a marked-place reserve:
+\[
+\#\Lambda\,\delta_p+s_p\sum_{\sigma\in\mathrm{evenPlaces}(\Lambda)}
+\mathrm{lowColumns}_j(\sigma)
+\le \mathrm{loss}(p)/m+
+\#(\mathrm{tops}\cap\mathrm{evenPlaces}(\Lambda))\,a/x_1.
+\]
+The reserve pairs with the positive \(a/x_1\) term in `le_jetExponent`; it
+must not be counted again as an independent global charge. From the pinned
+scale, \(a/(pm)\ge xb/(2x_1\sqrt{x})\ge x^{60}\) for \(p<x_1\), so the
+polynomial error is below the available \(u=a/(pm)\) margin. Also
+\(\log x_1=Y\le e^{X/100}/10^6<\sqrt{x}\). These comparisons use
+`Data.scale`, not a construction-specific choice of \(x_1\).
+
+**Unresolved gauge obligation:** the pinned `le_jetExponent` theorem
+(`JetExponentBound.lean:168-204`) concludes only with the coarse loss
+\(fB^2a/(pm)\); its proof pays for the finite cutoff using
+\(5p.\log M_j+5\le B^2\). Summing that coarse loss does not establish a
+linear gauge cap. A sharper proof must preserve the geometric \(p^{-e}\)
+terms, separately pay the \(e=0,p=d\) contribution, and pair the marked
+reserve without double counting. The current checked-out global consumer
+still uses `splitGaugeCap = \sum \texttt{allowedLoss}(p)\log p`
+(`CrystallineSplitMain.lean:22-23`), where `allowedLoss=3*loss` at nonsplit
+primes (`SizeEstimates.lean:81-84`). Thus the candidate index estimate does
+not make the current combined cost linear. The \(p=d\) term in this old
+**gauge majorant** is still superlinear; as before, that is an obstruction to
+the displayed majorant, not a counterexample to the actual remainder. Once
+\(m>d+1\), \(d\) is not short, so
+\(\texttt{allowedLoss}(d)=3faB^2/d\); the \(2\,\texttt{splitGaugeCap}\)
+charge therefore contains \(6faB^2\log(d)/d\).
+
+### Follow-up result status
+
+* **Index candidate:** the old ramified-prime objection is corrected; the
+  support-sensitive weighted index sum is \(O_P(fa)\) by the split above.
+* **Joint gauge/IndexDvd:** the witness routing is compatible, but the
+  support-sensitive gauge estimate is not established by the pinned coarse
+  `le_jetExponent` bound. In particular, retain \(e=0\) at \(p=d\), the
+  finite cutoff, and the marked reserve.
+* **Actual one-sided remainder:** **INSUFFICIENT**. Neither the old-cap
+  obstruction nor the candidate index sum proves or disproves
+  \(m\,\mathrm{remainder}\le C_Pfa\log b\). The proposed mark-depth supplier
+  is not kernel-checked in this checkout, and no lower bound for the actual
+  remainder was found.
