@@ -2,26 +2,28 @@
 
 ## Status and scope
 
-This is a dependency ledger for the candidate split chain, not a proof-module
-change or a verification of the proposed linear remainder bound. The source
-replays discussed below are at repository revision
-`d3ceb6edda612ff6b6bf91d09cf9a2274b391f1b`; the mathematical upstream is
+This is a dependency ledger and an uncompiled generic proof replay. The
+mathematical upstream is
 `lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207` (`grh-compact`).
 The repository's verified baseline and run are
 `0001aa0e3342935d833a63a3f56ad09422f347cb` and `47572147406`
-([coordination record](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/research/STATE.md:4-11)).
+([research state](../STATE.md#L4-L11)).
 
-**Overall status: AMBIGUOUS / candidate.** The dependency and cost identities
-below follow the displayed source signatures. The sharpened local supplier,
-linear chain-norm supplier, and combined consumers are source replays, not a
-kernel-checked extension of the verified baseline. In particular, this ledger
-does not verify `m * remainder ≤ C_P f a log b`, nor turn an upper bound on a
-remainder into an absolute big-O statement.
+**Overall status: AMBIGUOUS / generic replay uncompiled.** Run 47572147406
+successfully built and axiom-audited the existing local split provider,
+linear chain-norm, combined, comparison, and global consumer modules. Run
+47578081653 repeated the 11 prior module checks successfully and failed only
+the new `CrystallineSplitLinear` module; see [research state](../STATE.md#L4-L11).
+The new arbitrary-`A`/`I` contract and proof replay in
+[`CrystallineSplitProvider.lean`](../../extensions/CrystallineSplitProvider.lean)
+has not been compiled or audited. These finite-cost results do not verify
+`m * remainder ≤ C_P f a log b` as a linear asymptotic bound, nor turn a
+one-sided upper bound on a remainder into an absolute big-O statement.
 
 ## Witness graph and quantifiers
 
 1. **One scalar and one short-form/index conclusion.**
-   [`CrystallineSplitCombined.lean:25-70`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitCombined.lean:25-70)
+   [`CrystallineSplitCombined.lean`](../../extensions/CrystallineSplitCombined.lean#L25-L70)
    defines `combined_short_forms`. Its inputs include one norm provider,
    finite caps for `allowedLoss` and `splitIndexLoss`, a short-column spanning
    condition, and a level-height bound. It selects a single positive rational
@@ -37,7 +39,7 @@ remainder into an absolute big-O statement.
    used together, not replaced by unrelated primewise scalars.
 
 2. **Local integrality witnesses.**
-   [`columns/CrystallineSplitLocal.lean:11-17,25-92`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/columns/CrystallineSplitLocal.lean:11-17)
+   [`columns/CrystallineSplitLocal.lean`](../../extensions/columns/CrystallineSplitLocal.lean#L11-L17)
    defines the candidate `Iₚ := D.splitIndexLoss p` and states
    `Data.exists_indexDvd_Bmu_divisible_split`. At an admissible prime and
    integer `β`, its contract is
@@ -59,7 +61,7 @@ remainder into an absolute big-O statement.
    combining the primewise submodules into integrality for the one `q`.
 
 3. **One fit family, then one selected row family.**
-   `combined_exists_family` ([`CrystallineSplitCombined.lean:72-93`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitCombined.lean:72-93))
+   `combined_exists_family` ([`CrystallineSplitCombined.lean`](../../extensions/CrystallineSplitCombined.lean#L72-L93))
    obtains one `θ` and `FitFamilyAtBudget` witness from
    `exists_fitFamily_certified_budget`, then selects a linearly independent
    basis `y` from the image of the same scaled form, finite translate set, and
@@ -76,7 +78,7 @@ remainder into an absolute big-O statement.
    each prime would not meet this consumer.
 
 4. **Global transfer.**
-   [`CrystallineSplitRankOne.lean:240-290,299-334`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitRankOne.lean:240-290)
+   [`CrystallineSplitRankOne.lean`](../../extensions/CrystallineSplitRankOne.lean#L240-L290)
    shows the signatures consumed by `linked_integral_forms_long` and
    `linked_star_from_split_family`: the same `y`, its rank and `IndexLe`
    witnesses, its all-embedding covolume bound, one fit family, a cap for
@@ -84,7 +86,7 @@ remainder into an absolute big-O statement.
    dimension deficit contributes `4 * D.x^99`; the index witness contributes
    `10 * log (1 + D.b^2) * K_I` after the row-dimension normalization.
    `combined_explicit_star`
-   ([`CrystallineSplitCombined.lean:96-113`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitCombined.lean:96-113))
+   ([`CrystallineSplitCombined.lean`](../../extensions/CrystallineSplitCombined.lean#L96-L113))
    connects this transfer to the common scalar and family.
 
 ## Sufficient abstract provider interface
@@ -115,6 +117,17 @@ the end-to-end obligation is the joint composition above. A local estimate
 for one twist, separate scalars `qₚ`, separate row families, or submodules
 that vary with the twist is insufficient.
 
+The new candidate replay,
+[`CrystallineSplitProvider.lean`](../../extensions/CrystallineSplitProvider.lean),
+packages the per-prime estimate as `JointLocalProvider D A I`. Its
+`provider_short_forms`, `provider_exists_family`, and `provider_explicit_star`
+replay the existing chain with one scalar and the same selected family; the
+last theorem retains the old comparison, rank-one, and certified-row-budget
+inputs. `provider_explicit_star_original` specializes it to the existing
+`allowedLoss` and `splitIndexLoss` suppliers and caps. This module has not
+been elaborated, so these are candidate signatures, not verified Lean
+results.
+
 ## Exact finite accounting
 
 Let
@@ -128,11 +141,18 @@ eₚ = ⌊Aₚ - gₚ⌋
 K_A = ∑ p ∈ S₀, Aₚ * log p
 K_I = ∑ p ∈ S₀, Iₚ * log p.
 ```
-`CrystallineSplitMain.lean:22-56` proves these caps are supported on `S₀`.
+[`CrystallineSplitMain.lean`](../../extensions/CrystallineSplitMain.lean#L22-L56) proves these caps are supported on `S₀`.
 `Iₚ` is `splitMarkedIndex` at nonsplit primes, the separate `4*m*f*b`
 allowance at `N`, and zero elsewhere
-([`CrystallineSplitLocal.lean:11-17`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/columns/CrystallineSplitLocal.lean:11-17)).
+([`CrystallineSplitLocal.lean`](../../extensions/columns/CrystallineSplitLocal.lean#L11-L17)).
 The marked-index expression already contains `jetCeil p`.
+The generic `I : ℕ → ℝ` is a prime-by-prime provider budget, including at
+`p = D.N`; it does not assert that `I(D.N) = ceil(3*m*f*b)`. The pinned
+`TwistedHeckeType.lean` gauge estimate has exponent `3*m*f*b`, whereas the
+available `LiftCharacters.lean` Fourier-operator index estimate is
+`4*m*f*b*finrank`. Thus the requested `N`-level `ceil(3*m*f*b)` index bound
+is a separate unproved obligation, not a consequence of the gauge estimate.
+The original specialization keeps the existing `4*m*f*b` index allowance.
 
 The scalar floor and the gain term in `ChainNormAt` combine exactly as
 ```
@@ -156,7 +176,7 @@ For a finite set `E` of certified primes, write
 R_E = factRowCap D - Δ_E.
 ```
 `certified_fact_budget_subtract`
-([`CrystallineDirectCap.lean:50-97`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineDirectCap.lean:50-97))
+([`CrystallineDirectCap.lean`](../../extensions/CrystallineDirectCap.lean#L50-L97))
 transfers this saving to the denominator cap for every finite prime set;
 its union argument permits overlap between `E` and `S₀`. No disjointness
 assumption is needed, and `Δ_E` is not part of `Aₚ` or `Iₚ`.
@@ -174,7 +194,8 @@ The `5*x^99` is the `x^99` in the common length cost plus the separate
 `4*x^99` dimension-deficit term; counting either twice is incorrect.
 At present the source theorem is stated with the capped version
 `combinedLengthCost D C K_A L_s L_l + 4*x^99 + 10*log(1+b^2)*K_I`
-([`CrystallineSplitCombined.lean:21-22,100-104`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitCombined.lean:21-22)).
+([`CrystallineSplitCombined.lean`](../../extensions/CrystallineSplitCombined.lean#L21-L22))
+and its explicit global theorem ([same file](../../extensions/CrystallineSplitCombined.lean#L96-L113)).
 The exact floor rebate is an accounting refinement conditional on preserving
 the scalar equality through that proof, not a separately verified theorem.
 If the proposed linear chain-norm and div-log comparison suppliers are both
@@ -184,20 +205,20 @@ remain exactly those displayed; they are not absorbed into either supplier.
 
 ### Preserve comparison, rank-one, and certified savings
 
-`JointComparisonAt j A_G` ([`CrystallineJointHeight.lean:141-151`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineJointHeight.lean:141-151))
+`JointComparisonAt j A_G` ([`CrystallineJointHeight.lean`](../../extensions/CrystallineJointHeight.lean#L141-L151))
 keeps one common surjection and adjoint relation while quantifying the lift
 maps over all twists. The original comparison value is `2 * (r * B₀)`.
 The div-log replay proposes `A_G = 2 * (r * B₀ / logB)`
-([`CrystallineSplitComparison.lean:233-275`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitComparison.lean:233-275));
+([`CrystallineSplitComparison.lean`](../../extensions/CrystallineSplitComparison.lean#L233-L275));
 it is a candidate supplier, not a replacement assumption to build into the
 local contract.
 
 The rank-one term remains
 `linkedRankOneCost D = min D.B₀ (linkedRankOneRaw D)`, with
 `linkedRankOneRaw D = log chosenGroupOrder + f*(8*r*log gProd + 8)`
-([`CrystallineSplitRankOne.lean:9-13,51-56`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitRankOne.lean:9-13)).
+([`CrystallineSplitRankOne.lean`](../../extensions/CrystallineSplitRankOne.lean#L9-L13)).
 The exact algebraic comparison in
-[`CrystallineSplitCombined.lean:117-128`](/home/runner/work/crystalline-lean-public-ci/crystalline-lean-public-ci/extensions/CrystallineSplitCombined.lean:117-128)
+[`CrystallineSplitCombined.lean`](../../extensions/CrystallineSplitCombined.lean#L117-L128)
 separates the retained improvements:
 ```
 m * (A_G - A_G')
@@ -217,8 +238,12 @@ visible.
 
 - Check floor boundaries at integral and nonintegral `Aₚ-gₚ`, especially
   `p=N` where `gₚ=0`, and verify `βₚ=-eₚ` satisfies the strict inequality.
-- Check the local witness for unserved nonsplit primes: `Iₚ` is charged in
-  the coarse cap even where the actual witness can have exponent zero.
+- For unserved nonsplit primes, distinguish the source proof's zero-exponent
+  branch from the coarse `splitIndexLoss` cap. The generic provider accepts
+  arbitrary `Iₚ` and its local existential can use exponent zero, but the
+  current structure does not require that branch or expose a sharper
+  unserved-prime estimate as a separate field. Strengthening that contract
+  while proving the original specialization remains an obligation.
 - Verify primewise `IndexDvd.sup` uses one `Mₚ` for all twists and that the
   resulting `IndexLe` belongs to the same `y` used in the covolume bound.
 - Verify the fit cap and comparison hypotheses hold for every finite prime
@@ -230,12 +255,15 @@ visible.
   and the denominator source is
   [`DenominatorBound.lean`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Selmer/DenominatorBound.lean).
   No novelty comparison against the related works listed in
-  `research/STATE.md:20` is claimed here.
+  [research state](../STATE.md#L20) is claimed here.
 
-This change is documentation-only. No Lean build or test was run: the
-checkout has no local `lakefile`/toolchain, and the task explicitly excludes
-proof-module edits and expensive builds. The relevant baseline status remains
-the recorded run `47572147406`; the separate candidate failure recorded in
-`research/STATE.md:4-11` is not evidence for or against the mathematics of
-this interface. The requested linear remainder inequality remains
-**INSUFFICIENT** on the evidence recorded here.
+The previous baseline run `47572147406` built and audited the existing
+combined, comparison, and norm modules. Run `47578081653` repeated all 11
+previous module checks successfully and then failed only the experimental
+`CrystallineSplitLinear` module; neither run includes the new provider replay.
+The new file has not been compiled, and no Lean goals or error output for it
+are available because this checkout has no local Lean/Lake executable or
+toolchain. Elaboration, the axiom audit, and the original specialization are
+therefore pending consolidated CI; no exact remaining Lean goals are claimed.
+The requested linear remainder inequality remains **INSUFFICIENT** on the
+evidence recorded here.
