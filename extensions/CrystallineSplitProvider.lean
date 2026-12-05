@@ -7,7 +7,7 @@ open Data Finset Module Parameters Real Stirling Submodule LevelPlaces.LevelForm
 variable {P}
 
 structure JointLocalProvider (D : Data P) (A I : ℕ → ℝ) : Prop where
-  local :
+  witness :
     ∀ {p : ℕ} [Fact p.Prime] [PadicPlace p] {β : ℤ},
       β < (if p ∈ D.nonsplitPrimes then D.gain p else 0) - A p + 1 →
       ∃ l : ℕ, l ≤ I p * finrank ℂ D.Column ∧ ∃ S,
@@ -63,7 +63,7 @@ lemma provider_short_forms (D : Data P) {A I : ℕ → ℝ} {C KA KI Ls Ll : ℝ
     fun t n y h ↦
     ⟨fun l ↦ #t * finrank ℂ D.Column * (I l * log l),
     fun U ↦ by grw [← mul_sum, capI], fun l _ ι ϑ c ↦
-    (provider.local (Int.ceil_lt_add_one _)).elim fun n a ↦ a.2.elim fun _ b ↦
+    (provider.witness (Int.ceil_lt_add_one _)).elim fun n a ↦ a.2.elim fun _ b ↦
     (IndexDvd.sup (N' := (integralForms ι).comap ((D.Θ ϑ).restrictScalars embValRing)) (f :=
     ((q : ℂ) • D.projectedPoincare · |>.restrictScalars embValRing)) (fun s ↦ b.1.comap
     (D.ramifiedColumns.subtype.restrictScalars _) le_rfl fun φ _ h ↦ congr($((D.Θ ϑ).map_smul ..) ∈
@@ -146,9 +146,9 @@ lemma allowedLoss_zero_off_support (D : Data P) :
     exact hp (Finset.mem_union_right _ (Finset.mem_singleton_self _))
   simp [Data.allowedLoss, hn, hN]
 
-noncomputable def original_local_provider (D : Data P) :
+theorem original_local_provider (D : Data P) :
     JointLocalProvider D D.allowedLoss D.splitIndexLoss where
-  local := by
+  witness := by
     intro p hp hpad β hc
     exact D.exists_indexDvd_Bmu_divisible_split hc
   index_zero_off_support := by
