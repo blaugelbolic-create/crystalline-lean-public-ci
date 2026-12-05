@@ -128,6 +128,7 @@ theorem IsMarked.hasType_markOperator_depth {P p} {D : Data P} [h₀ : Fact p.Pr
   have hpR : (p : ℝ) ≤ ((p ^ d : ℕ) : ℝ) := by exact_mod_cast hpow
   have hk : (0 : ℝ) < D.k := by exact_mod_cast D.k_pos
   have hp : (0 : ℝ) < p := by exact_mod_cast h₀.1.pos
+  have hq : (0 : ℝ) < ((p ^ d : ℕ) : ℝ) := lt_of_lt_of_le hp hpR
   have hdepth : 1 / (((p ^ d : ℕ) : ℝ) ^ (2 * D.ceilLogM p)) +
       (D.ceilLogM p : ℝ)^2 / (D.k * ((p ^ d : ℕ) : ℝ)) ≤
       1 / (p : ℝ) ^ (2 * D.ceilLogM p) +
