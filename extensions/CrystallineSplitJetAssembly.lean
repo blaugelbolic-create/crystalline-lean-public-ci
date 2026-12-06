@@ -29,25 +29,27 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
   classical
   rw [gain, mul_div_cancel_left₀ _ (mod_cast by lia), jetExponent]
   unfold geometricJetError
-  set N := boxes D.κ (D.n (j + 1))
-  have z : N = #D.tops * D.a + ∑ σ, (D.lowBoxes j σ : ℝ) := by
-    simp [N, lowBoxes, sum_ite, filter_ne', (by grind [n] : 1 < D.n (j + 1))]
+  have z : (boxes D.κ (D.n (j + 1)) : ℝ) =
+      #D.tops * D.a + ∑ σ, (D.lowBoxes j σ : ℝ) := by
+    simp [lowBoxes, sum_ite, filter_ne', (by grind [n] : 1 < D.n (j + 1))]
     simp [κ]
   have hsum := Fintype.sum_mono fun σ ↦
     refinedJet_hasSum_le_of_pointwise H ev σ (D.a / p / D.m)
       (3 * D.a / D.x + D.x^60) (hpoint σ)
   have hf : Fintype.card D.Φ = D.f := rfl
-  -- Use the same sum normalization for the box identity and the two
-  -- sides of the comparison. Discharge the split prime separately.
+  -- Abstract the exact box count simultaneously in the identity, supplier
+  -- and goal. In particular ring_nf must not reorder products under
+  -- the finite box sum differently in the three expressions.
+  generalize hN : boxes D.κ (D.n (j + 1)) = N at z hsum ⊢
+  clear hN
   obtain ⟨hd, h⟩ | ⟨hd, h | h⟩ := chiK_cases P.d p
   all_goals try exact (H.2 h).elim
   case inl =>
     have hzero : chiK P.d 0 = 0 := by simpa [hd] using h
-    -- Keep the ramified residue identity available after unfolding localAsk.
     simp only [h] at hsum ⊢
     simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, hd,
       forcedPart, κ, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
-      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at z hsum ⊢
+      refinedJetAskTerm, refinedJetCollisionTerm, hf] at hsum ⊢
     simp only [hzero, Int.cast_zero, sub_zero, mul_zero, zero_mul] at ⊢
     have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
     simp only [hd] at hz
@@ -57,14 +59,10 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
     simp only [h] at hsum ⊢
     simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, hd,
       forcedPart, κ, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
-      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at z hsum ⊢
-    first
-    | rw [z]
-      ring_nf at hsum ⊢
-      linarith only [hsum]
-    | have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
-      try simp only [hd] at hz
-      ring_nf at hsum hz ⊢
-      linarith only [hsum, hz]
+      refinedJetAskTerm, refinedJetCollisionTerm, hf] at hsum ⊢
+    try simp only [h, Int.cast_neg, Int.cast_one] at hsum ⊢
+    have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
+    ring_nf at hsum hz ⊢
+    linarith only [hsum, hz]
 
 end Data
