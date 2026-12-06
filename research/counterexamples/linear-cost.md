@@ -532,6 +532,43 @@ The referenced run `47584933260` failed in
 `New.Selmer.CrystallineSplitDepthLocal`, at its local gauge bound (the log
 ends with goal `False`); it did not build this jet module and is not evidence
 against the jet estimate. Run `47588192489` was still in progress at its
-Mathlib preparation step when inspected. No new or repeated full build was
-triggered, and the extension remains uncompiled in this checkout because
-Lean/Lake are unavailable.
+Mathlib preparation step when inspected. At that earlier point no new or
+repeated full build was triggered, and the extension could not be compiled
+because Lean/Lake were unavailable in that session.
+
+## Follow-up validation on the Ubuntu 24 cache
+
+The later setup run `47626077775` (`ae729a184db68a0b1597d8466ded4ab44fb310fb`)
+completed on `ubuntu-24.04`: the cache restore step succeeded, the setup job
+built 9,862 targets, and it saved the native cache key
+`public-crystalline-v1-Linux-X64-ubuntu24-72fead102f663d5c7a407964a13dc0cf9d977207-f1cd8679f89ea429d38e2e963b5bfa1ef0e48b5aba0933cd3cb214671fabe95a-consumers-v3-staged-v1-copilot-warm-1986adf-v1`.
+In this session `lean --version` reported Lean 4.35.0 and `lake --version`
+reported Lake 5.0.0. The helper and upstream `.lake` directory were present;
+the local build tree contained the pinned `LiveSum.olean`,
+`JetExponentBound.olean`, and `AdmissibleData.olean` (816 `.olean` files in
+total).
+
+The bounded `bash research/check-lean.sh New.Selmer.CrystallineSplitJet`
+attempt reached the candidate and reported proof/elaboration errors in the
+then-current extension. After local repairs, the direct targeted command
+`lake env lean src/New/Selmer/CrystallineSplitJet.lean -o /tmp/CrystallineSplitJet.olean`
+completed with exit code 0 (warnings only). This kernel-checks the current
+extension's scalar helper proofs and the conditional `HasSum` splice, not the
+source-specific pointwise bound: `refinedJet_hasSum_le_of_pointwise` still
+requires `refinedJetPointwiseBound` as an explicit premise. No `lake build`
+of the candidate after these changes, full build, Python test suite, or axiom
+audit was run.
+
+**Remaining status: OBSTRUCTED.** The current blocker is a proof of
+`Data.refinedJetPointwiseBound` from the pinned `couplingCount` definition and
+`Data.scale`, with the required exponent partition: `e = 0, p = d` must retain
+the `4u` reserve; unsupported `e = 0` must vanish; positive supported
+exponents must separate collision from noncollision and retain the `p^{-e}`
+geometric error; and `e = 1` must use the same marked reserve as
+`sum_lowColumns_le`. The helper theorem `finite_coupling_noncollision` is
+only a scalar inequality and does not discharge those source cases or derive
+its active-ask scale premises. The later global integration also remains open:
+budget the finite `-f * n^3 * (E + 1)` term and thread the coefficient through
+the `chiK_cases` branches. No refined `Data.le_jetExponent` theorem, global
+linear-cost conclusion, or counterexample to the actual remainder inequality
+is established by this validation.

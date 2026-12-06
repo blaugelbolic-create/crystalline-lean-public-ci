@@ -148,7 +148,12 @@ lemma refinedJet_hasSum_le_of_pointwise {P} {D : Data P} {p j : ℕ}
       (∑ e ∈ Finset.Iic E, ite (Odd e ∨ p = P.d)
         (couplingCount p D.κ (D.n (j + 1)) ev σ
           (D.placeOfInt (-p ^ e) * σ) e) 0) := by
-    simpa [refinedJetCouplingTerm, E] using
+    change HasSum
+      (fun e ↦ ite (e ≤ E)
+        (ite (Odd e ∨ p = P.d)
+          (couplingCount p D.κ (D.n (j + 1)) ev σ
+            (D.placeOfInt (-p ^ e) * σ) e) 0) 0) _
+    simpa [Finset.mem_Iic] using
       (hasSum_sum (s := Finset.Iic E) fun e _ ↦
         hasSum_ite_eq e (ite (Odd e ∨ p = P.d)
           (couplingCount p D.κ (D.n (j + 1)) ev σ
@@ -156,28 +161,55 @@ lemma refinedJet_hasSum_le_of_pointwise {P} {D : Data P} {p j : ℕ}
   have htop : HasSum
       (fun e ↦ if σ ∈ D.tops then D.refinedJetAskTerm p D.a σ e else 0)
       (if σ ∈ D.tops then ∑' e, D.refinedJetAskTerm p D.a σ e else 0) := by
-    simpa [refinedJetAskTerm] using
-      (D.summable_localAsk H.2 D.a σ).hasSum.mul_left (ite (σ ∈ D.tops) 1 0)
+    by_cases hσ : σ ∈ D.tops
+    · simpa [refinedJetAskTerm, hσ] using
+        (D.summable_localAsk H.2 D.a σ).hasSum
+    · simp [refinedJetAskTerm, hσ]
   have hforced : HasSum
       (fun e ↦ D.k * D.refinedJetAskTerm p (D.nominalWeight σ) σ e)
       (D.k * ∑' e, D.refinedJetAskTerm p (D.nominalWeight σ) σ e) := by
-    simpa [refinedJetAskTerm] using
-      (D.summable_localAsk H.2 (D.nominalWeight σ) σ).hasSum.mul_left D.k
+    simpa [refinedJetAskTerm, Nat.cast_mul] using
+      (D.summable_localAsk H.2 (D.nominalWeight σ) σ).hasSum.mul_left (D.k : ℝ)
   have hmark : HasSum (D.refinedJetMarkTerm ev σ)
       (if σ ∈ D.tops ∩ ev then D.a / D.x₁ else 0) := by
-    by_cases hσ : σ ∈ D.tops ∩ ev <;>
-      simpa [refinedJetMarkTerm, hσ] using
-        (hasSum_ite_eq 1 (ite (σ ∈ D.tops ∩ ev) (D.a / D.x₁) 0))
+    by_cases hσ : σ ∈ D.tops ∩ ev
+    · simpa [hσ] using
+        (HasSum.congr_fun (g := D.refinedJetMarkTerm ev σ)
+          (hasSum_ite_eq 1 (D.a / D.x₁))
+          (fun e ↦ by simp [Data.refinedJetMarkTerm, hσ]))
+    · have hzero : HasSum (fun _ : ℕ ↦ (0 : ℝ)) 0 := by simp
+      simpa [hσ] using
+        (HasSum.congr_fun (g := D.refinedJetMarkTerm ev σ) hzero
+          (fun e ↦ by simp [Data.refinedJetMarkTerm, hσ]))
   have hsource : HasSum (D.refinedJetSourceTerm p j σ)
       (2 / (1 - chiK P.d p) * (D.κ σ 1 + D.lowBoxes j σ) *
         (1 / (p - 1) - nonsplitWeight P.d p)) := by
-    simpa [refinedJetSourceTerm] using
-      D.supportedJetError_hasSum H (D.κ σ 1 + D.lowBoxes j σ)
+    unfold Data.refinedJetSourceTerm
+    exact D.supportedJetError_hasSum H (D.κ σ 1 + D.lowBoxes j σ)
   have hcollision : HasSum (D.refinedJetCollisionTerm p ev σ)
       (∑' e, D.refinedJetCollisionTerm p ev σ e) := by
-    simpa [refinedJetCollisionTerm] using
-      ((hasSum_live_inv_pow H.2 D.a).summable.indicator
-        {e | D.IsCollision p ev σ e}).hasSum
+    unfold Data.refinedJetCollisionTerm
+    have hbase := ((hasSum_live_inv_pow H.2 D.a).summable.indicator
+      {e | D.IsCollision p ev σ e}).hasSum
+    have hseq : ∀ e : ℕ,
+        (ite (D.IsCollision p ev σ e) ((D.a : ℝ) / (p : ℝ) ^ e) 0) =
+          {e | D.IsCollision p ev σ e}.indicator
+            (fun e ↦ ite (0 < e ∧ (Odd e ∨ p = P.d))
+              ((D.a : ℝ) / (p : ℝ) ^ e) 0) e := by
+      intro e
+      by_cases he : D.IsCollision p ev σ e
+      · have hsupport := he.1
+        simp [Set.indicator, he, hsupport]
+      · simp [Set.indicator, he]
+    have hsum := hbase.congr_fun hseq
+    have htsum :
+        (∑' e, {e | D.IsCollision p ev σ e}.indicator
+          (fun e ↦ ite (0 < e ∧ (Odd e ∨ p = P.d))
+            ((D.a : ℝ) / (p : ℝ) ^ e) 0) e) =
+          ∑' e, ite (D.IsCollision p ev σ e) ((D.a : ℝ) / (p : ℝ) ^ e) 0 :=
+      tsum_congr (fun e ↦ (hseq e).symm)
+    rw [htsum] at hsum
+    exact hsum
   have hpenalty : HasSum (D.refinedJetPenalty p u c) _ :=
     D.refinedJetPenalty_hasSum H u c
   have hleft := (((hjet.add htop).add hforced).add hmark)
@@ -242,7 +274,11 @@ theorem finite_top_min_ask (a q t cap w Δ err : ℝ)
     rw [hpos]
     have htq : t / q ≤ a / q :=
       div_le_div_of_nonneg_right ht (le_of_lt hq)
-    exact (min_le_left _ _).trans (htq.trans (le_add_of_nonneg_right herr))
+    have hmin : min (t / q) cap ≤ t / q := min_le_left _ _
+    calc
+      min (t / q) cap + 0 ≤ t / q := by simpa using hmin
+      _ ≤ a / q := htq
+      _ ≤ a / q + err := le_add_of_nonneg_right herr
 
 /-- The source version also covers a top already in the marked reserve: when
 `t = 0`, no target-cap estimate is needed. -/
@@ -274,8 +310,8 @@ theorem finite_box_min_forced_ask (B B' w w' k q Δ a x : ℝ)
       B / q + a / (x * q) := by
   have hqpos : 0 < q := lt_of_lt_of_le zero_lt_one hq
   have hqinv : 0 ≤ 1 / q := by positivity
-  have hqinv_le : 1 / q ≤ 1 :=
-    one_div_le_one_div_of_le zero_lt_one hq
+  have hqinv_le : 1 / q ≤ 1 := by
+    simpa using (one_div_le_one_div_of_le zero_lt_one hq)
   by_cases hactive : w / q > w'
   · have hbox := JetReplay.linear_box_error B B' w w' k (1 / q) Δ
       hB hB' hk hqinv hqinv_le hΔ
@@ -288,7 +324,7 @@ theorem finite_box_min_forced_ask (B B' w w' k q Δ a x : ℝ)
     rw [hminw] at hmin
     have hscale' := hscale hactive
     have hbase : k * (w / q) ≤ B / q := by
-      exact div_le_div_of_nonneg_right hBbelow (le_of_lt hqpos)
+      convert div_le_div_of_nonneg_right hBbelow (le_of_lt hqpos) using 1 <;> ring
     have h := add_le_add hmin (le_rfl : k * (w / q - w') ≤ k * (w / q - w'))
     have hsum : k * w' + Δ + k * (w / q - w') =
         k * (w / q) + Δ := by ring
@@ -297,15 +333,18 @@ theorem finite_box_min_forced_ask (B B' w w' k q Δ a x : ℝ)
   · have hinactive : w / q ≤ w' := le_of_not_gt hactive
     have hpos : max (w / q - w') 0 = 0 := max_eq_right (by linarith)
     rw [hpos]
-    exact (min_le_left _ _).trans (le_add_of_nonneg_right (by positivity))
+    simpa [mul_zero] using
+      (min_le_left (B / q) B').trans
+        (le_add_of_nonneg_right (div_nonneg ha
+          (mul_nonneg (le_of_lt hx) (le_of_lt hqpos))))
 
 /-- The other-column part of `couplingCount` is bounded using the proven
 low-column estimate, avoiding a separate `lowBoxes/k` support claim. -/
 theorem finite_other_column_error (r w q Δ a x : ℝ)
     (hr : r ≤ w + Δ) (hw : w ≤ a / x) (hq : 0 < q) (hx : 0 < x) :
     r / q ≤ a / (x * q) + Δ / q := by
-  have h := div_le_div_of_nonneg_right (le_trans hr (add_le_add_right hw Δ))
-    (le_of_lt hq)
+  have hr' : r ≤ a / x + Δ := by nlinarith [hr, hw]
+  have h := div_le_div_of_nonneg_right hr' (le_of_lt hq)
   convert h using 1 <;> field_simp [ne_of_gt hx, ne_of_gt hq] <;> ring
 
 /-- Combined noncollision pointwise estimate for the three source terms in
@@ -334,8 +373,15 @@ theorem finite_coupling_noncollision
     hB hB' hBbelow hk hq ha hx hΔ hscaleForced
   have hsum := add_le_add (add_le_add htop hother) hbox
   have hdenom : topWeight / q + B / q = (topWeight + B) / q := by ring
-  rw [hdenom] at hsum
-  nlinarith
+  calc
+    min (t / q) cap + r / q + min (B / q) B' +
+        max (topWeight / q - w') 0 + k * max (w / q - w') 0
+        ≤ topWeight / q + a / (x * q) +
+          (a / (x * q) + Δ / q) + (B / q + a / (x * q)) := by
+          simpa [add_assoc, add_left_comm, add_comm] using hsum
+    _ = (topWeight + B) / q + 3 * a / (x * q) + Δ / q := by
+          rw [← hdenom]
+          ring
 
 /-- A colliding top is charged by its actual collision summand `a/q` rather
 than by the noncollision low-column cap. -/
@@ -350,7 +396,10 @@ theorem finite_coupling_collision_top (a q t cap w : ℝ)
     apply max_le
     · linarith
     · exact div_nonneg ha (le_of_lt hq)
-  linarith
+  calc
+    min (t / q) cap + max (a / q - w) 0 ≤ a / q + a / q :=
+      add_le_add htop hask
+    _ = 2 * a / q := by ring
 
 /-- At exponent one, the marked top reserve exactly pays the remaining top ask. -/
 theorem finite_marked_top_reserve (a p x₁ w : ℝ)
