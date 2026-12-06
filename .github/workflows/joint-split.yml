@@ -1,9 +1,9 @@
-name: Linear-cost research verification
+name: Independent joint-cost envelope verification
 
 on:
   workflow_dispatch:
   push:
-    branches: [linear-cost-audit]
+    branches: [joint-cost-envelope]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        stage: [jet-pointwise, jet-assembly, comparison, depth-index, local-core, global-regression]
+        stage: [envelope]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -307,6 +307,7 @@ jobs:
               depth-index) modules=(New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitGeometricWitness) ;;
               local-core) modules=(New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch) ;;
               global-regression) modules=(New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitGeometricProvider) ;;
+              envelope) modules=(New.Selmer.CrystallineSplitEnvelope) ;;
               *) echo "Unknown stage: $STAGE"; exit 2 ;;
             esac
             for mod in "${modules[@]}"; do
@@ -343,6 +344,7 @@ jobs:
               "New.Selmer.CrystallineSplitGeometricLocal": ["Data.splitGeometric_marked_exponent", "Data.splitGeometric_empty_exponent", "Data.splitGeometricMarkReserve_nonneg", "Data.splitGeometric_collision_nonneg"],
               "New.Selmer.CrystallineSplitGeometricWitness": ["Data.IsGoodDatum.gaugeLe_geometric_marked", "Data.IsGoodDatum.gaugeLe_geometric_empty", "Data.IsGoodDatum.gaugeLe_geometric_jetCeil", "Data.exists_indexDvd_Bmu_divisible_geometric"],
               "New.Selmer.CrystallineSplitGeometricProvider": ["SharpCrystalline.geometricGauge_zero_off_support", "SharpCrystalline.geometric_depth_local_provider", "SharpCrystalline.geometricGaugeCap_bound", "SharpCrystalline.geometric_depth_divlog_star", "SharpCrystalline.geometric_depth_divlog_window"],
+              "New.Selmer.CrystallineSplitEnvelope": ["SharpCrystalline.select_joint_provider", "SharpCrystalline.envelope_local_eq_min", "SharpCrystalline.envelope_sum_eq", "SharpCrystalline.provider_explicit_star_envelope"],
               "New.Selmer.CrystallineSplitJetPointwise": ["SharpCrystalline.jet_active_scale", "SharpCrystalline.jet_top_budget", "Data.refinedJetPointwise_positive", "Data.refinedJetPointwiseBound_geometric"],
               "New.Selmer.CrystallineSplitJetSummation": ["Data.refinedJetPenalty_hasSum", "Data.refinedJet_hasSum_le_of_pointwise"],
               "New.Selmer.CrystallineSplitThickComparison": ["SharpCrystalline.log_gProd_le", "SharpCrystalline.log_degree_le"],
@@ -410,7 +412,7 @@ jobs:
           PYTHON
 
       - name: Save successful or partial split checkpoint
-        if: ${{ !cancelled() && env.STAGE == 'complete' && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
+        if: ${{ !cancelled() && (env.STAGE == 'complete' || env.STAGE == 'envelope') && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
@@ -452,11 +454,3 @@ jobs:
             upstream/grh-compact/src/New/Selmer/CrystallineEndToEnd.lean
             upstream/grh-compact/src/New/Selmer/OnePlaceDefectSharp.lean
 
-  verify_complete:
-    name: Split-budget chain and axiom audit
-    needs: verify_lanes
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    env:
-      STAGE: complete
-    steps: *verification_steps
