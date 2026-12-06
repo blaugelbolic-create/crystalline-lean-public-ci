@@ -11,8 +11,8 @@ permissions:
   contents: read
 jobs:
   copilot-setup-steps:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,17 +63,20 @@ jobs:
           test -n "$PACKAGE_HASH"
           BASE="public-crystalline-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS:-ubuntu}-72fead102f663d5c7a407964a13dc0cf9d977207-${PACKAGE_HASH}-consumers-v3-staged-v1"
           echo "staged=$BASE" >> "$GITHUB_OUTPUT"
+          echo "seed=public-crystalline-v1-${RUNNER_OS}-${RUNNER_ARCH}-ubuntu26-72fead102f663d5c7a407964a13dc0cf9d977207-${PACKAGE_HASH}-consumers-v3-staged-v1" >> "$GITHUB_OUTPUT"
       - name: Restore existing compiled upstream cache
         id: restore
         uses: actions/cache/restore@v4
         with:
           path: upstream/grh-compact/.lake/build
-          key: ${{ steps.cache-key.outputs.staged }}-split-v1-copilot-${{ github.run_id }}
+          key: ${{ steps.cache-key.outputs.staged }}-copilot-warm-1986adf-v1
           restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-copilot-warm-
             ${{ steps.cache-key.outputs.staged }}-split-v1-
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
             ${{ steps.cache-key.outputs.staged }}-
+            ${{ steps.cache-key.outputs.seed }}-joint-height-v1
       - name: Check Lean environment
         working-directory: upstream/grh-compact
         env:
@@ -82,4 +85,10 @@ jobs:
           echo "Restored cache: ${MATCHED_KEY:-NONE}"
           lake --version
           # Never start an uncapped full research build in a Copilot session.
-          timeout --signal=TERM --kill-after=15s 600s lake build New.Selmer.CrystallineSplitComparison
+          timeout --signal=TERM --kill-after=30s 1200s lake build New.Selmer.CrystallineSplitComparison
+      - name: Save reusable Ubuntu 24 checkpoint on default branch
+        if: github.ref == 'refs/heads/main' && steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-copilot-warm-1986adf-v1
