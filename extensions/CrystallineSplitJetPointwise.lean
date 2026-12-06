@@ -125,7 +125,7 @@ lemma refinedJetPointwise_positive {P} {D : Data P} {p j e : ℕ}
     by_cases h : e ≤ p.log (boxes D.κ (D.n (j + 1)))
     · simp [refinedJetCouplingTerm, h, hs, τ]
     · simpa [refinedJetCouplingTerm, h, hs, τ] using hnon
-  apply le_trans (add_le_add_right (add_le_add_right (add_le_add_right hcut _) _) _)
+  apply le_trans (add_le_add (add_le_add (add_le_add hcut le_rfl) le_rfl) le_rfl)
   rw [hc]
   simp only [refinedJetAskTerm, refinedJetSourceTerm, refinedJetMarkTerm,
     refinedJetCollisionTerm, refinedJetPenalty, IsCollision, he, hs, true_and,
@@ -175,6 +175,10 @@ lemma refinedJetPointwiseBound_geometric {P} {D : Data P} {p j : ℕ}
       have hu : 0 ≤ (D.a : ℝ) / p / D.m := by positivity
       have hn : 1 < D.n (j + 1) := by grind [n]
       have hnt : 2 ≤ D.n (j + 1) := hn
+      -- Abstract the common real budget before simplification, as in the pinned
+      -- original proof. In particular do not leave p in the bounds and d in the goal.
+      generalize hv : ((D.a : ℝ) / p / D.m) = u at h6 hb hu ⊢
+      have hm : (0 : ℝ) < D.m := by exact_mod_cast (show 0 < D.m by omega)
       simp [refinedJetCouplingTerm, refinedJetAskTerm, refinedJetSourceTerm,
         refinedJetCollisionTerm, refinedJetMarkTerm, refinedJetPenalty, IsCollision, h,
         couplingCount, ↓← lowColumns.eq_1, ↓← lowBoxes.eq_1, add_div, ite_div, ite_and, κ, hnt]

@@ -27,7 +27,7 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
       (1 - chiK P.d p) / 2 * #(D.tops ∩ ev) * (D.a / D.x₁) -
       D.geometricJetError p j ≤ D.jetExponent p j ev := by
   classical
-  rw [gain, mul_div_cancel_left₀ _ (mod_cast by lia), jetExponent, mul_div_assoc]
+  rw [gain, mul_div_cancel_left₀ _ (mod_cast by lia), jetExponent]
   unfold geometricJetError
   set N := boxes D.κ (D.n (j + 1))
   have z : N = #D.tops * D.a + ∑ σ, (D.lowBoxes j σ : ℝ) := by
