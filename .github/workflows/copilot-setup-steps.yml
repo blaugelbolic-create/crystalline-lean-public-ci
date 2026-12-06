@@ -24,8 +24,62 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Supply setup helpers to older agent branches
+        run: |
+          set -euo pipefail
+          SETUP=56989a5a0a02b8f52758bc986b19cf41eef74e2c
+          VERIFIED=1986adfe945ca78d7b80d7a41012cfab35ea9c4a
+          git fetch --no-tags --depth=1 origin "$SETUP"
+          git fetch --no-tags --depth=1 origin "$VERIFIED"
+          mkdir -p research
+          for f in research/prepare-lean.sh research/check-lean.sh research/LEAN-ENVIRONMENT.md; do
+            if [ ! -f "$f" ]; then git show "$SETUP:$f" > "$f"; fi
+          done
+          # Missing dependencies only. Never replace an agent's tracked proof.
+          for f in $(git ls-tree -r --name-only "$VERIFIED" extensions | grep -E '^extensions/CrystallineSplit[^/]*\.lean
+      - name: Fetch Mathlib cache
+        working-directory: upstream/grh-compact
+        run: |
+          lean --version
+          lake exe cache get
+          rm -rf "$HOME/.cache/mathlib"
+      - name: Identify existing public CI checkpoint
+        id: cache-key
+        env:
+          PACKAGE_HASH: ${{ hashFiles('crystalline_integration_v4.zip') }}
+        run: |
+          test -n "$PACKAGE_HASH"
+          BASE="public-crystalline-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS:-ubuntu}-72fead102f663d5c7a407964a13dc0cf9d977207-${PACKAGE_HASH}-consumers-v3-staged-v1"
+          echo "staged=$BASE" >> "$GITHUB_OUTPUT"
+      - name: Restore existing compiled upstream cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-split-v1-copilot-${{ github.run_id }}
+          restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-split-v1-
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
+            ${{ steps.cache-key.outputs.staged }}-
+      - name: Check Lean environment
+        working-directory: upstream/grh-compact
+        env:
+          MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        run: |
+          echo "Restored cache: ${MATCHED_KEY:-NONE}"
+          lake --version
+          # Never start an uncapped full research build in a Copilot session.
+          timeout --signal=TERM --kill-after=15s 600s lake build New.Selmer.CrystallineSplitComparison
+); do
+            if [ ! -f "$f" ]; then git show "$VERIFIED:$f" > "$f"; fi
+          done
+          printf '\n/upstream/\n/candidate/\n' >> .git/info/exclude
       - name: Integrate pinned public research source
-        run: bash research/prepare-lean.sh
+        run: |
+          bash research/prepare-lean.sh
+          elan default "$(cat upstream/grh-compact/lean-toolchain)"
+          lean --version
       - name: Fetch Mathlib cache
         working-directory: upstream/grh-compact
         run: |
