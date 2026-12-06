@@ -47,6 +47,7 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_depth :
       hΛ.hasType_markOperator_depth (D.jetCeil p) l.2
   simp [← sum_mul, ← mul_assoc, ← mul_sum, ← Nat.cast_sum, sum_attach, -List.map_subtype] at h
   refine ⟨h.1, h.2.imp fun _ ↦ .imp_left (le_trans' ?_)⟩
+  simp only [← one_div]
   change (D.m : ℝ) *
     (2 * ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) *
       (1 / (p : ℝ) ^ (2 * D.ceilLogM p) + (D.ceilLogM p : ℝ)^2 / (D.k * p)) +
@@ -111,7 +112,7 @@ lemma Data.exists_indexDvd_Bmu_divisible_depth {β : ℤ}
       · exact k (G.gaugeLe_collisionSum Q c h)
   · by_cases hN : p = D.N
     · subst hN
-      simp only [Data.allowedLoss, hn, if_false, if_pos rfl] at hc
+      simp [Data.allowedLoss, hn] at hc
       have : 1 ≤ D.m * D.f * D.b := D.le_of_hasLogBound
       obtain ⟨e, he, heI⟩ := D.exists_indexDvd_fourierOp_pow_depth
       have hk : (0 : ℝ) < D.k := by exact_mod_cast D.k_pos
