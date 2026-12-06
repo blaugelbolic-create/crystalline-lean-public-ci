@@ -16,17 +16,17 @@ noncomputable def fullLossPrimes {P} (D : Data P) : Finset ℕ :=
 lemma fullLossPrimes_prime {P} (D : Data P) (p : ℕ)
     (hp : p ∈ fullLossPrimes D) : p.Prime := by
   unfold fullLossPrimes at hp
-  rcases mem_union.mp hp with h | h <;> exact Nat.prime_of_mem_factorization h
+  rcases mem_union.mp hp with h | h <;> exact Nat.prime_of_mem_primeFactors (by simpa only [Nat.support_factorization] using h)
 
 lemma factor_log_sum_on_support {n : ℕ} {S : Finset ℕ}
     (hS : n.factorization.support ⊆ S) (hPrime : ∀ p ∈ S, p.Prime) :
     ∑ p ∈ S, padicValNat p n * log (p:ℝ) = log⁺ (n:ℝ) := by
   classical
-  rw [← log_of_nat_eq_posLog, log_nat_eq_sum_factorization,
+  rw [Real.log_of_nat_eq_posLog, Real.log_nat_eq_sum_factorization,
     Finsupp.sum_of_support_subset _ hS]
   · apply sum_congr rfl
     intro p hp
-    simp [Nat.factorization_def, hPrime p hp]
+    rw [Nat.factorization_def n (hPrime p hp)]
   · simp
 
 lemma full_old_loss_sum {P} (D : Data P) :
@@ -40,9 +40,10 @@ lemma full_old_loss_sum {P} (D : Data P) :
   have hf := factor_log_sum_on_support (n := factorialLossInteger D)
     (S := fullLossPrimes D) (by unfold fullLossPrimes; exact subset_union_right)
     (fullLossPrimes_prime D)
-  push_cast [_root_.loss, lambdaLoss, ← factorialLossInteger,
+  simp only [factorialLossInteger] at hf
+  push_cast [_root_.loss, lambdaLoss,
     add_mul, @mul_assoc ℝ, sum_add_distrib, ← mul_sum]
-  rw [hg, hf]
+  rw [hg, hf] <;> rfl
 
 noncomputable def nonlocalRowCap {P} (D : Data P) : ℝ :=
   (D.h₂:ℝ)^27 * (log⁺ (D.chosenGroupOrder:ℝ) + 2 +
@@ -59,9 +60,21 @@ lemma full_row_cap_identity {P} (D : Data P) :
   classical
   have he := full_old_loss_sum D
   unfold factRowCap fullCertifiedRowCap nonlocalRowCap
-  simp only [← factorialLossInteger, mul_sub, sub_mul, sum_sub_distrib,
-    ← mul_assoc, ← mul_sum]
-  rw [he]
+  simp only [mul_sub, sub_mul, sum_sub_distrib]
+  have hold : (∑ p ∈ fullLossPrimes D, 4*(D.f:ℝ)*(_root_.loss D p:ℝ)*log (p:ℝ)) =
+      4*(D.f:ℝ) * (∑ p ∈ fullLossPrimes D, (_root_.loss D p:ℝ)*log (p:ℝ)) := by
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro p hp
+    ring
+  have hcert : (∑ p ∈ fullLossPrimes D, 4*(D.f:ℝ)*(certifiedLoss D p:ℝ)*log (p:ℝ)) =
+      4*(D.f:ℝ) * (∑ p ∈ fullLossPrimes D, (certifiedLoss D p:ℝ)*log (p:ℝ)) := by
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro p hp
+    ring
+  rw [hold, hcert, he]
+  simp only [factorialLossInteger]
   ring
 
 theorem full_certified_row_bound {P} (D : Data P) (T : Finset ℕ)
