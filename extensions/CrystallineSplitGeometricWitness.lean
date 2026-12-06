@@ -80,7 +80,7 @@ lemma Data.exists_indexDvd_Bmu_divisible_geometric {β : ℤ}
         mul_nonneg (Nat.cast_nonneg _) (add_nonneg (by positivity) hr)
       have hb' : D.splitGeometricJetSum p - D.gain p ≤ -(β : ℝ) := by
         unfold Data.splitGeometricMarkedCost at hb
-        linarith
+        linarith only [hb, ht]
       peel hΛ.hasType_prod_markOperator_pow_depth.2
       refine ⟨_, this, fun _ _ G Q _ e _ ↦ ?_⟩
       obtain ⟨_, ⟨u, U, rfl⟩, _, ⟨v, V, rfl⟩, rfl⟩ := mem_sup.1 e

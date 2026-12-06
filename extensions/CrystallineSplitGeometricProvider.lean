@@ -1,5 +1,6 @@
 import New.Selmer.CrystallineSplitGeometricWitness
 import New.Selmer.CrystallineSplitDepthProvider
+import New.Selmer.CrystallineSplitComparison
 
 /-! End-to-end finite geometric gauge + depth index + divlog comparison.
 The explicit weighted caps are finite sums; their uniform analytic

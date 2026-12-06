@@ -53,9 +53,9 @@ lemma splitGeometric_marked_exponent {Λ : Finset (FinPlace D.E)}
     have h := le_jetExponent_geometric (D := D) (mem_range.mp hj) hΛ.nonsplit
       (D.evenPlaces Λ)
     simpa [hc, hcol] using h
-  have hsum : (∑ j ∈ range D.m, D.gain p / D.m +
+  have hsum : (∑ j ∈ range D.m, (D.gain p / D.m +
       (#(D.tops ∩ D.evenPlaces Λ) : ℝ) * (D.a / D.x₁) -
-      D.geometricJetError p j) ≤
+      D.geometricJetError p j)) ≤
       ∑ j ∈ range D.m, D.jetExponent p j (D.evenPlaces Λ) :=
     sum_le_sum hjet
   have hgain : (D.m : ℝ) * (D.gain p / D.m) = D.gain p := by
@@ -75,6 +75,10 @@ lemma splitGeometric_marked_exponent {Λ : Finset (FinPlace D.E)}
   unfold splitGeometricMarkReserve at *
   simp only [liftLoss, sum_add_distrib, sum_sub_distrib, sum_const,
     card_range, nsmul_eq_mul, ← mul_sum] at hreserve ⊢
+  -- The source liftLoss sums natural lowColumns before coercion, whereas
+  -- the reserve sums their real casts. Normalize the exact same sum.
+  simp only [Nat.cast_sum] at ⊢
+  ring_nf at hreserve htransfer' hsum' ⊢
   linarith only [hsum', hreserve, htransfer']
 
 lemma splitGeometric_empty_exponent (H : D.IsSmallNonsplit p) :
@@ -93,15 +97,15 @@ lemma splitGeometric_empty_exponent (H : D.IsSmallNonsplit p) :
     have h := le_jetExponent_geometric (D := D) (mem_range.mp hj) H ∅
     simp at h
     linarith only [h, hcol]
-  have hsum : (∑ j ∈ range D.m, D.gain p / D.m -
-      D.collisionSum p ∅ - D.geometricJetError p j) ≤
+  have hsum : (∑ j ∈ range D.m, (D.gain p / D.m -
+      D.collisionSum p ∅ - D.geometricJetError p j)) ≤
       ∑ j ∈ range D.m, D.jetExponent p j ∅ := sum_le_sum hjet
   have hgain : (D.m : ℝ) * (D.gain p / D.m) = D.gain p := by
     field_simp
   have hsum' : D.gain p - D.m * D.collisionSum p ∅ -
       D.splitGeometricJetSum p ≤ ∑ j ∈ range D.m, D.jetExponent p j ∅ := by
     simpa [sum_sub_distrib, hgain, splitGeometricJetSum, nsmul_eq_mul] using hsum
-  simp [splitGeometricEmptyCost, liftLoss, evenPlaces, sum_neg_distrib]
-  linarith only [hsum']
+  simp [splitGeometricEmptyCost, liftLoss, evenPlaces, sum_neg_distrib] <;>
+    linarith only [hsum']
 
 end Data
