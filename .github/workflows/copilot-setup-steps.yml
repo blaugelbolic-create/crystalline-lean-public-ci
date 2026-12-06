@@ -1,0 +1,62 @@
+name: Copilot Lean setup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/copilot-setup-steps.yml'
+      - 'research/prepare-lean.sh'
+      - 'research/check-lean.sh'
+permissions:
+  contents: read
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Free disk for Lean dependencies
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h
+      - name: Install Lean toolchain manager
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Integrate pinned public research source
+        run: bash research/prepare-lean.sh
+      - name: Fetch Mathlib cache
+        working-directory: upstream/grh-compact
+        run: |
+          lean --version
+          lake exe cache get
+          rm -rf "$HOME/.cache/mathlib"
+      - name: Identify existing public CI checkpoint
+        id: cache-key
+        env:
+          PACKAGE_HASH: ${{ hashFiles('crystalline_integration_v4.zip') }}
+        run: |
+          test -n "$PACKAGE_HASH"
+          BASE="public-crystalline-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS:-ubuntu}-72fead102f663d5c7a407964a13dc0cf9d977207-${PACKAGE_HASH}-consumers-v3-staged-v1"
+          echo "staged=$BASE" >> "$GITHUB_OUTPUT"
+      - name: Restore existing compiled upstream cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-split-v1-copilot-${{ github.run_id }}
+          restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-split-v1-
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1
+            ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
+            ${{ steps.cache-key.outputs.staged }}-
+      - name: Check Lean environment
+        working-directory: upstream/grh-compact
+        env:
+          MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        run: |
+          echo "Restored cache: ${MATCHED_KEY:-NONE}"
+          lake --version
+          # Never start an uncapped full research build in a Copilot session.
+          timeout --signal=TERM --kill-after=15s 600s lake build New.Selmer.CrystallineSplitComparison
