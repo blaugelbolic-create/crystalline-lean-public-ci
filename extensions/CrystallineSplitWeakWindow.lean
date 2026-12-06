@@ -18,7 +18,7 @@ theorem weak_density_window {P : Parameters} :
     (1e6*D.logX)^2 ≤ D.logX₁ →
     ∃ D' : Data P,
       D'.x = x ∧ D'.logB = D.logB ∧ D'.m = D.m ∧ D'.s = D.s ∧
-      D'.thick = D.thick ∧
+      #D'.thick = #D.thick ∧
       D'.logX₁ ∈ Icc (1e6*D.logX) ((1e6*D.logX)^2) ∧
       ∀ E : Finset ℕ, (∀ p ∈ E, p.Prime) →
       primeError P.d P.N₀ x ≤
