@@ -118,7 +118,6 @@ lemma adaptiveGauge_nonneg {P} (D : Data P) (i : Bool) (p : ℕ) :
   · simpa [adaptiveGauge, depthGaugeEnvelope] using le_min ha hg
   · by_cases h : p ∈ D.nonsplitPrimes
     · simp [adaptiveGauge, Data.emptyChoiceGaugeLoss, h]
-      exact le_max_left _ _
     · simpa [adaptiveGauge, Data.emptyChoiceGaugeLoss, h] using ha
 
 lemma adaptiveIndex_nonneg {P} (D : Data P) (i : Bool) (p : ℕ) :
