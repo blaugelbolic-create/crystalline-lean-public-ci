@@ -25,6 +25,8 @@ variable {P} {D : Data P} {p : ℕ} [hp : Fact p.Prime] [PadicPlace p]
   (G : Data.IsGoodDatum ϑ Ψ) (Q : p.Coprime ϑ.levelNorm)
   {v} (V : v ∈ Data.integralColumns)
 
+include G Q V
+
 lemma Data.IsGoodDatum.gaugeLe_geometric_marked
     (hΛ : D.IsFullMark Λ) (hs : D.IsServed p) :
     GaugeLe 1 (p ^ (D.splitGeometricMarkedCost p - D.gain p))
@@ -34,11 +36,10 @@ lemma Data.IsGoodDatum.gaugeLe_geometric_marked
 
 lemma Data.IsGoodDatum.gaugeLe_geometric_empty (H : D.IsSmallNonsplit p) :
     GaugeLe 1 (p ^ (D.splitGeometricEmptyCost p - D.gain p))
-      (Bμ ϑ Ψ v) := fun g ↦ .trans
-  (by simpa [liftLoss] using G.gaugeLe_markOperator_pow Q (Λ := ∅)
-      (by grind [IsMarked]) V g)
-  (by
-    grw [Data.splitGeometric_empty_exponent H] <;> simp [hp.1.one_le, hp.1.one_lt])
+      (Bμ ϑ Ψ v) := fun g ↦ by
+  have he := G.gaugeLe_markOperator_pow Q (Λ := ∅) (by grind [IsMarked]) V g
+  refine le_trans (by simpa [liftLoss] using he) ?_
+  grw [Data.splitGeometric_empty_exponent H] <;> simp [hp.1.one_le, hp.1.one_lt]
 
 lemma Data.IsGoodDatum.gaugeLe_geometric_jetCeil (H : D.IsSmallNonsplit p) :
     GaugeLe 1 (p ^ (D.splitGeometricJetSum p - D.gain p))
@@ -46,11 +47,29 @@ lemma Data.IsGoodDatum.gaugeLe_geometric_jetCeil (H : D.IsSmallNonsplit p) :
   erw [map_smul, weylGauge_smul]
   have he := G.gaugeLe_geometric_empty Q V H g
   unfold Data.splitGeometricEmptyCost at he
-  grw [jetCeil, he, collisionSum_le (·.1.1), Nat.le_ceil (D.m * _ : ℝ)]
-    <;> simp [norm_p_eq_inv, rpow_add, rpow_sub, hp.1.pos, hp.1.one_le, NeZero.ne,
-      add_sub_assoc, add_comm, add_left_comm, add_assoc]
+  have hc : D.m * D.collisionSum p ∅ ≤ (D.jetCeil p : ℝ) := by
+    unfold Data.jetCeil
+    exact (mul_le_mul_of_nonneg_left
+      (D.collisionSum_le (S := ∅) (o := 1) (·.1.1)) (Nat.cast_nonneg _)).trans
+      (by simpa using Nat.le_ceil (D.m * (2 * D.f * D.a / p) : ℝ))
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.1.pos
+  have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.1.one_le
+  calc
+    _ ≤ (p : ℝ) ^ (-(D.jetCeil p : ℝ)) *
+          (p : ℝ) ^ (D.splitGeometricJetSum p + D.m * D.collisionSum p ∅ - D.gain p) := by
+      first
+      | simpa [norm_p_eq_inv, rpow_neg, NeZero.ne] using
+          (mul_le_mul_of_nonneg_left he (norm_nonneg (ιₚ ((p : ℂ) ^ D.jetCeil p))))
+      | grw [he]
+        simp [norm_p_eq_inv, rpow_neg, NeZero.ne]
+    _ = (p : ℝ) ^ (-(D.jetCeil p : ℝ) +
+          (D.splitGeometricJetSum p + D.m * D.collisionSum p ∅ - D.gain p)) :=
+      (rpow_add hp0 _ _).symm
+    _ ≤ _ := rpow_le_rpow_of_exponent_le hp1 (by linarith only [hc])
 
-set_option maxHeartbeats 12000000 in
+omit G Q V
+
+set_option maxHeartbeats 24000000 in
 lemma Data.exists_indexDvd_Bmu_divisible_geometric {β : ℤ}
     (hc : β < ite (p ∈ D.nonsplitPrimes) (D.gain p) 0 - D.splitGeometricGaugeLoss p + 1) :
     ∃ l : ℕ, l ≤ D.splitDepthIndexLoss p * finrank ℂ D.Column ∧ ∃ S,
