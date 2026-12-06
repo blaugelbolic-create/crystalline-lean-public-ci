@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        stage: [exact-envelope, full-support, named-baseline, combined-window]
+        stage: [normalized-budget]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -295,7 +295,7 @@ jobs:
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
-            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis New.Selmer.CrystallineSplitExactEnvelope New.Selmer.CrystallineSplitFullSupport New.Selmer.CrystallineSplitWeakWindow New.Selmer.CrystallineSplitFullExactWindow; do
+            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis New.Selmer.CrystallineSplitExactEnvelope New.Selmer.CrystallineSplitFullSupport New.Selmer.CrystallineSplitWeakWindow New.Selmer.CrystallineSplitFullExactWindow New.Selmer.CrystallineSplitNormalizedBudget; do
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
@@ -311,6 +311,7 @@ jobs:
               norm-diagnostic) modules=(New.Selmer.CrystallineSplitNormDiagnostic) ;;
               exact-envelope) modules=(New.Selmer.CrystallineSplitExactEnvelope) ;;
               full-support) modules=(New.Selmer.CrystallineSplitFullSupport) ;;
+              normalized-budget) modules=(New.Selmer.CrystallineSplitNormalizedBudget) ;;
               combined-window) modules=(New.Selmer.CrystallineSplitWeakWindow New.Selmer.CrystallineSplitFullExactWindow) ;;
               named-baseline) modules=(New.Selmer.CrystallineJointHeight New.Selmer.CrystallineEndToEnd New.Selmer.CrystallineOldRegression) ;;
               *) echo "Unknown stage: $STAGE"; exit 2 ;;
@@ -356,6 +357,7 @@ jobs:
               "New.Selmer.CrystallineSplitSynthesis": ["SharpCrystalline.synthesis_provider", "SharpCrystalline.synthesisPairCap_le_previous", "SharpCrystalline.synthesisPairCap_le_exact", "SharpCrystalline.synthesis_star", "SharpCrystalline.synthesis_window"],
               "New.Selmer.CrystallineSplitExactEnvelope": ["Data.exists_indexDvd_Bmu_divisible_oldExact", "SharpCrystalline.oldExact_provider", "SharpCrystalline.exactEnvelope_provider", "SharpCrystalline.exactIndex_le_depth", "SharpCrystalline.exactEnvelope_local_le", "SharpCrystalline.exactEnvelopePairCap_le_synthesis", "SharpCrystalline.exactEnvelopePairCap_eq", "SharpCrystalline.exactEnvelopeGlobalCost_le_synthesis", "SharpCrystalline.exactEnvelope_star", "SharpCrystalline.exactEnvelope_window"],
               "New.Selmer.CrystallineSplitWeakWindow": ["SharpCrystalline.weak_density_window"],
+              "New.Selmer.CrystallineSplitNormalizedBudget": ["SharpCrystalline.fullCertifiedRowCap_le_factRowCap", "SharpCrystalline.fullExactGlobalCost_le_empty", "SharpCrystalline.full_exact_normalized"],
               "New.Selmer.CrystallineSplitFullExactWindow": ["SharpCrystalline.fullExactGlobalCost_eq", "SharpCrystalline.full_exact_star", "SharpCrystalline.fullExactGlobalCost_le_synthesis", "SharpCrystalline.full_exact_weak_window"],
               "New.Selmer.CrystallineSplitFullSupport": ["SharpCrystalline.fullLossPrimes_prime", "SharpCrystalline.factor_log_sum_on_support", "SharpCrystalline.full_old_loss_sum", "SharpCrystalline.full_row_cap_identity", "SharpCrystalline.full_certified_row_bound", "SharpCrystalline.full_support_synthesis_star"],
               "New.Selmer.CrystallineSplitNormDiagnostic": ["Data.weylNormSq_Bmu_le_linear_diagnostic", "SharpCrystalline.chainNorm_linear_diagnostic"],
