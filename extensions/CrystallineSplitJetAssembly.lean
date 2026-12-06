@@ -41,6 +41,18 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
   -- sides of the comparison. Discharge the split prime separately.
   obtain ⟨hd, h⟩ | ⟨hd, h | h⟩ := chiK_cases P.d p
   all_goals try exact (H.2 h).elim
+  case inl =>
+    have hzero : chiK P.d 0 = 0 := by simpa [hd] using h
+    -- Keep the ramified residue identity available after unfolding localAsk.
+    simp only [h] at hsum ⊢
+    simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, hd,
+      forcedPart, κ, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
+      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at z hsum ⊢
+    simp only [hzero, Int.cast_zero, sub_zero, mul_zero, zero_mul] at ⊢
+    have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
+    simp only [hd] at hz
+    ring_nf at hsum hz ⊢
+    linarith only [hsum, hz]
   all_goals
     simp only [h] at hsum ⊢
     simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, hd,
@@ -51,7 +63,7 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
       ring_nf at hsum ⊢
       linarith only [hsum]
     | have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
-      simp only [hd] at hz
+      try simp only [hd] at hz
       ring_nf at hsum hz ⊢
       linarith only [hsum, hz]
 
