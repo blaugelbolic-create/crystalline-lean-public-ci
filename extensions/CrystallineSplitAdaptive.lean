@@ -49,7 +49,7 @@ lemma Data.exists_indexDvd_Bmu_divisible_emptyChoice {β : ℤ}
     · exact k (G.gaugeLe_geometric_empty Q c h) hb
   · by_cases hN : p = D.N
     · subst hN
-      simp [Data.splitGeometricGaugeLoss, Data.allowedLoss, hn] at hc
+      simp [Data.emptyChoiceGaugeLoss, Data.allowedLoss, hn] at hc
       have : 1 ≤ D.m * D.f * D.b := D.le_of_hasLogBound
       obtain ⟨e, he, heI⟩ := D.exists_indexDvd_fourierOp_pow_depth
       have hk : (0 : ℝ) < D.k := by exact_mod_cast D.k_pos
@@ -62,12 +62,12 @@ lemma Data.exists_indexDvd_Bmu_divisible_emptyChoice {β : ℤ}
         nlinarith [heR]
       refine ⟨e, ?_, _, heI.comap _ le_rfl (fun _ _ ↦ mem_comap.2), fun _ _ G _ _ c r ↦
         k (D.gaugeLe_Bmu_at_N _ G r c)⟩
-      simpa [Data.splitDepthIndexLoss, hn] using heB
-    · simp only [Data.splitGeometricGaugeLoss, Data.allowedLoss, hn, hN, if_false] at hc
+      simpa [Data.emptyChoiceIndexLoss, Data.splitDepthIndexLoss, hn] using heB
+    · simp only [Data.emptyChoiceGaugeLoss, Data.allowedLoss, hn, hN, if_false] at hc
       have hn' : ¬D.IsSmallNonsplit p := by
         simpa [Data.nonsplitPrimes, Nat.lt_ceil, hp.1] using hn
       refine ⟨0, ?_, D.integralColumns, by simp, fun _ _ G Q φ c _ ↦ ?_⟩
-      · simp [Data.splitDepthIndexLoss, hn, hN]
+      · simp [Data.emptyChoiceIndexLoss, Data.splitDepthIndexLoss, hn, hN]
       · exact k (rpow_zero _ ▸ G.gaugeLe_one Q c hN
           (by rintro rfl; apply hn'; exact ⟨D.lt_of_hasLogBound, by simp [chiK]⟩))
           (by norm_cast at *; lia)
@@ -117,7 +117,7 @@ lemma adaptiveGauge_nonneg {P} (D : Data P) (i : Bool) (p : ℕ) :
   cases i
   · simpa [adaptiveGauge, depthGaugeEnvelope] using le_min ha hg
   · by_cases h : p ∈ D.nonsplitPrimes
-    · simp only [adaptiveGauge, Bool.true_eq_true, if_true, Data.emptyChoiceGaugeLoss, h]
+    · simp [adaptiveGauge, Data.emptyChoiceGaugeLoss, h]
       exact le_max_left _ _
     · simpa [adaptiveGauge, Data.emptyChoiceGaugeLoss, h] using ha
 
@@ -138,15 +138,14 @@ noncomputable def adaptivePairCap {P} (D : Data P) : ℝ :=
 
 lemma adaptivePairCap_le_marked {P} (D : Data P) :
     adaptivePairCap D ≤ 2*depthGaugeEnvelopeCap D +
-      10*log(1+D.b^2)*splitDepthIndexCap D := by
+      10 * log (1+D.b^2) * splitDepthIndexCap D := by
   classical
   unfold adaptivePairCap depthGaugeEnvelopeCap splitDepthIndexCap
   rw [mul_sum, mul_sum, ← sum_add_distrib]
   apply sum_le_sum
   intro p hp
   refine (min_le_left _ _).trans_eq ?_
-  simp [adaptiveGauge, adaptiveIndex, envelopeLocal, envelopeWeight]
-  ring
+  simp [adaptiveGauge, adaptiveIndex, envelopeLocal, envelopeWeight] <;> ring
 
 set_option maxHeartbeats 12000000 in
 theorem adaptive_star {P} (D : Data P) (E : Finset ℕ)
