@@ -41,7 +41,7 @@ lemma IsMarked.sum_lowColumns_reserve (H : D.IsMarked Λ) (hj : j < D.m) :
         have hσ' : inducedPlace σ ∈ Λ := by simpa [evenPlaces] using hσ
         have ht := H.notMem_thick σ (.inl hσ')
         simpa [nominalWeight, ht] using (D.lowColumns_lowBoxes_bounds hj σ).2.1
-      _ = _ := by simp
+      _ = _ := by simp [mul_add]
   have hcard : (#(D.evenPlaces Λ) : ℝ) ≤ D.f := by
     exact_mod_cast (card_le_univ (D.evenPlaces Λ))
   have hdepth : (0 : ℝ) ≤ D.ceilLogM p := by positivity
