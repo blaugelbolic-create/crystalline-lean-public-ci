@@ -19,15 +19,14 @@ lemma fullLossPrimes_prime {P} (D : Data P) (p : ℕ)
   rcases mem_union.mp hp with h | h <;> exact Nat.prime_of_mem_factorization h
 
 lemma factor_log_sum_on_support {n : ℕ} {S : Finset ℕ}
-    (hS : n.factorization.support ⊆ S) :
+    (hS : n.factorization.support ⊆ S) (hPrime : ∀ p ∈ S, p.Prime) :
     ∑ p ∈ S, padicValNat p n * log (p:ℝ) = log⁺ (n:ℝ) := by
   classical
   rw [← log_of_nat_eq_posLog, log_nat_eq_sum_factorization,
     Finsupp.sum_of_support_subset _ hS]
   · apply sum_congr rfl
     intro p hp
-    simp [Nat.factorization_def]
-    by_cases h : p.Prime <;> simp [h]
+    simp [Nat.factorization_def, hPrime p hp]
   · simp
 
 lemma full_old_loss_sum {P} (D : Data P) :
@@ -37,8 +36,10 @@ lemma full_old_loss_sum {P} (D : Data P) :
   classical
   have hg := factor_log_sum_on_support (n := D.gProd)
     (S := fullLossPrimes D) (by unfold fullLossPrimes; exact subset_union_left)
+    (fullLossPrimes_prime D)
   have hf := factor_log_sum_on_support (n := factorialLossInteger D)
     (S := fullLossPrimes D) (by unfold fullLossPrimes; exact subset_union_right)
+    (fullLossPrimes_prime D)
   push_cast [_root_.loss, lambdaLoss, ← factorialLossInteger,
     add_mul, @mul_assoc ℝ, sum_add_distrib, ← mul_sum]
   rw [hg, hf]
