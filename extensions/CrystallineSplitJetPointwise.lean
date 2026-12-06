@@ -133,7 +133,7 @@ lemma refinedJetPointwise_positive {P} {D : Data P} {p j e : ℕ}
     if_pos rfl, jet_posPart_max]
   have hh := add_le_add (add_le_add htop hother) hbox
   -- Expand the same local abbreviations on both sides; do not rely on fold.
-  simp only [τ, Q, and_assoc, if_true, zero_add] at hh ⊢
+  simp only [τ, Q, and_assoc, if_true, zero_add, Nat.cast_ite, Nat.cast_zero] at hh ⊢
   ring_nf at hh ⊢
   linarith [hh]
 

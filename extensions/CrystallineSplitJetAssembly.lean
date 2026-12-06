@@ -36,10 +36,15 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
   have hsum := Fintype.sum_mono fun σ ↦
     refinedJet_hasSum_le_of_pointwise H ev σ (D.a / p / D.m)
       (3 * D.a / D.x + D.x^60) (hpoint σ)
-  obtain ⟨_, h⟩ | ⟨_, h | h⟩ := chiK_cases P.d p <;>
-    simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, h,
+  -- Multiply the box-count identity by the exact common coefficient before
+  -- normalization. This avoids treating the weighted box total as unrelated.
+  have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
+  have hf : Fintype.card D.Φ = D.f := rfl
+  obtain ⟨hd, h⟩ | ⟨hd, h | h⟩ := chiK_cases P.d p <;>
+    simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, h, hd,
       forcedPart, κ, z, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
-      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N] at * <;>
-    linarith
+      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at * <;>
+    ring_nf at hsum hz ⊢ <;>
+    linarith only [hsum, hz]
 
 end Data
