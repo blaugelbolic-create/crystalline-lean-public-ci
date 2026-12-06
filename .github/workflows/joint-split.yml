@@ -290,7 +290,7 @@ jobs:
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
           done
           if (( status != 0 )); then exit 1; fi
-          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitDepthProvider; do
+          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider; do
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
           done
           if (( status != 0 )); then exit 1; fi
@@ -318,6 +318,7 @@ jobs:
               "New.Selmer.CrystallineSplitCombined": ["SharpCrystalline.chainNorm_original", "SharpCrystalline.combined_short_forms", "SharpCrystalline.combined_exists_family", "SharpCrystalline.combined_explicit_star", "SharpCrystalline.combined_exact_saving"],
               "New.Selmer.CrystallineSplitNorm": ["Data.weylNormSq_Bmu_le_linear_candidate", "SharpCrystalline.chainNorm_linear_candidate"],
               "New.Selmer.CrystallineSplitDepthProvider": ["SharpCrystalline.split_depth_local_provider", "SharpCrystalline.splitDepthIndexCap_bound", "SharpCrystalline.provider_explicit_star_depth"],
+              "New.Selmer.CrystallineSplitMarkReserve": ["Data.IsMarked.evenPlaces_subset_tops_of_m_le", "Data.IsMarked.sum_lowColumns_reserve"],
               "New.Selmer.CrystallineSplitJet": ["Data.couplingOtherColumns_eq_lowColumns", "Data.couplingOtherColumns_le_nominal_add_delta", "Data.supportedJetError_hasSum", "SharpCrystalline.finite_top_min_ask", "SharpCrystalline.finite_top_min_ask_source", "SharpCrystalline.finite_box_min_forced_ask", "SharpCrystalline.finite_other_column_error", "SharpCrystalline.finite_coupling_noncollision", "SharpCrystalline.finite_coupling_collision_top", "SharpCrystalline.finite_marked_top_reserve", "SharpCrystalline.finite_local_ask_tail"],
               "New.Selmer.CrystallineSplitDepthLocal": ["Data.IsMarked.hasType_prod_markOperator_pow_depth", "Data.exists_indexDvd_Bmu_divisible_depth"],
               "New.Selmer.CrystallineSplitProvider": ["SharpCrystalline.provider_short_forms", "SharpCrystalline.provider_exists_family", "SharpCrystalline.provider_explicit_star", "SharpCrystalline.original_local_provider", "SharpCrystalline.provider_explicit_star_original"],

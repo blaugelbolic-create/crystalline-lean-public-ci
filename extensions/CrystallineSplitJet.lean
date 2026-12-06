@@ -145,7 +145,7 @@ theorem finite_box_min_forced_ask (B B' w w' k q Δ a x : ℝ)
   have hqpos : 0 < q := lt_of_lt_of_le zero_lt_one hq
   have hqinv : 0 ≤ 1 / q := by positivity
   have hqinv_le : 1 / q ≤ 1 :=
-    one_div_le_one_div_of_le zero_lt_one hq
+    by simpa using one_div_le_one_div_of_le zero_lt_one hq
   by_cases hactive : w / q > w'
   · have hbox := JetReplay.linear_box_error B B' w w' k (1 / q) Δ
       hB hB' hk hqinv hqinv_le hΔ
@@ -174,7 +174,7 @@ low-column estimate, avoiding a separate `lowBoxes/k` support claim. -/
 theorem finite_other_column_error (r w q Δ a x : ℝ)
     (hr : r ≤ w + Δ) (hw : w ≤ a / x) (hq : 0 < q) (hx : 0 < x) :
     r / q ≤ a / (x * q) + Δ / q := by
-  have h := div_le_div_of_nonneg_right (le_trans hr (add_le_add_right hw Δ))
+  have h := div_le_div_of_nonneg_right (le_trans hr (by linarith : w + Δ ≤ a / x + Δ))
     (le_of_lt hq)
   convert h using 1 <;> field_simp [ne_of_gt hx, ne_of_gt hq] <;> ring
 
@@ -203,9 +203,8 @@ theorem finite_coupling_noncollision
   have hbox := finite_box_min_forced_ask B B' w w' k q Δ a x
     hB hB' hBbelow hk hq ha hx hΔ hscaleForced
   have hsum := add_le_add (add_le_add htop hother) hbox
-  have hdenom : topWeight / q + B / q = (topWeight + B) / q := by ring
-  rw [hdenom] at hsum
-  nlinarith
+  ring_nf at hsum ⊢
+  linarith [hsum]
 
 /-- A colliding top is charged by its actual collision summand `a/q` rather
 than by the noncollision low-column cap. -/
@@ -220,7 +219,9 @@ theorem finite_coupling_collision_top (a q t cap w : ℝ)
     apply max_le
     · linarith
     · exact div_nonneg ha (le_of_lt hq)
-  linarith
+  calc
+    _ ≤ a / q + a / q := add_le_add htop hask
+    _ = _ := by ring
 
 /-- At exponent one, the marked top reserve exactly pays the remaining top ask. -/
 theorem finite_marked_top_reserve (a p x₁ w : ℝ)

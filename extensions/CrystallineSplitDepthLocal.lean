@@ -51,21 +51,21 @@ lemma Data.IsMarked.hasType_prod_markOperator_pow_depth :
   change (D.m : ℝ) *
     (2 * ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) *
       (1 / (p : ℝ) ^ (2 * D.ceilLogM p) + (D.ceilLogM p : ℝ)^2 / (D.k * p)) +
-      (#Λ : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p +
+      (#Λ : ℝ) * (1 / D.x ^ 14) * D.jetCeil p +
       (#Λ : ℝ) * D.x^40) * finrank ℂ D.Column ≤
     D.splitDepthMarkedIndex p * finrank ℂ D.Column
   unfold Data.splitDepthMarkedIndex
   have hinner :
       2 * ((∑ l ∈ Λ, D.markExponent l : ℕ) : ℝ) *
         (1 / (p : ℝ) ^ (2 * D.ceilLogM p) + (D.ceilLogM p : ℝ)^2 / (D.k * p)) +
-        (#Λ : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p + (#Λ : ℝ) * D.x^40 ≤
+        (#Λ : ℝ) * (1 / D.x ^ 14) * D.jetCeil p + (#Λ : ℝ) * D.x^40 ≤
       2 * ((D.a : ℝ) * D.f) *
         (1 / (p : ℝ) ^ (2 * D.ceilLogM p) + (D.ceilLogM p : ℝ)^2 / (D.k * p)) +
         (D.f : ℝ) * (1 / D.x^14 * D.jetCeil p + D.x^40) := by
     calc
       _ ≤ 2 * ((D.a : ℝ) * D.f) *
           (1 / (p : ℝ) ^ (2 * D.ceilLogM p) + (D.ceilLogM p : ℝ)^2 / (D.k * p)) +
-          (D.f : ℝ) * (D.x ^ 14)⁻¹ * D.jetCeil p + (D.f : ℝ) * D.x^40 := by
+          (D.f : ℝ) * (1 / D.x ^ 14) * D.jetCeil p + (D.f : ℝ) * D.x^40 := by
         gcongr <;> first | exact hmass | exact hcard | positivity
       _ = _ := by ring
   calc
