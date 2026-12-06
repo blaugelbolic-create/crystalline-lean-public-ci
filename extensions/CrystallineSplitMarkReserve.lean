@@ -79,7 +79,8 @@ lemma IsMarked.sum_lowColumns_reserve_with_transfer (H : D.IsMarked Λ) :
           (if p < D.m then (D.ceilLogM p : ℝ) * D.f * (D.a / D.x₁) else 0))) := by
       apply sum_le_sum
       intro i hi
-      exact add_le_add_left (H.sum_lowColumns_reserve (mem_range.mp hi)) _
+      simpa [add_comm] using add_le_add_left (H.sum_lowColumns_reserve (mem_range.mp hi))
+        ((#Λ : ℝ) * (D.deltaP p : ℝ))
     _ = _ := by simp [mul_add]
 
 end Data
