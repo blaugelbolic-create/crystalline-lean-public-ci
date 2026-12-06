@@ -35,11 +35,14 @@ theorem weak_density_window {P : Parameters} :
     ⟨by positivity, hM⟩
   have hu : u ≤ D.logX₁ := b.trans hX
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity : 0 < 1e6*D.logX) a
-  let D' : Data P := { D with logX₁ := u, scale := by
-    refine ⟨D.scale.1, D.scale.2.1, a, ?_, ?_⟩
-    · nlinarith [D.scale.2.2.2.1, hu]
-    · have hlog := Real.log_le_log hu0 hu
-      linarith [D.scale.2.2.2.2] }
+  let D' : Data P := { D with
+    logX₁ := u
+    scale := by
+      refine ⟨D.scale.1, D.scale.2.1, a, ?_, ?_⟩
+      · nlinarith [D.scale.2.2.2.1, hu]
+      · have hlog := Real.log_le_log hu0 hu
+        linarith [D.scale.2.2.2.2]
+  }
   refine ⟨D', rfl, rfl, rfl, rfl, rfl, ⟨a,b⟩, ?_⟩
   intro E hE
   exact synthesis_window D' E hE hT (by simpa [D'] using hw)
