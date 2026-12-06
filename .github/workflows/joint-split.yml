@@ -11,7 +11,7 @@ on:
       - '.github/workflows/joint-split.yml'
 
 concurrency:
-  group: public-linear-cost-audit
+  group: public-linear-cost-audit-parallel-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -21,13 +21,17 @@ permissions:
 # Only workflow logic is changed; the research integration and audit targets
 # are retained. The legacy cache prefix is intentionally kept for restoration.
 jobs:
-  verify_complete:
-    name: Split-budget chain and axiom audit
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
+  verify_lanes:
+    name: Research lane (${{ matrix.stage }})
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        stage: [jet-pointwise, jet-assembly, comparison, depth-index, local-core, global-regression]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      STAGE: complete
+      STAGE: ${{ matrix.stage }}
     steps: &verification_steps
       - name: Record job start
         run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
@@ -286,14 +290,30 @@ jobs:
             if (( remaining <= 0 )); then return 124; fi
             timeout --signal=TERM --kill-after=30s "${remaining}s" lake build "$mod" 2>&1 | tee "$mod.log"
           }
-          for mod in New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch; do
-            if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
-          done
-          if (( status != 0 )); then exit 1; fi
-          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider; do
-            if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
-          done
-          if (( status != 0 )); then exit 1; fi
+          if [[ "$STAGE" == complete ]]; then
+            for mod in New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch; do
+              if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
+            done
+            if (( status != 0 )); then exit 1; fi
+            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider; do
+              if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
+            done
+            if (( status != 0 )); then exit 1; fi
+          else
+            case "$STAGE" in
+              jet-pointwise) modules=(New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetPointwise) ;;
+              jet-assembly) modules=(New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitMarkReserve) ;;
+              comparison) modules=(New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitThickComparison) ;;
+              depth-index) modules=(New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthProvider) ;;
+              local-core) modules=(New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch) ;;
+              global-regression) modules=(New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined) ;;
+              *) echo "Unknown stage: $STAGE"; exit 2 ;;
+            esac
+            for mod in "${modules[@]}"; do
+              if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
+            done
+            if (( status != 0 )); then exit 1; fi
+          fi
 
       - name: Audit successful independent suppliers even if another module failed
         if: ${{ always() && !cancelled() && steps.build.outcome != 'skipped' }}
@@ -348,6 +368,7 @@ jobs:
           PYTHON
 
       - name: Audit split-budget declarations
+        if: ${{ env.STAGE == 'complete' || env.STAGE == 'global-regression' }}
         working-directory: upstream/grh-compact
         run: |
           set -o pipefail
@@ -385,7 +406,7 @@ jobs:
           PYTHON
 
       - name: Save successful or partial split checkpoint
-        if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
+        if: ${{ !cancelled() && env.STAGE == 'complete' && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
@@ -403,7 +424,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: split-verification-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ env.STAGE == 'complete' && format('split-verification-logs-{0}-{1}', github.run_id, github.run_attempt) || format('split-verification-logs-{0}-{1}-{2}', github.run_id, github.run_attempt, env.STAGE) }}
           path: |
             upstream/grh-compact/*.log
             upstream/grh-compact/audit-*.lean
@@ -427,3 +448,11 @@ jobs:
             upstream/grh-compact/src/New/Selmer/CrystallineEndToEnd.lean
             upstream/grh-compact/src/New/Selmer/OnePlaceDefectSharp.lean
 
+  verify_complete:
+    name: Split-budget chain and axiom audit
+    needs: verify_lanes
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      STAGE: complete
+    steps: *verification_steps
