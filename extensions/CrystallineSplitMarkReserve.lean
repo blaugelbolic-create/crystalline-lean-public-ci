@@ -65,4 +65,21 @@ lemma IsMarked.sum_lowColumns_reserve (H : D.IsMarked Λ) (hj : j < D.m) :
     norm_num
     nlinarith
 
+/-- The transfer cost retains the actual mark count at every lift. -/
+lemma IsMarked.sum_lowColumns_reserve_with_transfer (H : D.IsMarked Λ) :
+    (∑ i ∈ range D.m, ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * (∑ σ ∈ D.evenPlaces Λ, (D.lowColumns i σ : ℝ)) -
+          (#(D.tops ∩ D.evenPlaces Λ) : ℝ) * (D.a / D.x₁)))) ≤
+      (D.m : ℝ) * ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * D.f * D.x^60 +
+          (if p < D.m then (D.ceilLogM p : ℝ) * D.f * (D.a / D.x₁) else 0))) := by
+  calc
+    _ ≤ ∑ _i ∈ range D.m, ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * D.f * D.x^60 +
+          (if p < D.m then (D.ceilLogM p : ℝ) * D.f * (D.a / D.x₁) else 0))) := by
+      apply sum_le_sum
+      intro i hi
+      exact add_le_add_left (H.sum_lowColumns_reserve (mem_range.mp hi)) _
+    _ = _ := by simp [mul_add]
+
 end Data
