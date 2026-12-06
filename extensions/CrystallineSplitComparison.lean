@@ -49,19 +49,11 @@ lemma Data.lineMultiplier_integral_and_small_divlog : ∃ c ≠ (0 : ℂ), ∀ i
         _).2] at k; simpa [dotProduct] using k; use D.le_of_hasLogBound) <;> simp +contextual
       [smul_sum, smul_comm (_ ^ n), -aeval_eq_bind₁, apply_ite, *,
       -zsmul_eq_mul, ↓card_rowIndex] <;> clear * - <;> grind)).2]
-    clear * - g d H₀ H₁
-    trace "FACTOR_AUDIT_LINE_BEFORE_CLASS"
-    trace_state
-    repeat grw [D.card_stdClasses_le_exp principalLevel_le_Kf]
+    clear * - g d H₀ H₁; repeat grw [D.card_stdClasses_le_exp principalLevel_le_Kf]
     grw [H₁, g, card_eq_nat_card, card_GL_le, Modulus.card_resRing_le
       (levelModulus_ideal_le norm_mul_gProd_pow_mem_modulus), ← le_exp_of_log_le]
     all_goals simp [log_mul, ne, log_sqrt, pos, sqrt_eq_zero', ← pow_mul, twist_one_spec]
-    trace "FACTOR_AUDIT_LINE_BEFORE_DENOMINATOR"
-    trace_state
-    grw [d]
-    trace "FACTOR_AUDIT_LINE_FINAL"
-    trace_state
-    use D.le_of_hasLogBound
+    grw [d]; use D.le_of_hasLogBound
   swap; ext l; simp [Y, -Pi.single_apply, inv_mul_cancel_comm, ← Pi.evalAlgHom_apply ℂ _ l (_ • _),
     lineMultiplier, bigChar, E, carrierXi, mul_classSum,
     map_classSum, ↓← Int.cast_smul_eq_zsmul ℂ H, modKernelI]; ac_rfl
@@ -186,8 +178,6 @@ lemma normSqAt_comparisonForm_le_divlog ζ σ : smallHookNumber j * (comparisonF
     (D.card_stdClasses_le_exp_mul_log (D.gProd ^ 2) hn ((principalLevel_le_of_dvd
     (by simp [← piGBar_mul_star])).trans h)).trans (exp_le_exp.2 (D.le_of_hasLogBound (G := D.b)))
   simp [comparisonForm_divlog_apply, LevelForm.normSqAt, ← mul_classSum, -classSum]
-  trace "FACTOR_AUDIT_GLUE_BEFORE_CLASS"
-  trace_state
   grw [← exp_log (Int.cast_pos.2 hookNumber_pos), classSum_le_card_mul_sq fun _ ↦
     (sqrt_weylNormSq_sum_le ..).trans (sum_le_card_nsmul _ _ _ fun _ _ ↦
     (sqrt_weylNormSq_classSum_le σ (B := √(D.chosenGroupOrder ^ 2 * S)) fun _ ↦
@@ -202,12 +192,8 @@ lemma normSqAt_comparisonForm_le_divlog ζ σ : smallHookNumber j * (comparisonF
     DividedSplitting.loss, (card_detIndex j _).elim (·.ge.trans), hm, hookNumber_le (sum_le_sum
     fun _ _ ↦ sum_le_sum fun _ e ↦ mul_le_mul' (mem_range_le e) (hm ..)), ← le_exp_of_log_le]
   simp (disch := positivity) [log_mul, this, twist_one_spec, add_assoc]
-  trace "FACTOR_AUDIT_GLUE_BEFORE_LOG_MAJORANTS"
-  trace_state
   grw +useKAbstract [@log_le_self (_ + _), @log_le_self (_ * _), ← sq, Nat.sub_sub, Nat.sub_sub,
     reducedHalfGap, Nat.sub_le, Nat.sub_le]
-  trace "FACTOR_AUDIT_GLUE_FINAL"
-  trace_state
   simpa using D.le_of_hasLogBound; any_goals first | positivity | simp [*, twist_one_spec] <;> lia
   simp [DividedSplitting.productForm]
   grw (transparency := default) [weylNormSq_deltaForm_le isOfFinOrder_level_char, map_cartanProduct
