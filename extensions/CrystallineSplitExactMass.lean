@@ -221,7 +221,7 @@ theorem exactMass_star {P} (D : Data P) (E : Finset ℕ)
           ((_root_.loss D p : ℝ)-(certifiedLoss D p : ℝ))*log (p : ℝ))) AG +
       combinedLengthCost D (200*D.f*D.a*D.logB) (geometricGaugeCap D)
         (splitShortCost D) (splitLevelCost D) + 4*D.x^99 +
-      10*log(1+D.b^2)*exactMassCap D := by
+      10 * log (1+D.b^2) * exactMassCap D := by
   have hlog : 0 ≤ D.logB := (HasLogBound.pos D).le
   exact provider_explicit_star D E hE (exactMass_provider D)
     (geometricGauge_zero_off_support D) (by positivity)
