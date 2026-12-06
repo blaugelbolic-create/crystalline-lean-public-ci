@@ -1,0 +1,78 @@
+import New.Selmer.CrystallineByRegime
+import New.Selmer.LocalLossInterface
+import New.Selmer.CrystallineOldRegression
+import New.Selmer.CrystallineEndToEnd
+import New.Selmer.CrystallineUniformCertificates
+import New.Selmer.CrystallineWeightedBudget
+import New.Selmer.CrystallineTransitionLower
+import New.Selmer.CrystallineWeightedUpper
+import New.Selmer.CrystallineExceptionCounting
+import New.Selmer.CrystallineMertensCore
+import New.Selmer.CrystallineMertensInterval
+import New.Selmer.CrystallineTransitionAggregate
+import New.Selmer.CrystallineJointHeight
+#print axioms SharpCrystalline.joint_heightLe_inv_ratio
+#print axioms SharpCrystalline.joint_heightLe_inv_heckeValueProd_div
+#print axioms SharpCrystalline.jointComparison_original
+#print axioms SharpCrystalline.joint_heightLe_liftVolume_ratio
+#print axioms SharpCrystalline.joint_heightLe_volume_ratio_sq
+#print axioms SharpCrystalline.joint_integral_forms_long
+#print axioms SharpCrystalline.joint_star_inequality
+#print axioms SharpCrystalline.joint_certified_star
+#print axioms SharpCrystalline.joint_exact_saving
+#print axioms SharpCrystalline.transition_floor_ratio
+#print axioms SharpCrystalline.data_transition_endpoints
+#print axioms SharpCrystalline.data_transition_log_lower
+#print axioms SharpCrystalline.certified_transition_log_lower
+#print axioms SharpCrystalline.certifiedLoss_zero_outside_support
+#print axioms SharpCrystalline.sqrt_reciprocal_step
+#print axioms SharpCrystalline.harmonic_of_sqrt_mass
+#print axioms SharpCrystalline.higherPowerHarmonic_uniform
+#print axioms SharpCrystalline.primeHarmonic_uniform
+#print axioms SharpCrystalline.primeHarmonic_interval_uniform
+#print axioms SharpCrystalline.log_factorial_eq_mangoldt_floor
+#print axioms SharpCrystalline.nat_floor_real_bounds
+#print axioms SharpCrystalline.mangoldtHarmonic_factorial_sandwich
+#print axioms SharpCrystalline.mangoldtHarmonic_uniform
+#print axioms SharpCrystalline.mangoldtHarmonic_prime_split
+#print axioms SharpCrystalline.primeHarmonic_bounds_with_power_error
+#print axioms SharpCrystalline.large_prime_divisor_unique
+#print axioms SharpCrystalline.exceptional_prime_le_endpoint
+#print axioms SharpCrystalline.large_exception_card_le
+#print axioms SharpCrystalline.large_cutoff_arithmetic
+#print axioms SharpCrystalline.data_large_cutoff
+#print axioms SharpCrystalline.data_large_exception_card
+#print axioms SharpCrystalline.large_exception_reciprocal_weight
+#print axioms SharpCrystalline.data_large_exception_weighted_cost
+#print axioms SharpCrystalline.ceilDiv_cast_le_real
+#print axioms SharpCrystalline.smallX_real_upper
+#print axioms SharpCrystalline.twoK_real_upper
+#print axioms SharpCrystalline.fewA_real_upper
+#print axioms SharpCrystalline.crystallineLoss_le_upperEnvelope
+#print axioms SharpCrystalline.certifiedLoss_le_crystalline_add_tame
+#print axioms SharpCrystalline.large_exception_crystalline_upper
+#print axioms SharpCrystalline.certifiedLoss_far_zero
+#print axioms SharpCrystalline.certified_weighted_upperEnvelope
+#print axioms SharpCrystalline.factorial_floor_le_lambdaLoss
+#print axioms SharpCrystalline.transition_leading_le_oldLoss
+#print axioms SharpCrystalline.transition_leading_le_proposedLoss
+#print axioms SharpCrystalline.transition_leading_le_certifiedLoss
+#print axioms SharpCrystalline.transition_weighted_lower
+#print axioms SharpCrystalline.certifiedRowBudget_weighted_gap
+#print axioms SharpCrystalline.certified_weighted_budget_subtract
+#print axioms SharpCrystalline.uniform_arithmetic_certificates
+#print axioms SharpCrystalline.arithmeticReady_of_data_ge_two
+#print axioms SharpCrystalline.arithmeticReady_of_data
+#print axioms SharpCrystalline.certifiedLoss_eq_min_of_ge_two
+#print axioms SharpCrystalline.certifiedRowBudget_eq_candidate_of_ge_two
+#print axioms SharpCrystalline.crystalline_defect_le_by_regime
+#print axioms SharpCrystalline.oldLocalLossProvider
+#print axioms SharpCrystalline.outputBudget_le
+#print axioms SharpCrystalline.outputBudget_old
+#print axioms SharpCrystalline.outputDepth_lt
+#print axioms SharpCrystalline.exists_fitFamily_original_budget
+#print axioms SharpCrystalline.crystalline_defect_le_forData
+#print axioms SharpCrystalline.proposedLocalLossProvider
+#print axioms SharpCrystalline.block_defect_le_at_place_proposed
+#print axioms SharpCrystalline.sharpLocalLossProvider
+#print axioms SharpCrystalline.exists_fitFamily_certified_budget

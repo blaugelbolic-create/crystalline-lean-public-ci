@@ -1,0 +1,325 @@
+{
+  "SharpCrystalline.joint_heightLe_inv_ratio": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_heightLe_inv_heckeValueProd_div": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.jointComparison_original": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_heightLe_liftVolume_ratio": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_heightLe_volume_ratio_sq": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_integral_forms_long": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_star_inequality": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_certified_star": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.joint_exact_saving": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.transition_floor_ratio": [
+    "propext"
+  ],
+  "SharpCrystalline.data_transition_endpoints": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.data_transition_log_lower": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certified_transition_log_lower": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedLoss_zero_outside_support": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.sqrt_reciprocal_step": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.harmonic_of_sqrt_mass": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.higherPowerHarmonic_uniform": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.primeHarmonic_uniform": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.primeHarmonic_interval_uniform": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.log_factorial_eq_mangoldt_floor": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.nat_floor_real_bounds": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.mangoldtHarmonic_factorial_sandwich": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.mangoldtHarmonic_uniform": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.mangoldtHarmonic_prime_split": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.primeHarmonic_bounds_with_power_error": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.large_prime_divisor_unique": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.exceptional_prime_le_endpoint": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.large_exception_card_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.large_cutoff_arithmetic": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.data_large_cutoff": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.data_large_exception_card": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.large_exception_reciprocal_weight": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.data_large_exception_weighted_cost": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.ceilDiv_cast_le_real": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.smallX_real_upper": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.twoK_real_upper": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.fewA_real_upper": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.crystallineLoss_le_upperEnvelope": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedLoss_le_crystalline_add_tame": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.large_exception_crystalline_upper": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedLoss_far_zero": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certified_weighted_upperEnvelope": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.factorial_floor_le_lambdaLoss": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.transition_leading_le_oldLoss": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.transition_leading_le_proposedLoss": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.transition_leading_le_certifiedLoss": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.transition_weighted_lower": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedRowBudget_weighted_gap": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certified_weighted_budget_subtract": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.uniform_arithmetic_certificates": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.arithmeticReady_of_data_ge_two": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.arithmeticReady_of_data": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedLoss_eq_min_of_ge_two": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.certifiedRowBudget_eq_candidate_of_ge_two": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.crystalline_defect_le_by_regime": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.oldLocalLossProvider": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.outputBudget_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.outputBudget_old": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.outputDepth_lt": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.exists_fitFamily_original_budget": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.crystalline_defect_le_forData": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.proposedLocalLossProvider": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.block_defect_le_at_place_proposed": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.sharpLocalLossProvider": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "SharpCrystalline.exists_fitFamily_certified_budget": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ]
+}
