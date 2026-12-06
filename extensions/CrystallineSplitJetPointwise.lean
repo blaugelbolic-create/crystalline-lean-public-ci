@@ -131,17 +131,16 @@ lemma refinedJetPointwise_positive {P} {D : Data P} {p j e : ℕ}
     refinedJetCollisionTerm, refinedJetPenalty, IsCollision, he, hs, true_and,
     if_true, Nat.ne_of_gt he, if_false, zero_add, mem_inter, mem_sdiff, κ,
     if_pos rfl, jet_posPart_max]
-  fold τ Q
   have hh := add_le_add (add_le_add htop hother) hbox
-  -- The only remaining algebra is rearrangement and distribution of /Q.
-  simp only [and_assoc] at hh ⊢
+  -- Expand the same local abbreviations on both sides; do not rely on fold.
+  simp only [τ, Q, and_assoc, if_true, zero_add] at hh ⊢
   ring_nf at hh ⊢
   linarith [hh]
 
+set_option maxHeartbeats 12000000 in
 /-- Full pointwise estimate, including the original ramified exponent-zero
 argument. The uncut positive-exponent proof handles even e beyond the
 finite coupling cutoff without a tail lemma. -/
-set_option maxHeartbeats 12000000 in
 lemma refinedJetPointwiseBound_geometric {P} {D : Data P} {p j : ℕ}
     [q : Fact p.Prime] (H : D.IsSmallNonsplit p) (hj : j < D.m)
     (ev : Finset D.Φ) (σ : D.Φ) :
@@ -171,9 +170,14 @@ lemma refinedJetPointwiseBound_geometric {P} {D : Data P} {p j : ℕ}
         rw [h]
         simpa [nominalWeight, ht] using
           (D.le_of_hasLogBound : D.k * (D.a / D.x₁) + D.x^60 ≤ D.a / P.d / D.m)
+      have hp0 : (0 : ℝ) < p := by exact_mod_cast q.1.pos
+      have hd0 : (0 : ℝ) < P.d := by exact_mod_cast (h ▸ q.1.pos)
+      have hu : 0 ≤ (D.a : ℝ) / p / D.m := by positivity
+      have hn : 1 < D.n (j + 1) := by grind [n]
+      have hnt : 2 ≤ D.n (j + 1) := hn
       simp [refinedJetCouplingTerm, refinedJetAskTerm, refinedJetSourceTerm,
         refinedJetCollisionTerm, refinedJetMarkTerm, refinedJetPenalty, IsCollision, h,
-        couplingCount, ↓← lowColumns.eq_1, ↓← lowBoxes.eq_1, add_div, ite_div, ite_and, κ]
+        couplingCount, ↓← lowColumns.eq_1, ↓← lowBoxes.eq_1, add_div, ite_div, ite_and, κ, hnt]
       grind +splitImp [tops, placeClass_of_thick, @ne_d_of_placeClass_eq _ D p 0 σ]
     · simp [refinedJetCouplingTerm, refinedJetAskTerm, refinedJetSourceTerm,
         refinedJetCollisionTerm, refinedJetMarkTerm, refinedJetPenalty, IsCollision, h]
