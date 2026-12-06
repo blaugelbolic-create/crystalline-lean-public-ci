@@ -2,22 +2,24 @@
 
 ## Status and scope
 
-This is a dependency ledger and an uncompiled generic proof replay. The
-mathematical upstream is
+This is a dependency ledger, a source-level finite theta majorant, and a
+record of the generic proof replay. The mathematical upstream is
 `lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207` (`grh-compact`).
 The repository's verified baseline and run are
 `0001aa0e3342935d833a63a3f56ad09422f347cb` and `47572147406`
 ([research state](../STATE.md#L4-L11)).
 
-**Overall status: AMBIGUOUS / generic replay uncompiled.** Run 47572147406
-successfully built and axiom-audited the existing local split provider,
-linear chain-norm, combined, comparison, and global consumer modules. Run
-47578081653 repeated the 11 prior module checks successfully and failed only
-the new `CrystallineSplitLinear` module; see [research state](../STATE.md#L4-L11).
-The new arbitrary-`A`/`I` contract and proof replay in
-[`CrystallineSplitProvider.lean`](../../extensions/CrystallineSplitProvider.lean)
-has not been compiled or audited. These finite-cost results do not verify
-`m * remainder ≤ C_P f a log b` as a linear asymptotic bound, nor turn a
+**Overall status: AMBIGUOUS / asymptotic inference insufficient.** Run
+47572147406 successfully built and axiom-audited the existing local split
+provider, linear chain-norm, combined, comparison, and global consumer
+modules. Run 47578081653 repeated the 11 prior module checks successfully
+and failed only the new `CrystallineSplitLinear` module; see
+[research state](../STATE.md#L4-L11). The b342/e53 generic provider replay and
+depth adapter later built and their declarations passed the recorded axiom
+audit in run 47590059292; that overall workflow run still concluded failure,
+as detailed below. The new theta majorant here is an elementary source-level
+derivation, not a Lean theorem. None of these finite-cost results verifies
+`m * remainder ≤ C_P f a log b` as a linear asymptotic bound, nor turns a
 one-sided upper bound on a remainder into an absolute big-O statement.
 
 ## Witness graph and quantifiers
@@ -169,6 +171,50 @@ available `LiftCharacters.lean` Fourier-operator index estimate is
 is a separate unproved obligation, not a consequence of the gauge estimate.
 The original specialization keeps the existing `4*m*f*b` index allowance.
 
+### Depth-split theta bound for the finite index cost
+
+The verified finite endpoint uses the exact support sum
+```
+K_depth(D) = ∑ p ∈ S₀, splitDepthIndexLoss(p) * log p.
+```
+There is a direct elementary majorant which does not replace the local
+witness or assume a prime number theorem. Let
+```
+T_j = {p ∈ D.nonsplitPrimes | D.IsServed p ∧ D.ceilLogM(p) = j}
+Θ_j = ∑ p ∈ T_j, log p
+Θ(X) = ∑ p prime, p ≤ X, log p
+R = ⌈log₂ m⌉.
+```
+At a served nonsplit prime, `p < x₁`, `j = ceilLogM(p) ≥ 1`, and the
+definition of `ceilLogM` gives `m ≤ p^j`. Hence `j ≤ R`,
+`p^(-2*j) ≤ m^(-2)`, `p^(-1) ≤ m^(-1/j)`, and
+`jetCeil(p) ≤ 2*m*f*a/p + 1 ≤ 2*m*f*a/m^(1/j) + 1`.
+Substitution into the exact `splitDepthMarkedIndex` formula yields
+```
+c_j = 2*m*f*a * (m^(-2) + j^2/(k*m^(1/j)))
+      + m*f * (x^(-14) * (2*m*f*a/m^(1/j) + 1) + x^40)
+
+K_depth(D) ≤ ((varrho + 2)*f*a/k) * log N
+             + ∑_{j=1}^R c_j * Θ_j
+           ≤ ((varrho + 2)*f*a/k) * log N
+             + Θ(x₁) * max_{1≤j≤R} c_j
+           ≤ ((varrho + 2)*f*a/k) * log N
+             + x₁*log(x₁) * max_{1≤j≤R} c_j.
+```
+The final inequality is the elementary bound `Θ(X) ≤ X log X`: there are
+at most `X` positive integers at most `X`, and each summand is at most
+`log X`. The first inequality retains the precise served-prime/depth split;
+the later theta bounds deliberately forget some support information. These
+are source-level elementary inequalities from the pinned definitions of
+`splitDepthIndexLoss`, `splitDepthMarkedIndex`, `ceilLogM`, and `jetCeil`
+([depth local replay at b342](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/b342f7138769b22d42ba34a5be842125f8127add/extensions/CrystallineSplitDepthLocal.lean#L13-L31);
+pinned upstream [`LiveSum.lean`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Curve/LiveSum.lean)).
+This estimate has not been added as a Lean theorem or checked by the kernel.
+No analytic estimate such as `Θ(X) = O(X)` is needed for the displayed crude
+bound; any sharper Chebyshev/PNT input would be a separate, explicitly
+unformalized premise. The bound is not by itself a `C*f*a*log b` estimate:
+the `x^40` term and the parameter dependence of `x₁`, `m`, and `k` remain.
+
 The scalar floor and the gain term in `ChainNormAt` combine exactly as
 ```
 2 * log q + 2 * ∑ p ∈ D.nonsplitPrimes, D.gain p * log p
@@ -272,17 +318,23 @@ visible.
   No novelty comparison against the related works listed in
   [research state](../STATE.md#L20) is claimed here.
 
-The previous baseline run `47572147406` built and audited the existing
-combined, comparison, and norm modules. Run `47578081653` repeated all 11
-previous module checks successfully and then failed only the experimental
-`CrystallineSplitLinear` module; neither run includes the new provider replay.
-The first provider build `47583125867` failed on the reserved field name
-`local`; the b342 commit changes that projection to `witness`. Run
-`47584933260` was in progress at the last status check and targets the b342
-provider/depth replay; it predates and does not include this adapter. The
-depth adapter in this branch has not been compiled: its imported
-`CrystallineSplitDepthLocal` and `witness` API are only present at b342, not
-in this checkout. No Lean goals or errors for this adapter are claimed;
-elaboration and the axiom audit remain pending consolidated CI.
-The requested linear remainder inequality remains **INSUFFICIENT** on the
-evidence recorded here.
+The baseline and earlier linear-module history remain recorded in
+[research state](../STATE.md#L4-L11). The first provider build
+`47583125867` failed on the reserved field name `local`; commit b342 changed
+that projection to `witness`. At integration commit e53c654, run
+`47590059292` reports `New.Selmer.CrystallineSplitDepthProvider PASS` and
+its independent axiom audit lists `split_depth_local_provider`,
+`splitDepthIndexCap_bound`, and `provider_explicit_star_depth` with only
+`propext`, `Classical.choice`, and `Quot.sound`. The overall run nevertheless
+has conclusion `failure` at verification step 14; the available failed-job
+log shows the depth-provider pass and does not expose a distinct cause for
+the step's nonzero exit. Do not describe the overall workflow as successful.
+
+The setup workflow `47590129656` on main (`56989a5`) succeeded: it restored
+the public cache and built 9862 targets. Its setup applies to Actions runners,
+not this checkout. Here, `lean --version` and `lake --version` both report
+that no default toolchain is configured; `research/check-lean.sh` and
+`upstream/grh-compact/.lake` are absent. Therefore no targeted local build
+was run. The explicit theta majorant above is a source-level derivation, not
+a Lean theorem or CI-tested analytic estimate. The requested linear
+remainder inequality remains **INSUFFICIENT** on the evidence recorded here.
