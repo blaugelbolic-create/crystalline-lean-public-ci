@@ -295,14 +295,14 @@ jobs:
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
-            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge; do
+            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal; do
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
           else
             case "$STAGE" in
               jet-pointwise) modules=(New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetPointwise) ;;
-              jet-assembly) modules=(New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitMarkReserve) ;;
+              jet-assembly) modules=(New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitGeometricLocal) ;;
               comparison) modules=(New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitThickComparison) ;;
               depth-index) modules=(New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthProvider) ;;
               local-core) modules=(New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch) ;;
@@ -340,6 +340,7 @@ jobs:
               "New.Selmer.CrystallineSplitDepthProvider": ["SharpCrystalline.split_depth_local_provider", "SharpCrystalline.splitDepthIndexCap_bound", "SharpCrystalline.provider_explicit_star_depth"],
               "New.Selmer.CrystallineSplitJetAssembly": ["Data.le_jetExponent_geometric_of_pointwise"],
               "New.Selmer.CrystallineSplitJetBridge": ["Data.le_jetExponent_geometric"],
+              "New.Selmer.CrystallineSplitGeometricLocal": ["Data.splitGeometric_marked_exponent", "Data.splitGeometric_empty_exponent", "Data.splitGeometricMarkReserve_nonneg", "Data.splitGeometric_collision_nonneg"],
               "New.Selmer.CrystallineSplitJetPointwise": ["SharpCrystalline.jet_active_scale", "SharpCrystalline.jet_top_budget", "Data.refinedJetPointwise_positive", "Data.refinedJetPointwiseBound_geometric"],
               "New.Selmer.CrystallineSplitJetSummation": ["Data.refinedJetPenalty_hasSum", "Data.refinedJet_hasSum_le_of_pointwise"],
               "New.Selmer.CrystallineSplitThickComparison": ["SharpCrystalline.log_gProd_le", "SharpCrystalline.log_degree_le"],
