@@ -424,3 +424,125 @@ this follow-up. In particular, proving (C) for a shared supplier,
 establishing uniform absorption of all residual terms, and connecting it
 to the global family remain open; no new unconditional `O(fa log b)`
 claim is made.
+
+## Follow-up: coarse-weight replay and two-log target
+
+**Status: OBSTRUCTED, not disproved.** The current
+[`CrystallineSplitComparison.lean`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/a5d16832423a2a51f58b6511c0f25d9ad43c7f0b/extensions/CrystallineSplitComparison.lean)
+is byte-for-byte identical to the file at `a5d16832423a2a51f58b6511c0f25d9ad43c7f0b`.
+The existing supplier and witness replay at that revision passed
+[run 47581683756](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/47581683756),
+including its 14-declaration split axiom audit. This does **not** verify
+the new cap below. The earlier thick-sensitive cap is not necessary for
+the weaker uniform target in this follow-up.
+
+Put `B = D.logB`, `G = D.gProd`, `W = b₁+b₂+h+mh`,
+`F = faB/m`, `D₀ = 31mfW`, and `Z = f |SmallIndex|² h`. The replay's
+[`card_detIndex`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L189-L192)
+bound gives `S_j ≤ fW`. Its degree `n` and denominator satisfy
+`n ≤ D₀`, `n ≤ G` and `0 < H ≤ (n^n)^3`.
+The [rounding definitions](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean#L87-L109)
+give the explicit sufficient scale check
+`x₁ ≥ x` and `2N₁+(m+1)h ≤ a/x`, which implies `W ≤ 3a/x`.
+This finite scale check has **not** been replayed in Lean here.
+
+The denominator and coordinates alone have the exact finite upper
+expression
+
+`Q_coord = 6n log(max(1,n)) + 9D₀ log G`.
+
+Since `G ≥ 1`, including the `n=0` case, `log(max(1,n)) ≤ log G`;
+the [pinned `g_mem` bound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/Magnitudes.lean#L163-L165)
+then gives `Q_coord ≤ 15D₀ log G ≤ 10230 mfWB`. Moreover the plus-column
+part of the gluing loss is `3m S_j`; using `colsMinus ≤ h` gives the
+finite bound `loss ≤ 3mfW+Z`, so its squared-norm exponent is at most
+`132mfWB + 44ZB`. If `W ≤ 3a/x` and `m² ≤ 4x`, the contributions
+proportional to `W` are at most `122760 F` and `1584 F` respectively.
+This keeps `log G`; replacing it by `G` would lose this scale.
+
+For a concrete **proposed** full finite replay, let `O` be
+`chosenGroupOrder`, let `U = max(1,#GL_(3m)(O_E/ϖ²))`, let
+`V = max(1,#(MemberIndex j × SmallClasses))`, let `K` be
+`smallHookNumber j`, and let `C_out` and `C_row` be positive upper bounds
+for the actual target and row-fixing class counts occurring in
+[`normSqAt_comparisonForm_le_divlog`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/a5d16832423a2a51f58b6511c0f25d9ad43c7f0b/extensions/CrystallineSplitComparison.lean#L170-L202).
+Writing `R = #(untwistedModulus 2).ResRing`,
+`N = #BigIndex j`, `C_flat` for the flat principal-level class count,
+`C_small = #SmallClasses`, and `h' = reducedHalfGap`, the
+[definitions of the indices](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L34-L52)
+and [`MemberIndex`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LineCoordinates.lean#L125-L128)
+give the exact finite table cardinality
+`V = max(1, R^(3mN) C_flat (6m+1)^(2mf h') C_small)`.
+The following finite expression displays the candidate squared-norm
+cost without replacing the logarithms by their arguments:
+
+```
+Q_line = 6x₁ + 4 log O + 4x^30 + 2 log U + Q_coord
+Q_glue = 2 log O + log C_out + 2 log C_row + 2 log V
+         + log K + 2 loss log G
+```
+
+`6x₁` comes from three ordinary-norm kernel bounds squared; `4x^30`
+from two line class sums squared using
+[`card_stdClasses_le_exp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/SizeEstimates.lean#L67-L71).
+The other factors retain the denominator, `GL`, comparison stabilizer,
+class sums, table sum, hook and Cartan loss. The expression is an
+**audit target**, not the printed Lean goal or a certified inequality:
+the exact class and stabilizer powers and their level/rank side
+conditions still need to be checked in the replay. In particular,
+`C_out` and `C_row` must bound the actual levels in that proof, uniformly
+in the row choice; they are not free assumptions of the desired theorem.
+
+The following explicit sufficient inequalities expose the outstanding
+majorizations. After establishing the finite replay with these factors,
+one may choose `C_out,C_row ≤ exp(x^29(1+2 log G))` as justified by
+the source class-level and rank hypotheses, and prove
+
+```
+R_line := 6x₁ + 4 log O + 4x^30 + 2 log U ≤ 100000 F
+R_glue := 2 log O + log C_out + 2 log C_row + 2 log V
+          + log K + 44ZB ≤ 100000 F
+```
+
+along with `W ≤ 3a/x`, `n ≤ G`, and `log G ≤ 22B`. These are **proof
+obligations**, not new hypotheses on the requested supplier. If they
+and the factor replay hold, then `Q_line+Q_glue ≤ 324344 F`. Since
+`B₀=faB³/(mk)` and `k ≤ r`, the requested cap is
+`10^6 rB₀/B² = 10^6(r/k)F ≥ 10^6 F`. Thus there is explicit numerical
+slack; no stronger thick-set estimate is required for this calculation.
+The `100000 F` residual budgets are a proposed convenient split and
+have not themselves been proved.
+
+For the existing `exp L * exp L` proof structure, set
+`L = 500000 rB₀/B²`. Under those same obligations,
+`Q_line ≤ 222760 F ≤ L` and `Q_glue ≤ 101584 F ≤ L`; consequently the
+requested comparison exponent would be `2L`. This is a conditional
+budget calculation, not a proof of either Lean norm lemma. Multiplying
+that exponent by `m` gives `10^6(r/k)faB`; the source bounds
+`100m ≤ k` and `r+1=k+m` also give `r/k ≤ 101/100`.
+
+To implement this without changing witnesses, retain the
+[line proof](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/a5d16832423a2a51f58b6511c0f25d9ad43c7f0b/extensions/CrystallineSplitComparison.lean#L13-L56)
+through its final `grw [d]`, and the comparison proof through its
+[`simp [log_mul, ...]`](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/blob/a5d16832423a2a51f58b6511c0f25d9ad43c7f0b/extensions/CrystallineSplitComparison.lean#L170-L197).
+Fresh names and a new line-scale choice based on the replay are needed
+because `lineScale_divlog` exposes only the old bound. Use
+`Data.le_of_hasLogBound` for strictly smaller polynomial residuals only
+when its inferred log-exponent inequality is available; cancel the
+common factors and handle the weight-linear terms explicitly.
+The existing class bound in that replay is already replaced by `exp(b)`
+before the final `simp`; using a different class majorant may require
+changing that earlier estimate, rather than merely the final tactics.
+All adjoint, testedness, surjectivity and all-twist integrality witnesses
+must remain those of the same replay.
+
+Validation this follow-up: a Python text comparison printed
+`a5 fetched == local: True`. An exact integer test of the two leading
+coefficient inequalities for `1 ≤ m ≤ 20` and `1 ≤ x ≤ m²`, filtered by
+`m² ≤ 4x`, printed `abstract coefficient checks: 2165 passed`. An earlier
+run incorrectly printed a hard-coded count of 3050; the corrected run
+counts the iterations. The tests cover only arithmetic coefficients,
+not admissible `Data`, residual estimates, or Lean elaboration. `lean`,
+`lake` and the local dependency cache are unavailable; no new Lean test,
+full build, or axiom audit was run. Fixed-revision related gluing work is
+linked above; no novelty or global remainder claim follows.
