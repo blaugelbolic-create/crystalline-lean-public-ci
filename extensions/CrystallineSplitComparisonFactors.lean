@@ -219,7 +219,7 @@ lemma normSqAt_comparisonForm_le_factors ζ σ : smallHookNumber j * (comparison
   · unfold Data.comparisonGlueBudget
     simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat]
     ring_nf <;> rfl
-  all_goals first | positivity | simp [*, twist_one_spec] <;> lia
+  any_goals first | positivity | simp [*, twist_one_spec] <;> lia
   simp [DividedSplitting.productForm]
   grw (transparency := default) [weylNormSq_deltaForm_le isOfFinOrder_level_char, map_cartanProduct
     (f := σ.toRingHom), weylNormSq_cartanProduct, ((lineScale_factors j).2.2 ..).2 rfl, single_le_sum (f :=
