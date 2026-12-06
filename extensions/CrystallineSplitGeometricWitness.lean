@@ -38,8 +38,17 @@ lemma Data.IsGoodDatum.gaugeLe_geometric_empty (H : D.IsSmallNonsplit p) :
     GaugeLe 1 (p ^ (D.splitGeometricEmptyCost p - D.gain p))
       (Bμ ϑ Ψ v) := fun g ↦ by
   have he := G.gaugeLe_markOperator_pow Q (Λ := ∅) (by grind [IsMarked]) V g
-  refine le_trans (by simpa [liftLoss] using he) ?_
-  grw [Data.splitGeometric_empty_exponent H] <;> simp [hp.1.one_le, hp.1.one_lt]
+  have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.1.one_le
+  have hb : (p : ℝ) ^ (∑ j ∈ range D.m,
+      ((#(∅ : Finset (FinPlace D.E)) : ℝ) * D.deltaP p +
+        D.liftLoss (∅ : Finset (FinPlace D.E)) j)) ≤
+      (p : ℝ) ^ (D.splitGeometricEmptyCost p - D.gain p) :=
+    rpow_le_rpow_of_exponent_le hp1 (Data.splitGeometric_empty_exponent H)
+  -- Fix the intermediate exponent before simplifying the empty operator.
+  -- Simplification must not change the expression on which the verified
+  -- exponent inequality is applied.
+  refine le_trans ?_ hb
+  simpa [liftLoss] using he
 
 lemma Data.IsGoodDatum.gaugeLe_geometric_jetCeil (H : D.IsSmallNonsplit p) :
     GaugeLe 1 (p ^ (D.splitGeometricJetSum p - D.gain p))
