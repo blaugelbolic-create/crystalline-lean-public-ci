@@ -99,7 +99,9 @@ lemma exactIndex_le_depth {P} (D : Data P) (p : ℕ) :
 lemma exactEnvelope_local_le {P} (D : Data P) (p : ℕ) (i : Bool) :
     envelopeLocal D (depthGaugeEnvelope D) D.splitExactIndexLoss p ≤
       envelopeLocal D (synthesisGauge D i) (synthesisIndex D i) p := by
-  have hw : 0 ≤ envelopeWeight D := by unfold envelopeWeight; positivity
+  have hw : 0 ≤ envelopeWeight D := by
+    unfold envelopeWeight
+    exact mul_nonneg (by norm_num) (Real.log_nonneg (by nlinarith [sq_nonneg D.b]))
   have hp := log_natCast_nonneg p
   cases i
   · simp [synthesisGauge, synthesisIndex]
