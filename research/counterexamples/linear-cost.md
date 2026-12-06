@@ -493,3 +493,45 @@ against the scale-aware combined pointwise inequality. The finite replacement
 above survives the arithmetic audit under its explicitly stated source
 bounds, but still needs a Lean proof and a checked integration with the joint
 gauge/`IndexDvd` witness and the global consumer. No full build was run here.
+
+## Follow-up: exact `hasSum_le` source splice
+
+The new experimental file
+`extensions/CrystallineSplitJet.lean` now defines the exact one-place series
+used by the pinned `hasSum_le` comparison:
+
+* `Data.refinedJetCouplingTerm` keeps the finite cutoff
+  \(e\le\lfloor\log_p M_j\rfloor\) and the original filter
+  `Odd e ∨ p = d`.
+* `Data.refinedJetAskTerm`, `refinedJetSourceTerm`,
+  `refinedJetCollisionTerm`, and `refinedJetMarkTerm` mirror the summands in
+  `LiveSum.lean:19-28,67-73` and `JetExponentBound.lean:113-118`.
+* `Data.refinedJetPenalty` is \(4u\) only at \(e=0,p=d\), plus
+  \((3a/x+x^{60})/p^e\) on positive supported exponents. Its exact `HasSum`
+  is proved from `hasSum_ite_eq 0` and `hasSum_live_inv_pow`.
+* `Data.refinedJet_hasSum_le_of_pointwise` performs the actual finite-jet,
+  top-ask, forced-ask, mark-reserve, source-geometric, collision, and penalty
+  `HasSum` additions, then applies `hasSum_le`. Thus the proposed correction
+  is added on the comparison's right side, not tested only as a rational
+  surrogate.
+
+This is still **INSUFFICIENT for a refined `le_jetExponent` theorem**. The
+splice explicitly takes `Data.refinedJetPointwiseBound` as a premise; the
+file does not prove that premise from `Data.scale` and the pinned order/collision
+lemmas. Its remaining pointwise work is concrete: use the original e=0
+`grind` branch to establish `couplingCount ≤ 4u` only when \(p=d\); for
+positive e split tops into collision, marked/even, and noncollision cases;
+derive \(\Delta\le a/(x p^e)\) from the active-ask condition and scale; and
+prove the ask vanishes beyond the finite cutoff using \(M_j\ge a\ge x_1\).
+Finally, after summing over σ, the pre-existing
+\(-f n_{j+1}^3(\lfloor\log_p M_j\rfloor+1)\) term in `jetExponent` still has
+to be budgeted against the new finite/geometric error. That cutoff-polynomial
+comparison is not asserted by the `HasSum` splice.
+
+The referenced run `47584933260` failed in
+`New.Selmer.CrystallineSplitDepthLocal`, at its local gauge bound (the log
+ends with goal `False`); it did not build this jet module and is not evidence
+against the jet estimate. Run `47588192489` was still in progress at its
+Mathlib preparation step when inspected. No new or repeated full build was
+triggered, and the extension remains uncompiled in this checkout because
+Lean/Lake are unavailable.
