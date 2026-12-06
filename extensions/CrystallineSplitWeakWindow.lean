@@ -30,7 +30,7 @@ theorem weak_density_window {P : Parameters} :
       (isPolar_primeError PrimeSevenModEight.mod_eight P.d.coprime_one_left))] with x W
   intro D hx hy hT hM hX
   subst x
-  simp only [log_exp] at W
+  try simp only [log_exp, Set.mem_preimage, ← exp_mul] at W
   obtain ⟨u, ⟨a,b⟩, hw⟩ := W (towerDeg D.s / #D.thick)
     ⟨by positivity, hM⟩
   have hu : u ≤ D.logX₁ := b.trans hX
