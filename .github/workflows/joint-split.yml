@@ -290,7 +290,7 @@ jobs:
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
           done
           if (( status != 0 )); then exit 1; fi
-          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider; do
+          for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider; do
             if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
           done
           if (( status != 0 )); then exit 1; fi
@@ -318,6 +318,7 @@ jobs:
               "New.Selmer.CrystallineSplitCombined": ["SharpCrystalline.chainNorm_original", "SharpCrystalline.combined_short_forms", "SharpCrystalline.combined_exists_family", "SharpCrystalline.combined_explicit_star", "SharpCrystalline.combined_exact_saving"],
               "New.Selmer.CrystallineSplitNorm": ["Data.weylNormSq_Bmu_le_linear_candidate", "SharpCrystalline.chainNorm_linear_candidate"],
               "New.Selmer.CrystallineSplitDepthProvider": ["SharpCrystalline.split_depth_local_provider", "SharpCrystalline.splitDepthIndexCap_bound", "SharpCrystalline.provider_explicit_star_depth"],
+              "New.Selmer.CrystallineSplitJetPointwise": ["SharpCrystalline.jet_active_scale", "SharpCrystalline.jet_top_budget", "Data.refinedJetPointwise_positive", "Data.refinedJetPointwiseBound_geometric"],
               "New.Selmer.CrystallineSplitJetSummation": ["Data.refinedJetPenalty_hasSum", "Data.refinedJet_hasSum_le_of_pointwise"],
               "New.Selmer.CrystallineSplitThickComparison": ["SharpCrystalline.log_gProd_le", "SharpCrystalline.log_degree_le"],
               "New.Selmer.CrystallineSplitMarkReserve": ["Data.IsMarked.sum_lowColumns_reserve_with_transfer", "Data.IsMarked.evenPlaces_subset_tops_of_m_le", "Data.IsMarked.sum_lowColumns_reserve"],
