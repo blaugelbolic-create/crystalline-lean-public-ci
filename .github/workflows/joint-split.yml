@@ -1,9 +1,9 @@
-name: Full linear comparison and envelope regression
+name: Joint linear and exact-mass synthesis
 
 on:
   workflow_dispatch:
   push:
-    branches: [linear-global-regression]
+    branches: [joint-linear-synthesis]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        stage: [jet-pointwise, jet-assembly, comparison, depth-index, local-core, global-regression]
+        stage: [synthesis, norm-diagnostic]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -295,7 +295,7 @@ jobs:
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
-            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors; do
+            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis; do
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
@@ -307,6 +307,8 @@ jobs:
               depth-index) modules=(New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitGeometricWitness) ;;
               local-core) modules=(New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch) ;;
               global-regression) modules=(New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors) ;;
+              synthesis) modules=(New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis) ;;
+              norm-diagnostic) modules=(New.Selmer.CrystallineSplitNormDiagnostic) ;;
               *) echo "Unknown stage: $STAGE"; exit 2 ;;
             esac
             for mod in "${modules[@]}"; do
@@ -346,6 +348,9 @@ jobs:
               "New.Selmer.CrystallineSplitEnvelope": ["SharpCrystalline.select_joint_provider", "SharpCrystalline.envelope_local_eq_min", "SharpCrystalline.envelope_sum_eq", "SharpCrystalline.provider_explicit_star_envelope"],
               "New.Selmer.CrystallineSplitEnvelopeConcrete": ["SharpCrystalline.depthGaugeEnvelope_provider", "SharpCrystalline.depthGaugeEnvelopeCap_le_old", "SharpCrystalline.depthGaugeEnvelopeCap_le_geometric", "SharpCrystalline.depthGaugeEnvelope_star"],
               "New.Selmer.CrystallineSplitComparisonFactors": ["Data.lineMultiplier_integral_and_small_factors", "inner_adjoint_comparisonForm_factors", "comparisonForm_mem_integralForms_factors", "normSqAt_comparisonForm_le_factors", "tableTheta_adjoint_eq_zero_factors", "exists_comparison_forms_factors", "SharpCrystalline.comparison_factors", "SharpCrystalline.geometric_depth_factors_star"],
+              "New.Selmer.CrystallineSplitExactMass": ["Data.IsFullMark.markExponent_mass_le", "Data.IsFullMark.hasType_prod_markOperator_pow_exact", "Data.exists_indexDvd_Bmu_divisible_exactMass", "SharpCrystalline.exactMass_provider", "SharpCrystalline.exactMassCap_bound", "SharpCrystalline.exactMass_star"],
+              "New.Selmer.CrystallineSplitSynthesis": ["SharpCrystalline.synthesis_provider", "SharpCrystalline.synthesisPairCap_le_previous", "SharpCrystalline.synthesisPairCap_le_exact", "SharpCrystalline.synthesis_star", "SharpCrystalline.synthesis_window"],
+              "New.Selmer.CrystallineSplitNormDiagnostic": ["Data.weylNormSq_Bmu_le_linear_diagnostic", "SharpCrystalline.chainNorm_linear_diagnostic"],
               "New.Selmer.CrystallineSplitJetPointwise": ["SharpCrystalline.jet_active_scale", "SharpCrystalline.jet_top_budget", "Data.refinedJetPointwise_positive", "Data.refinedJetPointwiseBound_geometric"],
               "New.Selmer.CrystallineSplitJetSummation": ["Data.refinedJetPenalty_hasSum", "Data.refinedJet_hasSum_le_of_pointwise"],
               "New.Selmer.CrystallineSplitThickComparison": ["SharpCrystalline.log_gProd_le", "SharpCrystalline.log_degree_le"],
