@@ -37,20 +37,22 @@ lemma le_jetExponent_geometric_of_pointwise {P} {D : Data P} {p j : ℕ}
     refinedJet_hasSum_le_of_pointwise H ev σ (D.a / p / D.m)
       (3 * D.a / D.x + D.x^60) (hpoint σ)
   have hf : Fintype.card D.Φ = D.f := rfl
-  -- Keep the box identity as an equality, not a simp hypothesis of a
-  -- product-equals-product expression. Rewrite the character before simp
-  -- changes the ramified residue to zero.
+  -- Use the same sum normalization for the box identity and the two
+  -- sides of the comparison. Discharge the split prime separately.
   obtain ⟨hd, h⟩ | ⟨hd, h | h⟩ := chiK_cases P.d p
+  all_goals try exact (H.2 h).elim
   all_goals
-    try exact (H.2 h).elim
     simp only [h] at hsum ⊢
     simp +contextual [sum_filter, ← mul_sum, IsCollision, collisionSum, hd,
       forcedPart, κ, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
-      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at hsum ⊢
-    simp [N, κ, hf, hd] at z
-    try rw [z]
-    have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
-    ring_nf at hsum hz ⊢
-    linarith only [hsum, hz]
+      refinedJetAskTerm, refinedJetCollisionTerm, IsSmallNonsplit, N, hf] at z hsum ⊢
+    first
+    | rw [z]
+      ring_nf at hsum ⊢
+      linarith only [hsum]
+    | have hz := congrArg (fun t : ℝ => t * (1 / ((p : ℝ) - 1) - nonsplitWeight P.d p)) z
+      simp only [hd] at hz
+      ring_nf at hsum hz ⊢
+      linarith only [hsum, hz]
 
 end Data
