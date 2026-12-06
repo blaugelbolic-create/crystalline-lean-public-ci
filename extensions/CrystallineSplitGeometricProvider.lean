@@ -32,11 +32,10 @@ lemma geometricGaugeCap_bound {P} (D : Data P) (U : Finset ℕ) :
   let S := D.nonsplitPrimes ∪ {D.N}
   have hnon (p : ℕ) : 0 ≤ D.splitGeometricGaugeLoss p * log p := by
     apply mul_nonneg _ (log_natCast_nonneg p)
-    unfold Data.splitGeometricGaugeLoss
-    split_ifs with h
-    · exact le_max_left _ _
-    · unfold Data.allowedLoss Data.loss
-      have hlog : 0 ≤ D.logB := (HasLogBound.pos D).le
+    by_cases h : p ∈ D.nonsplitPrimes
+    · simp only [Data.splitGeometricGaugeLoss, h, if_true]
+      exact le_max_left _ _
+    · simp only [Data.splitGeometricGaugeLoss, Data.allowedLoss, h, if_false]
       split_ifs <;> positivity
   calc
     _ ≤ (U ∪ S).sum (fun p ↦ D.splitGeometricGaugeLoss p * log p) :=
