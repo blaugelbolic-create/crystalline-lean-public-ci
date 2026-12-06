@@ -41,7 +41,7 @@ lemma IsMarked.sum_lowColumns_reserve (H : D.IsMarked Λ) (hj : j < D.m) :
         have hσ' : inducedPlace σ ∈ Λ := by simpa [evenPlaces] using hσ
         have ht := H.notMem_thick σ (.inl hσ')
         simpa [nominalWeight, ht] using (D.lowColumns_lowBoxes_bounds hj σ).2.1
-      _ = _ := by simp
+      _ = _ := by simp [mul_add]
   have hcard : (#(D.evenPlaces Λ) : ℝ) ≤ D.f := by
     exact_mod_cast (card_le_univ (D.evenPlaces Λ))
   have hdepth : (0 : ℝ) ≤ D.ceilLogM p := by positivity
@@ -64,5 +64,22 @@ lemma IsMarked.sum_lowColumns_reserve (H : D.IsMarked Λ) (hj : j < D.m) :
     have hcard' := mul_le_mul_of_nonneg_right hcard hx
     norm_num
     nlinarith
+
+/-- The transfer cost retains the actual mark count at every lift. -/
+lemma IsMarked.sum_lowColumns_reserve_with_transfer (H : D.IsMarked Λ) :
+    (∑ i ∈ range D.m, ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * (∑ σ ∈ D.evenPlaces Λ, (D.lowColumns i σ : ℝ)) -
+          (#(D.tops ∩ D.evenPlaces Λ) : ℝ) * (D.a / D.x₁)))) ≤
+      (D.m : ℝ) * ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * D.f * D.x^60 +
+          (if p < D.m then (D.ceilLogM p : ℝ) * D.f * (D.a / D.x₁) else 0))) := by
+  calc
+    _ ≤ ∑ _i ∈ range D.m, ((#Λ : ℝ) * (D.deltaP p : ℝ) +
+        ((D.ceilLogM p : ℝ) * D.f * D.x^60 +
+          (if p < D.m then (D.ceilLogM p : ℝ) * D.f * (D.a / D.x₁) else 0))) := by
+      apply sum_le_sum
+      intro i hi
+      exact add_le_add_left (H.sum_lowColumns_reserve (mem_range.mp hi)) _
+    _ = _ := by simp [mul_add]
 
 end Data
