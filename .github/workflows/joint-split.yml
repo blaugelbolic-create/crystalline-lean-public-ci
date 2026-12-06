@@ -23,11 +23,12 @@ permissions:
 jobs:
   verify_lanes:
     name: Research lane (${{ matrix.stage }})
+    needs: prepare_checkpoint
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        stage: [synthesis, level-only, norm-level]
+        stage: [level-only, norm-level]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -260,8 +261,9 @@ jobs:
         with:
           path: upstream/grh-compact/.lake/build
           fail-on-cache-miss: false
-          key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.STAGE }}
           restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}-synthesis
             ${{ steps.cache-key.outputs.staged }}-split-v1-
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
@@ -421,12 +423,12 @@ jobs:
           PYTHON
 
       - name: Save successful or partial split checkpoint
-        if: ${{ !cancelled() && env.STAGE == 'complete' && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
+        if: ${{ !cancelled() && (env.STAGE == 'complete' || env.STAGE == 'synthesis' || env.STAGE == 'level-only') && steps.restore.outcome == 'success' && steps.build.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: upstream/grh-compact/.lake/build
-          key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.STAGE }}
 
       - name: Disk diagnostics
         if: always()
@@ -462,6 +464,14 @@ jobs:
             upstream/grh-compact/src/New/Selmer/CrystallineJointHeight.lean
             upstream/grh-compact/src/New/Selmer/CrystallineEndToEnd.lean
             upstream/grh-compact/src/New/Selmer/OnePlaceDefectSharp.lean
+
+  prepare_checkpoint:
+    name: Build and save verified synthesis checkpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      STAGE: synthesis
+    steps: *verification_steps
 
   verify_complete:
     name: Split-budget chain and axiom audit

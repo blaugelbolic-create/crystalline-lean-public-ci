@@ -25,7 +25,7 @@ noncomputable def Data.normResidualCap {P} (D : Data P) : ℝ :=
 
 variable {P} {D : Data P} {Ψ}
 
-set_option maxHeartbeats 12000000 in
+set_option maxHeartbeats 2000000 in
 lemma Data.weylNormSq_Bmu_le_residual (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} (hB : ∀ g,
   weylNormSq (σ ∘ φ.1.1 g) ≤ exp B) h : weylNormSq (σ ∘ (D.Bμ .one Ψ φ).1 h) ≤
   exp (B + D.heightPerRow + 2 * ∑ p ∈ D.nonsplitPrimes, D.gain p * log p + D.normResidualCap) :=
@@ -98,7 +98,7 @@ lemma refinedGlobalCost_le_old {P} (D : Data P) (E : Finset ℕ) :
   unfold refinedNormCap
   linarith only [hnorm, hlevel, hpair]
 
-set_option maxHeartbeats 12000000 in
+set_option maxHeartbeats 2000000 in
 theorem refined_global_star {P} (D : Data P) (E : Finset ℕ)
     (hE : ∀ p ∈ E, p.Prime) :
     D.m * D.remainder ≤ refinedGlobalCost D E := by

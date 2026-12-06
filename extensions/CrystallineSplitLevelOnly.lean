@@ -54,7 +54,7 @@ lemma tightLevelGauge_nonneg {P} (D : Data P) (i : Bool) (p : ℕ) :
     positivity
   · simpa [tightLevelGauge, hp] using synthesisGauge_nonneg D i p
 
-set_option maxHeartbeats 12000000 in
+set_option maxHeartbeats 2000000 in
 theorem tightLevel_provider {P} (D : Data P) (i : Bool) :
     JointLocalProvider D (tightLevelGauge D i) (synthesisIndex D i) where
   index_zero_off_support := (synthesis_provider D i).index_zero_off_support
@@ -113,7 +113,7 @@ lemma levelOnlyGlobalCost_le_old {P} (D : Data P) (E : Finset ℕ) :
   unfold levelOnlyGlobalCost synthesisGlobalCost
   linarith only [exactLevelResidual_le_old D, refinedPairCap_le_old D]
 
-set_option maxHeartbeats 12000000 in
+set_option maxHeartbeats 2000000 in
 theorem levelOnly_global_star {P} (D : Data P) (E : Finset ℕ)
     (hE : ∀ p ∈ E, p.Prime) :
     D.m * D.remainder ≤ levelOnlyGlobalCost D E := by
