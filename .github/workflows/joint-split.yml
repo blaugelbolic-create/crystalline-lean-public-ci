@@ -303,7 +303,7 @@ jobs:
             case "$STAGE" in
               jet-pointwise) modules=(New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetPointwise) ;;
               jet-assembly) modules=(New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitGeometricLocal) ;;
-              comparison) modules=(New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitThickComparison) ;;
+              comparison) modules=(New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitComparisonFactors) ;;
               depth-index) modules=(New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitGeometricWitness) ;;
               local-core) modules=(New.Columns.CrystallineSplitLocal New.Selmer.CrystallineDirectCap New.Selmer.CrystallineSplitArch) ;;
               global-regression) modules=(New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitGeometricProvider) ;;
@@ -355,6 +355,7 @@ jobs:
               "New.Selmer.CrystallineSplitProvider": ["SharpCrystalline.provider_short_forms", "SharpCrystalline.provider_exists_family", "SharpCrystalline.provider_explicit_star", "SharpCrystalline.original_local_provider", "SharpCrystalline.provider_explicit_star_original"],
               "New.Selmer.CrystallineSplitLinear": ["Data.exists_indexDvd_fourierOp_pow_depth", "Data.IsMarked.hasType_markOperator_depth", "SharpCrystalline.linear_min_error", "SharpCrystalline.linear_box_error", "SharpCrystalline.linear_rounding_buffer"],
               "New.Selmer.CrystallineSplitComparison": ["Data.lineMultiplier_integral_and_small_divlog", "inner_adjoint_comparisonForm_divlog", "comparisonForm_mem_integralForms_divlog", "normSqAt_comparisonForm_le_divlog", "tableTheta_adjoint_eq_zero_divlog", "exists_comparison_forms_divlog", "SharpCrystalline.comparison_divlog", "SharpCrystalline.combined_divlog_star", "SharpCrystalline.combined_divlog_window"],
+              "New.Selmer.CrystallineSplitComparisonFactors": ["Data.lineMultiplier_integral_and_small_factors", "inner_adjoint_comparisonForm_factors", "comparisonForm_mem_integralForms_factors", "normSqAt_comparisonForm_le_factors", "tableTheta_adjoint_eq_zero_factors", "exists_comparison_forms_factors", "SharpCrystalline.comparison_factors", "SharpCrystalline.geometric_depth_factors_star"],
           }
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           passed = set(status.read_text().splitlines())
