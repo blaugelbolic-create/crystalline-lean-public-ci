@@ -1,9 +1,9 @@
-name: Independent joint-cost envelope verification
+name: Exact comparison-factor diagnostic
 
 on:
   workflow_dispatch:
   push:
-    branches: [joint-cost-envelope]
+    branches: [comparison-factor-audit]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        stage: [envelope]
+        stage: [comparison]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
