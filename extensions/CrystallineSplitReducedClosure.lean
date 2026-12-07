@@ -103,8 +103,11 @@ theorem reduced_supply_localSpacing {P : Parameters} {s m r n M h B : ℕ}
     letI : Fact p.Prime := ⟨hp⟩
     let z := P.placeOfInt s (-(p : ℤ))
     have hz : (φ z).val = (-(p : ℤ) : ZMod (2 ^ (s + 1))) := by
-      exact P.placeClass_placeOfInt
-        (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left
+      change (P.placeClass P.two_pow_dvd_N₁ (P.placeOfInt s (-(p : ℤ)))).val =
+        -(p : ZMod (2 ^ (s + 1)))
+      rw [P.placeClass_placeOfInt
+        (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left]
+      push_cast
     have hval (e : ℕ) : (φ (z^e*σ / σ)).val =
         ((-(p : ℤ)) : ZMod (2 ^ (s + 1))) ^ e := by
       simp [map_div, map_mul, map_pow, hz]
@@ -112,7 +115,11 @@ theorem reduced_supply_localSpacing {P : Parameters} {s m r n M h B : ℕ}
         ((-(p : ℤ)) : ZMod (2 ^ (h + 1))) ^ e = 1 := by
       have hh := reduced_ratio_small T C.small_dvd C.congruence_dvd σ (z^e*σ) hσ he
       change proj (φ (z^e*σ / σ)).val = 1 at hh
-      simpa only [hval, map_pow, map_neg, map_natCast] using hh
+      rw [hval, map_pow] at hh
+      have hh' : proj (-(p : ZMod (2 ^ (s + 1)))) ^ e = 1 := by
+        simpa only [Int.cast_neg, Int.cast_natCast] using hh
+      rw [map_neg, map_natCast] at hh'
+      simpa only [Int.cast_neg, Int.cast_natCast] using hh'
     have h1 := hret i hτ
     have h2 := hret j hρ
     obtain ⟨a,b,ha,hab,hai,hbj,hdiv⟩ := order_cut_factor _ hi hij h1 h2
