@@ -59,7 +59,7 @@ def RingArcFree (P : Parameters) (s : ℕ) (H : Finset (P.Φ s))
 is common to all bands and both clauses. Non-return hypotheses are explicit. -/
 structure MultiscaleLocalSupply (P : Parameters) (s m r : ℕ)
     (H : Finset (P.Φ s)) : Prop where
-  selmer : ∀ p i j : ℕ, p.Prime → 0 < i → i < j →
+  selmer : ∀ p i j : ℕ, p.Prime → p ≤ (r + 1 - m) * (5 * r) → 0 < i → i < j →
     j ≤ 4 * p.log ((r ^ 8) ^ 3) →
     RingArcFree P s H (2 ^ (s + 1)) (2*j) (RingHom.id _) ∨
     ∃ h : ℕ, ∃ hd : 2 ^ (h + 1) ∣ 2 ^ (s + 1),
@@ -81,11 +81,11 @@ theorem multiscale_localSpacing {P : Parameters} {s m r : ℕ}
   classical
   let φ := P.placeClass (s := s) P.two_pow_dvd_N₁
   constructor
-  · intro p i j hp hi hij hj σ hσ τ hτ ρ hρ hu hv
+  · intro p i j hp hpbound hi hij hj σ hσ τ hτ ρ hρ hu hv
     have hrel : (φ (τ / σ)).val ^ (2*j) = (φ (ρ / σ)).val ^ (2*i) :=
       primitive_arc_relation _ _ (p : ZMod (2 ^ (s + 1))) 1 i j
         (by simpa only [one_mul] using hu) (by simpa only [one_mul] using hv)
-    rcases C.selmer p i j hp hi hij hj with hfull | ⟨h, hd, hfree, hno⟩
+    rcases C.selmer p i j hp hpbound hi hij hj with hfull | ⟨h, hd, hfree, hno⟩
     · apply Units.ext
       change (φ (τ / σ)).val = 1
       exact hfull (2*i) (2*j) (by omega) (by omega) le_rfl
