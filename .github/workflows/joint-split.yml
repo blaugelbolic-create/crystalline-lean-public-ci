@@ -1,9 +1,9 @@
-name: Multiscale common supplier and global regression
+name: Bounded common quotient and global regression
 
 on:
   workflow_dispatch:
   push:
-    branches: [v11-multiscale-common-supplier]
+    branches: [v12-bounded-common-quotient]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -371,7 +371,7 @@ jobs:
               "New.Selmer.CrystallineSplitAuxPrimeSupply": ["SharpCrystalline.auxiliary_prime_supply"],
               "New.Selmer.CrystallineSplitDataSuppliers": ["SharpCrystalline.data_from_suppliers"],
               "New.Selmer.CrystallineSplitBudgetDecoupling": ["SharpCrystalline.source_star_budget", "SharpCrystalline.dual_budget_weak_window"],
-              "New.Selmer.CrystallineSplitMultiscale": ["SharpCrystalline.multiscale_localSpacing", "SharpCrystalline.data_from_multiscale_supplier"],
+              "New.Selmer.CrystallineSplitMultiscale": ["SharpCrystalline.common_pullback_translate", "SharpCrystalline.multiscale_localSpacing", "SharpCrystalline.data_from_multiscale_supplier"],
               "New.Selmer.CrystallineSplitReducedSpacing": ["SharpCrystalline.reduced_thick_supply", "SharpCrystalline.small_prime_power_exclusion", "SharpCrystalline.reduced_supply_arc_conflict", "SharpCrystalline.reduced_packing_tail", "SharpCrystalline.primitive_arc_order_divides", "SharpCrystalline.primitive_arc_relation", "SharpCrystalline.reduced_primitive_arc_conflict"],
                 "New.Selmer.CrystallineSplitPackingConvolution": ["SharpCrystalline.packing_capacity_mass", "SharpCrystalline.frobPacking_capacity_mass", "SharpCrystalline.geometric_packing_deficit", "SharpCrystalline.finite_convolution_mass", "SharpCrystalline.uniform_response_mass", "SharpCrystalline.uniform_response_signed_cost"],
               "New.Selmer.CrystallineSplitDensityMass": ["SharpCrystalline.thick_short_arc_conflict", "SharpCrystalline.total_height_one_columns", "SharpCrystalline.nominal_weight_mass", "SharpCrystalline.exact_level_residual_floor"],
