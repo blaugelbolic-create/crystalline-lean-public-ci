@@ -1,9 +1,9 @@
-name: Relaxed source Data consumer replay
+name: Multiscale common supplier and global regression
 
 on:
   workflow_dispatch:
   push:
-    branches: [v08-relaxed-data-replay]
+    branches: [v11-multiscale-common-supplier]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        stage: [complete]
+        stage: [multiscale]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -299,7 +299,7 @@ jobs:
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
-            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis New.Selmer.CrystallineSplitExactEnvelope New.Selmer.CrystallineSplitFullSupport New.Selmer.CrystallineSplitWeakWindow New.Selmer.CrystallineSplitFullExactWindow New.Selmer.CrystallineSplitNormalizedBudget New.Selmer.CrystallineSplitEventualLinear New.Selmer.CrystallineSplitDynamicThick New.Selmer.CrystallineSplitAuxPrimeSupply New.Selmer.CrystallineSplitDataSuppliers New.Selmer.CrystallineSplitBudgetDecoupling New.Selmer.CrystallineSplitLevelFeedback New.Selmer.CrystallineSplitDensityMass New.Selmer.CrystallineSplitPackingConvolution New.Selmer.CrystallineSplitReducedSpacing; do
+            for mod in New.Selmer.CrystallineSplitEndgame New.Selmer.CrystallineSplitForms New.Selmer.CrystallineSplitMain New.Selmer.CrystallineSplitWindow New.Selmer.CrystallineSplitRankOne New.Selmer.CrystallineSplitCombined New.Selmer.CrystallineSplitNorm New.Selmer.CrystallineSplitComparison New.Selmer.CrystallineSplitLinear New.Selmer.CrystallineSplitProvider New.Selmer.CrystallineSplitDepthLocal New.Selmer.CrystallineSplitJet New.Selmer.CrystallineSplitJetSummation New.Selmer.CrystallineSplitJetAssembly New.Selmer.CrystallineSplitJetPointwise New.Selmer.CrystallineSplitThickComparison New.Selmer.CrystallineSplitMarkReserve New.Selmer.CrystallineSplitDepthProvider New.Selmer.CrystallineSplitJetBridge New.Selmer.CrystallineSplitGeometricLocal New.Selmer.CrystallineSplitGeometricWitness New.Selmer.CrystallineSplitGeometricProvider New.Selmer.CrystallineSplitEnvelope New.Selmer.CrystallineSplitEnvelopeConcrete New.Selmer.CrystallineSplitComparisonFactors New.Selmer.CrystallineSplitExactMass New.Selmer.CrystallineSplitSynthesis New.Selmer.CrystallineSplitExactEnvelope New.Selmer.CrystallineSplitFullSupport New.Selmer.CrystallineSplitWeakWindow New.Selmer.CrystallineSplitFullExactWindow New.Selmer.CrystallineSplitNormalizedBudget New.Selmer.CrystallineSplitEventualLinear New.Selmer.CrystallineSplitDynamicThick New.Selmer.CrystallineSplitAuxPrimeSupply New.Selmer.CrystallineSplitDataSuppliers New.Selmer.CrystallineSplitBudgetDecoupling New.Selmer.CrystallineSplitLevelFeedback New.Selmer.CrystallineSplitDensityMass New.Selmer.CrystallineSplitPackingConvolution New.Selmer.CrystallineSplitReducedSpacing New.Selmer.CrystallineSplitMultiscale; do
               if build_one "$mod"; then echo "$mod PASS" | tee -a split-status.log; else rc=$?; echo "$mod FAIL $rc" | tee -a split-status.log; status=1; if (( rc == 124 || rc == 137 )); then exit "$rc"; fi; fi
             done
             if (( status != 0 )); then exit 1; fi
@@ -315,6 +315,7 @@ jobs:
               norm-diagnostic) modules=(New.Selmer.CrystallineSplitNormDiagnostic) ;;
               exact-envelope) modules=(New.Selmer.CrystallineSplitExactEnvelope) ;;
               full-support) modules=(New.Selmer.CrystallineSplitFullSupport) ;;
+              multiscale) modules=(New.Selmer.CrystallineSplitMultiscale) ;;
               reduced-spacing) modules=(New.Selmer.CrystallineSplitReducedSpacing New.Selmer.CrystallineSplitPackingConvolution) ;;
               density-mass) modules=(New.Selmer.CrystallineSplitDensityMass) ;;
               dual-budget) modules=(New.Selmer.CrystallineSplitBudgetDecoupling) ;;
@@ -370,6 +371,7 @@ jobs:
               "New.Selmer.CrystallineSplitAuxPrimeSupply": ["SharpCrystalline.auxiliary_prime_supply"],
               "New.Selmer.CrystallineSplitDataSuppliers": ["SharpCrystalline.data_from_suppliers"],
               "New.Selmer.CrystallineSplitBudgetDecoupling": ["SharpCrystalline.source_star_budget", "SharpCrystalline.dual_budget_weak_window"],
+              "New.Selmer.CrystallineSplitMultiscale": ["SharpCrystalline.multiscale_localSpacing", "SharpCrystalline.data_from_multiscale_supplier"],
               "New.Selmer.CrystallineSplitReducedSpacing": ["SharpCrystalline.reduced_thick_supply", "SharpCrystalline.small_prime_power_exclusion", "SharpCrystalline.reduced_supply_arc_conflict", "SharpCrystalline.reduced_packing_tail", "SharpCrystalline.primitive_arc_order_divides", "SharpCrystalline.primitive_arc_relation", "SharpCrystalline.reduced_primitive_arc_conflict"],
                 "New.Selmer.CrystallineSplitPackingConvolution": ["SharpCrystalline.packing_capacity_mass", "SharpCrystalline.frobPacking_capacity_mass", "SharpCrystalline.geometric_packing_deficit", "SharpCrystalline.finite_convolution_mass", "SharpCrystalline.uniform_response_mass", "SharpCrystalline.uniform_response_signed_cost"],
               "New.Selmer.CrystallineSplitDensityMass": ["SharpCrystalline.thick_short_arc_conflict", "SharpCrystalline.total_height_one_columns", "SharpCrystalline.nominal_weight_mass", "SharpCrystalline.exact_level_residual_floor"],
