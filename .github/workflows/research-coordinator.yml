@@ -1,19 +1,11 @@
 name: Bounded research coordinator
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       stop:
         description: Disable the coordinator
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/research-coordinator.yml'
-      - 'research/ci-coordinator.json'
-      - 'research/ci-coordinator.py'
 permissions:
   contents: read
   actions: write
