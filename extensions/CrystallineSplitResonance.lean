@@ -28,11 +28,12 @@ lemma dyadic_factor_cancel {a e A J : ℕ} (he : e ≠ 0) (hle : e ≤ 2 ^ J)
 lemma dyadic_factor_cancel_int {a : ℤ} {e A J : ℕ}
     (he : e ≠ 0) (hle : e ≤ 2 ^ J)
     (h : (2 : ℤ) ^ (A + J) ∣ a * (e : ℤ)) : (2 : ℤ) ^ A ∣ a := by
+  have htwo : (2 : ℤ).natAbs = 2 := rfl
   have hn : 2 ^ (A + J) ∣ a.natAbs * e := by
-    simpa only [Int.natAbs_pow, Int.natAbs_mul, Int.natAbs_natCast, Int.reduceNatAbs] using
+    simpa only [Int.natAbs_pow, Int.natAbs_mul, Int.natAbs_natCast, htwo] using
       (Int.natAbs_dvd_natAbs.mpr h)
   apply Int.natAbs_dvd_natAbs.mp
-  simpa only [Int.natAbs_pow, Int.natAbs_natCast, Int.reduceNatAbs] using
+  simpa only [Int.natAbs_pow, Int.natAbs_natCast, htwo] using
     (dyadic_factor_cancel he hle hn)
 
 theorem projected_return_resonance (z : ℤ) (e A J : ℕ)
@@ -78,5 +79,20 @@ the packing witness type. -/
 lemma resonance_zero_packing {P : Parameters} {s p : ℕ}
     (n : P.Φ s → ℕ) : IsFrobPacking p n (fun _ ↦ 0) (fun _ ↦ 0) := by
   simp [IsFrobPacking]
+
+/-- Local capacity at exponent one. The predecessor quote is bounded
+by the incoming capacity, before integer rounding. -/
+lemma resonance_chain_capacity (p n q : ℕ) (hq : q ≤ n) :
+    p * ((n - q) / p) + q ≤ n := by
+  have h := Nat.mul_div_le (n - q) p
+  omega
+
+/-- Rounding and the predecessor charge are paid separately; no loss
+proportional to the whole first quotient is necessary. -/
+lemma resonance_chain_rounding (p n q : ℕ) (hp : 0 < p) (hq : q ≤ n) :
+    n ≤ p * ((n - q) / p) + q + (p - 1) := by
+  have h := Nat.div_add_mod (n - q) p
+  have hrem := Nat.mod_lt (n - q) hp
+  omega
 
 end SharpCrystalline
