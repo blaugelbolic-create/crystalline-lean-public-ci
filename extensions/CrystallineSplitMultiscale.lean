@@ -16,12 +16,12 @@ independence nor injectivity of the projected quotient is required. -/
 section CommonIntersection
 variable {X G : Type*} [DecidableEq X] [Group G] [Fintype G]
 
-theorem common_pullback_translate (S : Finset X) (π : X → G) (A : Finset G) :
+theorem common_pullback_translate (S : Finset X) (project : X → G) (A : Finset G) :
     ∃ g : G, (S.card : ℝ) * A.card ≤
-      (Fintype.card G : ℝ) * (S.filter (fun x ↦ g * π x ∈ A)).card := by
+      (Fintype.card G : ℝ) * (S.filter (fun x ↦ g * project x ∈ A)).card := by
   classical
   let h : G → ℝ := fun t ↦ if t ∈ A then 1 else 0
-  let w : G → ℝ := fun t ↦ ∑ x ∈ S, if π x = t then 1 else 0
+  let w : G → ℝ := fun t ↦ ∑ x ∈ S, if project x = t then 1 else 0
   let R : G → ℝ := fun g ↦ ∑ t : G, w t * h (g*t)
   have hw : (∑ t : G, w t) = S.card := by
     simp only [w]
@@ -29,10 +29,20 @@ theorem common_pullback_translate (S : Finset X) (π : X → G) (A : Finset G) :
     simp
   have hh : (∑ t : G, h t) = A.card := by
     simp [h, ← Finset.sum_filter]
-  have hR (g : G) : R g = (S.filter (fun x ↦ g * π x ∈ A)).card := by
-    simp only [R, w, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    simp [h, ← Finset.sum_filter]
+  have hR (g : G) : R g = (S.filter (fun x ↦ g * project x ∈ A)).card := by
+    calc
+      R g = ∑ x ∈ S, h (g * project x) := by
+        simp only [R, w, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro x hx
+        rw [Finset.sum_eq_single (project x)]
+        · simp
+        · intro a ha hne
+          simp [Ne.symm hne]
+        · simp
+      _ = (S.filter (fun x ↦ g * project x ∈ A)).card := by
+        simp [h, ← Finset.sum_filter]
   obtain ⟨g, hg, hmax⟩ := Finset.exists_max_image Finset.univ R
     Finset.univ_nonempty
   have hsum : (∑ a : G, R a) = (S.card : ℝ) * A.card := by
@@ -111,11 +121,12 @@ theorem multiscale_localSpacing {P : Parameters} {s m r : ℕ}
     let f := ZMod.castHom hd (ZMod (2 ^ (h + 1)))
     let z := P.placeOfInt s (-(p : ℤ))
     have hz : (φ z).val = (-(p : ℤ) : ZMod (2 ^ (s + 1))) := by
-      change (P.placeClass P.two_pow_dvd_N₁ (P.placeOfInt s (-(p : ℤ)))).val =
-        -(p : ZMod (2 ^ (s + 1)))
-      rw [P.placeClass_placeOfInt
-        (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left]
-      push_cast
+      have hraw : (P.placeClass (s := s) P.two_pow_dvd_N₁
+          (P.placeOfInt s (-(p : ℤ)))).val =
+          Int.cast (R := ZMod (2 ^ (s + 1))) (-(p : ℤ)) := by
+        exact P.placeClass_placeOfInt
+          (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left
+      simpa only [φ, z, Int.cast_neg, Int.cast_natCast] using hraw
     have hval (e : ℕ) : (φ (z^e*σ / σ)).val =
         ((-(p : ℤ)) : ZMod (2 ^ (s + 1))) ^ e := by
       simp [map_div, map_mul, map_pow, hz]
