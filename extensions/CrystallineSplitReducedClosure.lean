@@ -93,13 +93,14 @@ theorem reduced_supply_localSpacing {P : Parameters} {s m r n M h B : ℕ}
     rw [← hdiv] at hB
     apply T.three_term (2*a) (2*b) (by omega) (by omega) hB σ hσ τ hτ ρ hρ
     apply Units.ext
-    simp only [Units.val_pow]
+    simp only [Units.val_pow_eq_pow_val]
     exact primitive_arc_relation _ _ (p : ZMod (2 ^ (s + 1))) _ a b
       (by rw [← hai]; exact hu) (by rw [← hbj]; exact hv)
   · intro p hp hn hk
     obtain ⟨cut,hcut,htail,hB⟩ := C.depth p hp hn hk
     refine ⟨cut,hcut,htail,?_⟩
     intro σ i j hi hij hj hσ hτ hρ
+    letI : Fact p.Prime := ⟨hp⟩
     let z := P.placeOfInt s (-(p : ℤ))
     have hz : (φ z).val = (-(p : ℤ) : ZMod (2 ^ (s + 1))) := by
       exact P.placeClass_placeOfInt
@@ -111,7 +112,7 @@ theorem reduced_supply_localSpacing {P : Parameters} {s m r n M h B : ℕ}
         ((-(p : ℤ)) : ZMod (2 ^ (h + 1))) ^ e = 1 := by
       have hh := reduced_ratio_small T C.small_dvd C.congruence_dvd σ (z^e*σ) hσ he
       change proj (φ (z^e*σ / σ)).val = 1 at hh
-      rwa [hval, map_pow, map_intCast] at hh
+      simpa only [hval, map_pow, map_neg, map_natCast] using hh
     have h1 := hret i hτ
     have h2 := hret j hρ
     obtain ⟨a,b,ha,hab,hai,hbj,hdiv⟩ := order_cut_factor _ hi hij h1 h2
@@ -141,7 +142,8 @@ theorem data_from_reduced_supplier (P : Parameters) (y L u : ℝ) (s m r n M h B
     (hwin : ∀ U ∈ Icc (100 * L) (2 ^ s), ∃ p : ℕ, p.Prime ∧
       p ≡ 1 [MOD P.Mω s ^ 2] ∧ log (p : ℝ) ∈ Icc U (U + √L)) :
     ∃ D : Data P, D.logX = y ∧ D.logB = L ∧ D.logX₁ = u ∧
-      D.s = s ∧ D.m = m ∧ D.r = r ∧ D.thick = T.thick ∧
+      D.s = s ∧ D.m = m ∧ D.r = r ∧
+      (∃ hDs : D.s = s, hDs ▸ D.thick = T.thick) ∧
       (M ^ n / (n * M ^ 2) : ℝ) ≤ #D.thick := by
   let D : Data P := {
     logX := y
@@ -170,6 +172,6 @@ theorem data_from_reduced_supplier (P : Parameters) (y L u : ℝ) (s m r n M h B
     norm_piG := G.norm_piG
     exists_prime_window := hwin
   }
-  exact ⟨D,rfl,rfl,rfl,rfl,rfl,rfl,rfl,T.size⟩
+  exact ⟨D,rfl,rfl,rfl,rfl,rfl,rfl,⟨rfl,rfl⟩,T.size⟩
 
 end SharpCrystalline
