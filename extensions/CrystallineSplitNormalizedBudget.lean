@@ -50,7 +50,7 @@ theorem full_exact_normalized {P} (D : Data P) {C η : ℝ}
   calc
     _ ≤ fullExactGlobalCost D / D.m / D.a / #D.thick + η := h
     _ ≤ (C * D.f * D.a * D.logB) / D.m / D.a / #D.thick + η :=
-      add_le_add_right
+      add_le_add_left
         (div_le_div_of_nonneg_right
           (div_le_div_of_nonneg_right
             (div_le_div_of_nonneg_right hc hm.le) ha.le) hT.le) _
