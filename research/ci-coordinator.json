@@ -1,0 +1,30 @@
+{
+  "lease_hours": 8,
+  "max_active_research_runs": 2,
+  "max_new_dispatches_per_tick": 1,
+  "queue": [
+    {
+      "branch": "v05-full-support-window",
+      "sha": "8d5f58037f14cd5fc4991630ac79be8f6ab7310b",
+      "workflow": "joint-split.yml",
+      "dispatch_if_missing": true
+    },
+    {
+      "branch": "polylog-existence-suppliers",
+      "sha": "e1ae68d6a939050413e7e98b88eabd4e496ffcc8",
+      "workflow": "joint-split.yml",
+      "dispatch_if_missing": true
+    },
+    {
+      "branch": "polylog-scalar-audit",
+      "sha": "2b1cbf8244858b4bf40760fdc2e204534a5bb9c8",
+      "workflow": "polylog-scalar-audit.yml",
+      "dispatch_if_missing": false
+    }
+  ],
+  "copilot_issues": [
+    9,
+    10
+  ],
+  "policy": "Only explicit pinned candidate commits. No repeated failed runs, no unreviewed agent code, no automatic merge, no spending or new agent assignments. Stop when queue and tracked issues are finished or after the lease."
+}

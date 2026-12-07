@@ -1,0 +1,38 @@
+name: Bounded research coordinator
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      stop:
+        description: Disable the coordinator
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/research-coordinator.yml'
+      - 'research/ci-coordinator.json'
+      - 'research/ci-coordinator.py'
+permissions:
+  contents: read
+  actions: write
+  issues: read
+  pull-requests: read
+concurrency:
+  group: bounded-research-coordinator
+  cancel-in-progress: false
+jobs:
+  coordinate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Review pinned queue and dispatch only missing approved builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STOP_REQUESTED: ${{ inputs.stop || false }}
+        run: python3 research/ci-coordinator.py
