@@ -22,7 +22,7 @@ theorem reduced_thick_supply (P : Parameters) (s n M h B : ℕ) (hB : 0 < B)
   let A := (P.N₀ * 3 ^ (Nat.log 3 s + 5)) * 2 ^ h
   let φ := P.placeClass (s := s) P.two_pow_dvd_N₁
   let g := P.placeOfInt s (A + 1)
-  have he := @Parameters.placeClass_placeOfInt P s (A + 1) (mod_cast by simp [A])
+  have he := @Parameters.placeClass_placeOfInt P s (A + 1) (mod_cast by simp [A, Nat.mul_assoc])
   have ho : 2 ^ s ≤ (A + 2) * orderOf (φ g) := by
     have hn : ((A : ℤ) + 1).natAbs = A + 1 := by omega
     simpa only [hn, Nat.add_assoc] using
@@ -83,7 +83,6 @@ lemma reduced_packing_tail (p n c : ℝ) (e : ℕ) (hp : 0 < p)
   calc
     n ≤ c * (p ^ e / 2 ^ e) / p / 2 := by linarith
     _ = c / p / (2 ^ e * 2) * p ^ e := by
-      field_simp [ne_of_gt hp, ne_of_gt hh]
-      ring
+      field_simp [ne_of_gt hp, ne_of_gt hh] <;> ring
 
 end SharpCrystalline
