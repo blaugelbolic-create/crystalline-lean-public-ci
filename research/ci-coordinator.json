@@ -5,7 +5,7 @@
   "queue": [
     {
       "branch": "v05-full-support-window",
-      "sha": "8d5f58037f14cd5fc4991630ac79be8f6ab7310b",
+      "sha": "17dbfbd2354746c945cf9cee2e4a19bfeb0d4b17",
       "workflow": "joint-split.yml",
       "dispatch_if_missing": true
     },
