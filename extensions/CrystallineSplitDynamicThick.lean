@@ -24,7 +24,8 @@ theorem dynamic_thick_supply (P : Parameters) (s n M : ℕ) (hs : 0 < s)
   let g := P.placeOfInt s (A + 1)
   have he := @Parameters.placeClass_placeOfInt P s (A + 1) (mod_cast by simp [A])
   have ho : 2 ^ s ≤ (A + 2) * orderOf (φ g) := by
-    simpa [φ, g, A, add_assoc] using
+    have hn : ((A : ℤ) + 1).natAbs = A + 1 := by omega
+    simpa only [hn, Nat.add_assoc] using
       (@two_pow_le_of_pow_eq_one (A + 1) (mod_cast by simp [A]) _ s (orderOf_pos _)
         (he ▸ Units.ext_iff.1 (pow_orderOf_eq_one (φ g))))
   have hpow : (324 * s * M) ^ n ≤ orderOf (φ g) := by
@@ -36,7 +37,13 @@ theorem dynamic_thick_supply (P : Parameters) (s n M : ℕ) (hs : 0 < s)
   intro q d k
   intro σ hσ
   obtain ⟨e, rfl⟩ := t1 σ hσ
-  simp [φ, g, A, *, P.placeClass_placeOfInt isCoprime_one_left.neg_left,
-    Units.ext_iff, (ZMod.natCast_eq_zero_iff A _).2 k]
+  have hk : (A : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff A q).2 k
+  have hgq : P.placeClass d g = 1 := by
+    apply Units.ext
+    change (P.placeClass d (P.placeOfInt s ((A : ℤ) + 1))).val = 1
+    rw [he]
+    push_cast
+    simp [hk]
+  simp [map_mul, map_pow, hgq, Units.ext_iff, P.placeClass_placeOfInt isCoprime_one_left.neg_left]
 
 end SharpCrystalline
