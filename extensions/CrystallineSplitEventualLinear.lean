@@ -21,8 +21,10 @@ theorem full_exact_eventual_linear {P : Parameters} {C : ℝ} {B : ℝ → ℝ}
   have hm' : 0 < (D'.m:ℝ) := HasLogBound.pos D'
   have ha' : 0 < (D'.a:ℝ) := HasLogBound.pos D'
   have hf : D'.f = D.f := by
-    change numInfPlaces (P.E D'.s) = numInfPlaces (P.E D.s)
-    rw [hs]
+    calc
+      D'.f = towerDeg D'.s * P.N₀.totient := P.card_infinitePlace_E D'.s
+      _ = towerDeg D.s * P.N₀.totient := by rw [hs]
+      _ = D.f := (P.card_infinitePlace_E D.s).symm
   have hlog_eq : log x = D.logX := by rw [← hx]; exact log_exp _
   have hc := (fullExactGlobalCost_le_empty D').trans (hb D' hx')
   calc
