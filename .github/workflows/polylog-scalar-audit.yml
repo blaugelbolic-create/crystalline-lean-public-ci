@@ -1,0 +1,28 @@
+name: Polylog scalar falsification
+on:
+  workflow_dispatch:
+  push:
+    branches: [polylog-scalar-audit]
+    paths:
+      - 'research/check-polylog-scalars.py'
+      - '.github/workflows/polylog-scalar-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: polylog-scalar-falsification
+  cancel-in-progress: false
+jobs:
+  scalar-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact rational boundary and integer digit tests
+        run: |
+          set -o pipefail
+          python3 research/check-polylog-scalars.py | tee polylog-regression.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polylog-scalar-regression
+          path: polylog-regression.json
+          retention-days: 7
