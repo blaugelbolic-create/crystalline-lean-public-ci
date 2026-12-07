@@ -5,6 +5,8 @@ on:
     branches: [polylog-scalar-audit]
     paths:
       - 'research/check-polylog-scalars.py'
+      - 'research/counterexamples/*.py'
+      - 'research/alternatives/test_split_depth_bounds.py'
       - '.github/workflows/polylog-scalar-audit.yml'
 permissions:
   contents: read
@@ -21,8 +23,19 @@ jobs:
         run: |
           set -o pipefail
           python3 research/check-polylog-scalars.py | tee polylog-regression.json
+      - name: Replay independent Copilot arithmetic countermodels
+        run: |
+          set -euo pipefail
+          {
+            python3 research/counterexamples/linear_cost_arithmetic.py
+            python3 research/counterexamples/test_linear_cost_surrogates.py
+            python3 research/counterexamples/test_jet_pointwise_replacement.py
+            python3 research/alternatives/test_split_depth_bounds.py
+          } 2>&1 | tee copilot-regression.log
       - uses: actions/upload-artifact@v4
         with:
           name: polylog-scalar-regression
-          path: polylog-regression.json
+          path: |
+            polylog-regression.json
+            copilot-regression.log
           retention-days: 7
