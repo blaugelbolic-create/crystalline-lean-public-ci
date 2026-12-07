@@ -29,10 +29,10 @@ lemma dyadic_factor_cancel_int {a : ℤ} {e A J : ℕ}
     (he : e ≠ 0) (hle : e ≤ 2 ^ J)
     (h : (2 : ℤ) ^ (A + J) ∣ a * (e : ℤ)) : (2 : ℤ) ^ A ∣ a := by
   have hn : 2 ^ (A + J) ∣ a.natAbs * e := by
-    simpa only [Int.natAbs_pow, Int.natAbs_mul, Int.natAbs_natCast] using
+    simpa only [Int.natAbs_pow, Int.natAbs_mul, Int.natAbs_natCast, Int.reduceNatAbs] using
       (Int.natAbs_dvd_natAbs.mpr h)
   apply Int.natAbs_dvd_natAbs.mp
-  simpa only [Int.natAbs_pow, Int.natAbs_natCast] using
+  simpa only [Int.natAbs_pow, Int.natAbs_natCast, Int.reduceNatAbs] using
     (dyadic_factor_cancel he hle hn)
 
 theorem projected_return_resonance (z : ℤ) (e A J : ℕ)
@@ -43,9 +43,9 @@ theorem projected_return_resonance (z : ℤ) (e A J : ℕ)
   · exact Or.inl (dyadic_factor_cancel_int (ne_of_gt he) hle h)
   · exact Or.inr (dyadic_factor_cancel_int (ne_of_gt he) hle h)
 
+set_option maxHeartbeats 12000000 in
 /-- The actual local two-size theorem, independently of the small-prime
 sparsity test, provided the exact unramified letter windows are supplied. -/
-set_option maxHeartbeats 12000000 in
 lemma resonant_two_size_defect {ℓ} [hp : ThePrime ℓ]
     [Γ : GroupOverGp ℓ] [TopologicalSpace Γ]
     {O : CoeffRing ℓ} {L : GalLattice O Γ}
@@ -64,7 +64,7 @@ lemma resonant_two_size_defect {ℓ} [hp : ThePrime ℓ]
     (hy : (finrank O L * (2 * (10 ^ 4 * (K * (ℓ.log (2 * B) + 1)))) : ℕ) ≤ y) :
     O.normLength (relLength (crysCocycles L.ρ)
       (cupOrthogonal (InClass ⊤ ⊥ U) L)) ≤ Γ.overGp.toGp.range.index * y := by
-  refine normLength_defect_le hL.isPotCrys hy ?_
+  refine normLength_defect_le (k := 10 ^ 4 * (K * (ℓ.log (2 * B) + 1))) hL.isPotCrys (by exact_mod_cast hy) ?_
   intro c hc
   refine k.mem_cupOrthogonal_of_scaledCupBounds ζ hj le_top le_rfl hL
     (U := U) _ ⟨c, hc⟩ ?_
