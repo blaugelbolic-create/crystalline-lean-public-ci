@@ -85,4 +85,43 @@ lemma reduced_packing_tail (p n c : ℝ) (e : ℕ) (hp : 0 < p)
     _ = c / p / (2 ^ e * 2) * p ^ e := by
       field_simp [ne_of_gt hp, ne_of_gt hh] <;> ring
 
+/-! A primitive relation uses the order in the *smaller* congruence
+quotient. The two source consumers must still be replayed. -/
+
+lemma primitive_arc_order_divides {G H : Type*} [Monoid G] [Monoid H]
+    (π : G →* H) (u v z : G) (i j : ℕ)
+    (huπ : π u = 1) (hvπ : π v = 1)
+    (hu : u ^ 2 = z ^ (2 * i)) (hv : v ^ 2 = z ^ (2 * j)) :
+    orderOf (π (z ^ 2)) ∣ i ∧ orderOf (π (z ^ 2)) ∣ j := by
+  constructor
+  · apply orderOf_dvd_of_pow_eq_one
+    simpa [pow_mul, huπ] using (congrArg π hu).symm
+  · apply orderOf_dvd_of_pow_eq_one
+    simpa [pow_mul, hvπ] using (congrArg π hv).symm
+
+lemma primitive_arc_relation {G : Type*} [Monoid G]
+    (u v z : G) (d a b : ℕ)
+    (hu : u ^ 2 = z ^ (2 * (d * a)))
+    (hv : v ^ 2 = z ^ (2 * (d * b))) :
+    u ^ (2 * b) = v ^ (2 * a) := by
+  calc
+    u ^ (2 * b) = (u ^ 2) ^ b := pow_mul u 2 b
+    _ = (z ^ (2 * (d * a))) ^ b := by rw [hu]
+    _ = (z ^ (2 * (d * b))) ^ a := by
+      simp only [← pow_mul]
+      congr 1 <;> ring
+    _ = (v ^ 2) ^ a := by rw [hv]
+    _ = v ^ (2 * a) := (pow_mul v 2 a).symm
+
+lemma reduced_primitive_arc_conflict {P : Parameters} {s n M h B : ℕ}
+    (T : ReducedThickSupply P s n M h B)
+    (σ τ ρ : P.Φ s) (hσ : σ ∈ T.thick) (hτ : τ ∈ T.thick) (hρ : ρ ∈ T.thick)
+    (d a b : ℕ) (ha : 0 < a) (hab : a < b) (hb : 2 * b ≤ B)
+    (z : (ZMod (2 ^ (s + 1)))ˣ)
+    (hu : P.placeClass P.two_pow_dvd_N₁ (τ / σ) ^ 2 = z ^ (2 * (d * a)))
+    (hv : P.placeClass P.two_pow_dvd_N₁ (ρ / σ) ^ 2 = z ^ (2 * (d * b))) :
+    P.placeClass P.two_pow_dvd_N₁ (τ / σ) = 1 := by
+  exact T.three_term (2 * a) (2 * b) (by omega) (by omega) hb
+    σ hσ τ hτ ρ hρ (primitive_arc_relation _ _ z d a b hu hv)
+
 end SharpCrystalline
