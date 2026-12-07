@@ -89,15 +89,15 @@ lemma reduced_packing_tail (p n c : ℝ) (e : ℕ) (hp : 0 < p)
 quotient. The two source consumers must still be replayed. -/
 
 lemma primitive_arc_order_divides {G H : Type*} [Monoid G] [Monoid H]
-    (π : G →* H) (u v z : G) (i j : ℕ)
-    (huπ : π u = 1) (hvπ : π v = 1)
+    (proj : G →* H) (u v z : G) (i j : ℕ)
+    (huproj : proj u = 1) (hvproj : proj v = 1)
     (hu : u ^ 2 = z ^ (2 * i)) (hv : v ^ 2 = z ^ (2 * j)) :
-    orderOf (π (z ^ 2)) ∣ i ∧ orderOf (π (z ^ 2)) ∣ j := by
+    orderOf (proj (z ^ 2)) ∣ i ∧ orderOf (proj (z ^ 2)) ∣ j := by
   constructor
   · apply orderOf_dvd_of_pow_eq_one
-    simpa [pow_mul, huπ] using (congrArg π hu).symm
+    simpa [pow_mul, huproj] using (congrArg proj hu).symm
   · apply orderOf_dvd_of_pow_eq_one
-    simpa [pow_mul, hvπ] using (congrArg π hv).symm
+    simpa [pow_mul, hvproj] using (congrArg proj hv).symm
 
 lemma primitive_arc_relation {G : Type*} [Monoid G]
     (u v z : G) (d a b : ℕ)
