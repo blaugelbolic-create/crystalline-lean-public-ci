@@ -1,0 +1,17 @@
+name: Packing and convolution falsification
+on:
+  push:
+    branches: [v06-packing-convolution-obstructions]
+    paths:
+      - 'research/check-packing-convolution.py'
+      - '.github/workflows/packing-scalar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scalar-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 research/check-packing-convolution.py
