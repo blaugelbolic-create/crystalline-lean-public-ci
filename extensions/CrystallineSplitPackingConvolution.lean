@@ -59,7 +59,8 @@ lemma finite_convolution_mass (w h : G → ℝ) :
     (∑ g : G, ∑ t : G, w t * h (g*t)) = (∑ t, w t) * (∑ t, h t) := by
   classical
   have hshift (t : G) : (∑ g : G, h (g*t)) = ∑ g, h g := by
-    simpa using (Equiv.mulRight t).sum_comp h
+    rw [← (Equiv.divRight t).sum_comp]
+    simp [div_eq_mul_inv, mul_assoc]
   calc
     _ = ∑ t : G, w t * (∑ g : G, h (g*t)) := by
       rw [Finset.sum_comm]
