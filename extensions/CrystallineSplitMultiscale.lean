@@ -58,8 +58,10 @@ theorem multiscale_localSpacing {P : Parameters} {s m r : ℕ}
       have hh : f (φ (τ / σ)).val = 1 :=
         hfree (2*i) (2*j) (by omega) (by omega) le_rfl σ hσ τ hτ ρ hρ hr
       have hp' := congrArg f hu
-      have hc : (p : ZMod (2 ^ (h + 1))) ^ (2*i) = 1 := by
-        simpa only [map_pow, map_natCast, hh, one_pow] using hp'.symm
+      change f ((φ (τ / σ)).val ^ 2) =
+        f ((p : ZMod (2 ^ (s + 1))) ^ (2*i)) at hp'
+      rw [map_pow, hh, one_pow, map_pow, map_natCast] at hp'
+      have hc : (p : ZMod (2 ^ (h + 1))) ^ (2*i) = 1 := hp'.symm
       exact False.elim (hno hc)
   · intro p hp hn hk
     letI : Fact p.Prime := ⟨hp⟩
@@ -70,8 +72,11 @@ theorem multiscale_localSpacing {P : Parameters} {s m r : ℕ}
     let f := ZMod.castHom hd (ZMod (2 ^ (h + 1)))
     let z := P.placeOfInt s (-(p : ℤ))
     have hz : (φ z).val = (-(p : ℤ) : ZMod (2 ^ (s + 1))) := by
-      exact P.placeClass_placeOfInt
-        (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left
+      change (P.placeClass P.two_pow_dvd_N₁ (P.placeOfInt s (-(p : ℤ)))).val =
+        -(p : ZMod (2 ^ (s + 1)))
+      rw [P.placeClass_placeOfInt
+        (isCoprime_N₀_of_not_dvd (hn ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left]
+      push_cast
     have hval (e : ℕ) : (φ (z^e*σ / σ)).val =
         ((-(p : ℤ)) : ZMod (2 ^ (s + 1))) ^ e := by
       simp [map_div, map_mul, map_pow, hz]
@@ -85,7 +90,12 @@ theorem multiscale_localSpacing {P : Parameters} {s m r : ℕ}
       hfree i j hi hij le_rfl σ hσ (z^i*σ) hτ (z^j*σ) hρ hr
     apply hno
     have hc := congrArg f (hval i)
-    simpa [map_pow, map_neg, map_natCast, hh] using hc.symm
+    change f (φ (z^i*σ / σ)).val = f ((-(p : ℤ) : ZMod (2 ^ (s + 1))) ^ i) at hc
+    rw [hh, map_pow] at hc
+    have hc' : f (-(p : ZMod (2 ^ (s + 1)))) ^ i = 1 := by
+      simpa only [Int.cast_neg, Int.cast_natCast] using hc.symm
+    rw [map_neg, map_natCast] at hc'
+    simpa only [Int.cast_neg, Int.cast_natCast] using hc'
 
 /-- The actual Data constructor is independent of any single-sphere witness.
 Its density threshold is an arbitrary real bound on the same support. -/
