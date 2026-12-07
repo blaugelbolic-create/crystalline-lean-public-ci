@@ -1,4 +1,5 @@
 import New.Selmer.CrystallineSplitReducedSpacing
+import New.Selmer.CrystallineSplitPackingConvolution
 import New.Selmer.CrystallineSplitDataSuppliers
 import New.Selmer.CrystallineSplitFullExactWindow
 
@@ -7,6 +8,44 @@ The finite adapter checks both local consumers, not a new loss provider.
 The quantitative simultaneous sphere supplier is a separate theorem. -/
 namespace SharpCrystalline
 open Finset Real Filter Set Parameters NumberField
+
+/-! The previous convolution audit supplies the exact averaging step.
+This statement uses an arbitrary map from the common support, so neither
+independence nor injectivity of the projected quotient is required. -/
+
+section CommonIntersection
+variable {X G : Type*} [DecidableEq X] [Group G] [Fintype G]
+
+theorem common_pullback_translate (S : Finset X) (π : X → G) (A : Finset G) :
+    ∃ g : G, (S.card : ℝ) * A.card ≤
+      (Fintype.card G : ℝ) * (S.filter (fun x ↦ g * π x ∈ A)).card := by
+  classical
+  let h : G → ℝ := fun t ↦ if t ∈ A then 1 else 0
+  let w : G → ℝ := fun t ↦ ∑ x ∈ S, if π x = t then 1 else 0
+  let R : G → ℝ := fun g ↦ ∑ t : G, w t * h (g*t)
+  have hw : (∑ t : G, w t) = S.card := by
+    simp only [w]
+    rw [Finset.sum_comm]
+    simp
+  have hh : (∑ t : G, h t) = A.card := by
+    simp [h, ← Finset.sum_filter]
+  have hR (g : G) : R g = (S.filter (fun x ↦ g * π x ∈ A)).card := by
+    simp only [R, w, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    simp [h, ← Finset.sum_filter]
+  obtain ⟨g, hg, hmax⟩ := Finset.exists_max_image Finset.univ R
+    Finset.univ_nonempty
+  have hsum : (∑ a : G, R a) = (S.card : ℝ) * A.card := by
+    unfold R
+    rw [finite_convolution_mass, hw, hh]
+  refine ⟨g, ?_⟩
+  rw [← hR, ← hsum]
+  calc
+    (∑ a : G, R a) ≤ ∑ _a : G, R g :=
+      Finset.sum_le_sum fun a ha ↦ hmax a ha
+    _ = (Fintype.card G : ℝ) * R g := by simp
+
+end CommonIntersection
 
 def RingArcFree (P : Parameters) (s : ℕ) (H : Finset (P.Φ s))
     (q B : ℕ) (f : ZMod (2 ^ (s + 1)) →+* ZMod q) : Prop :=
