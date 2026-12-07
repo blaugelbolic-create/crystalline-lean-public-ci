@@ -1,0 +1,17 @@
+name: Reduced spacing falsification
+on:
+  push:
+    branches: [v06-reduced-spacing-supply]
+    paths:
+      - 'research/check-reduced-spacing.py'
+      - '.github/workflows/reduced-spacing-scalar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scalar-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 research/check-reduced-spacing.py
