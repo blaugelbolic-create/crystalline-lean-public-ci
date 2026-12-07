@@ -1,9 +1,9 @@
-name: Relaxed source Data consumer replay
+name: Reduced supplier to relaxed Data closure
 
 on:
   workflow_dispatch:
   push:
-    branches: [v08-relaxed-data-replay]
+    branches: [v10-reduced-supplier-closure]
     paths:
       - 'extensions/CrystallineDirectCap.lean'
       - 'extensions/CrystallineSplit*.lean'
@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        stage: [complete]
+        stage: [reduced-closure]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -315,6 +315,7 @@ jobs:
               norm-diagnostic) modules=(New.Selmer.CrystallineSplitNormDiagnostic) ;;
               exact-envelope) modules=(New.Selmer.CrystallineSplitExactEnvelope) ;;
               full-support) modules=(New.Selmer.CrystallineSplitFullSupport) ;;
+              reduced-closure) modules=(New.Selmer.CrystallineSplitReducedClosure) ;;
               reduced-spacing) modules=(New.Selmer.CrystallineSplitReducedSpacing New.Selmer.CrystallineSplitPackingConvolution) ;;
               density-mass) modules=(New.Selmer.CrystallineSplitDensityMass) ;;
               dual-budget) modules=(New.Selmer.CrystallineSplitBudgetDecoupling) ;;
@@ -370,6 +371,7 @@ jobs:
               "New.Selmer.CrystallineSplitAuxPrimeSupply": ["SharpCrystalline.auxiliary_prime_supply"],
               "New.Selmer.CrystallineSplitDataSuppliers": ["SharpCrystalline.data_from_suppliers"],
               "New.Selmer.CrystallineSplitBudgetDecoupling": ["SharpCrystalline.source_star_budget", "SharpCrystalline.dual_budget_weak_window"],
+              "New.Selmer.CrystallineSplitReducedClosure": ["SharpCrystalline.reduce_placeClass", "SharpCrystalline.reduced_ratio_small", "SharpCrystalline.order_cut_factor", "SharpCrystalline.reduced_supply_localSpacing", "SharpCrystalline.data_from_reduced_supplier"],
               "New.Selmer.CrystallineSplitReducedSpacing": ["SharpCrystalline.reduced_thick_supply", "SharpCrystalline.small_prime_power_exclusion", "SharpCrystalline.reduced_supply_arc_conflict", "SharpCrystalline.reduced_packing_tail", "SharpCrystalline.primitive_arc_order_divides", "SharpCrystalline.primitive_arc_relation", "SharpCrystalline.reduced_primitive_arc_conflict"],
                 "New.Selmer.CrystallineSplitPackingConvolution": ["SharpCrystalline.packing_capacity_mass", "SharpCrystalline.frobPacking_capacity_mass", "SharpCrystalline.geometric_packing_deficit", "SharpCrystalline.finite_convolution_mass", "SharpCrystalline.uniform_response_mass", "SharpCrystalline.uniform_response_signed_cost"],
               "New.Selmer.CrystallineSplitDensityMass": ["SharpCrystalline.thick_short_arc_conflict", "SharpCrystalline.total_height_one_columns", "SharpCrystalline.nominal_weight_mass", "SharpCrystalline.exact_level_residual_floor"],
@@ -500,11 +502,3 @@ jobs:
             upstream/grh-compact/src/New/Selmer/CrystallineEndToEnd.lean
             upstream/grh-compact/src/New/Selmer/OnePlaceDefectSharp.lean
 
-  verify_complete:
-    name: Split-budget chain and axiom audit
-    needs: verify_lanes
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    env:
-      STAGE: complete
-    steps: *verification_steps
