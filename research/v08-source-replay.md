@@ -1,0 +1,2 @@
+# v0.8 source replay
+Experimental: original universal spacing or two exact local certificates. No new axiom. Old constructor and supplier enter the original disjunct; original-density obstruction requires UniversalSpacing. The new Selmer and depth conditions depend only on P,s,m,r,thick, not u or L. Patch applied to ephemeral pinned checkout. Even a successful build still requires a theorem that ReducedThickSupply supplies LocalSpacing. Original green branch unchanged.
