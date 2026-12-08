@@ -307,7 +307,7 @@ jobs:
             'New.Selmer.V017GlobalHeight': ['V017.rank_cost_le_pow','V017.heightLe_ratio_clear','V017.heightLe_common_cut_ratio'],
             'New.Selmer.V017RankTransport': ['V017.rank_eq_of_ker_eq','V017.orthogonal_map_iff_adjoint','V017.starProjection_eq_zero_iff_mem_orthogonal','V017.rank_transport','V017.image_sectors_orthogonal','V017.image_orthogonal_eq_cut_complement'],
             'New.Selmer.V017FitCuts': ['V017.CutDenominatorSupply','V017.exists_isFitFamily_with_cut_denominators'],
-            'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le'],
+            'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le','V017.projection_map_idempotent','V017.idempotent_kills_cut_complement','V017.binary_preserves_goodLift','V017.label_cut_projection_bound','V017.groupAlgAction_hecke_commute','V017.central_preserves_test_intersection'],
             'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation']
           }
           for mod, names in targets.items():

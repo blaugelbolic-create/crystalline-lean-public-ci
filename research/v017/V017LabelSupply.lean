@@ -123,6 +123,102 @@ lemma normSqAt_centralProj_le {E r n} [Field E] [CMType E] [WeilData E]
   change normSqAt (Q y) σ ≤ normSqAt y σ
   linarith
 
+
+/-- The actual cut projection is the full projection followed by the
+self-adjoint label idempotent, without any additional norm hypothesis. -/
+lemma projection_map_idempotent {V : Type} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [Module.Finite ℂ V] (W : Submodule ℂ V)
+    (Q : V →ₗ[ℂ] V) (hQ : Q.IsSymmetric) (hQQ : ∀ x, Q (Q x) = Q x)
+    (hW : ∀ x ∈ W, Q x ∈ W) (y : V) :
+    (W.map Q).starProjection y = Q (W.starProjection y) := by
+  apply (W.map Q).eq_starProjection_of_mem_orthogonal
+    ⟨W.starProjection y, W.starProjection_apply_mem y, rfl⟩
+  intro z hz
+  obtain ⟨w,hw,rfl⟩ := hz
+  rw [inner_sub_right, ← hQ (Q w) (W.starProjection y), hQQ w]
+  have h := W.sub_starProjection_mem_orthogonal y (Q w) (hW w hw)
+  rw [inner_sub_right] at h
+  exact h
+
+lemma idempotent_kills_cut_complement {V : Type} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [Module.Finite ℂ V] (W : Submodule ℂ V)
+    (Q : V →ₗ[ℂ] V) (hQ : Q.IsSymmetric) (hQQ : ∀ x, Q (Q x) = Q x)
+    {x : V} (hx : x ∈ W ⊓ (W.map Q)ᗮ) : Q x = 0 := by
+  apply inner_self_eq_zero.mp
+  rw [← hQ (Q x) x, hQQ x]
+  exact hx.2 (Q x) ⟨x,hx.1,rfl⟩
+
+/-- All good-lift generators are either kept or killed, hence the actual
+full lift space is preserved by every binary label projector. -/
+lemma binary_preserves_goodLift {P} {D : Data P} {j : D.LiftIndex} (ϑ : D.Twist)
+    (Q : (D.auxPair ϑ j).FormV →ₗ[ℂ] (D.auxPair ϑ j).FormV)
+    (hb : ∀ c ∈ D.goodTupleFamilies, ∀ z ∈
+      ((D.auxPair ϑ j).groupAlgAction (tupleIdem _ c)).range, Q z = z ∨ Q z = 0) :
+    ∀ x ∈ (D.goodLift ϑ j).range, Q x ∈ (D.goodLift ϑ j).range := by
+  have h : (D.goodLift ϑ j).range ≤ ((D.goodLift ϑ j).range).comap Q := by
+    apply D.range_goodLift_le
+    intro p y hy c hc hm
+    change Q (D.auxLift ϑ j y) ∈ (D.goodLift ϑ j).range
+    rcases hb c hc _ hm with hfix | hzero
+    · rw [hfix]
+      exact ⟨⟨y,hy.1⟩,rfl⟩
+    · rw [hzero]
+      exact zero_mem _
+  exact fun x hx ↦ h hx
+
+/-- The conjugate-uniform comparison needed by the archimedean cut
+consumer follows from the actual central idempotent, not an assumed
+isometry of the lift. -/
+lemma label_cut_projection_bound {E r n} [Field E] [CMType E] [WeilData E]
+    [Fintype r] [Fintype n] (O : AuxPair E r n)
+    (e : MonoidAlgebra ℂ (O.ChosenGL r)) (he : IsCentralProj e)
+    (W : Submodule ℂ O.FormV)
+    (hW : ∀ x ∈ W, O.groupAlgAction e x ∈ W) (y : O.FormV) (σ : ℂ ≃+* ℂ) :
+    normSqAt ((W.map (O.groupAlgAction e)).starProjection y) σ ≤
+      normSqAt (W.starProjection y) σ := by
+  have hQ : (O.groupAlgAction e).IsSymmetric := O.innerAt_groupAlgAction he 1
+  have hQQ (x : O.FormV) : O.groupAlgAction e (O.groupAlgAction e x) =
+      O.groupAlgAction e x := by rw [← Module.End.mul_apply, ← map_mul, he.1.eq]
+  rw [projection_map_idempotent W (O.groupAlgAction e) hQ hQQ hW]
+  exact normSqAt_centralProj_le O e he σ _
+
+/-- Off-level Hecke operators commute with the entire finite chosen-level
+group algebra action, by the original disjoint-support translation proof. -/
+lemma groupAlgAction_hecke_commute {E r n} [Field E] [CMType E] [WeilData E]
+    [Fintype r] [Fintype n] (O : AuxPair E r n)
+    (e : MonoidAlgebra ℂ (O.ChosenGL r)) {w} (hw : star w ≠ w)
+    (hS : w ∉ O.places.conjClosure) (X : ℂ) (y : O.FormV) :
+    O.heckePolyOnForms hw hS X (O.groupAlgAction e y) =
+      O.groupAlgAction e (O.heckePolyOnForms hw hS X y) := by
+  have h (g : O.ChosenGL r) (z : O.FormV) :
+      O.heckePolyOnForms hw hS X (O.formAction g z) =
+        O.formAction g (O.heckePolyOnForms hw hS X z) := by
+    apply Subtype.ext
+    exact (map_smul ..).trans
+      (congrArg _ (map_heckePolyOp (algFormRep _ _ _) X fun _ h ↦ by
+        rw [← Module.End.mul_apply,
+          ← (commute_supportedOn_trivialOn h (by grind [liftResidue, mem_trivialOn, mem_supportedOn])).map,
+          Module.End.mul_apply]).symm)
+  simp [AuxPair.groupAlgAction, asAlgebraHom_eq_sum, h]
+
+/-- Every central group-algebra action preserves the intersection
+defining the actual off-level Hecke test. -/
+lemma central_preserves_test_intersection {E r n} [Field E] [CMType E] [WeilData E]
+    [Fintype r] [Fintype n] (O : AuxPair E r n)
+    (e e₀ : MonoidAlgebra ℂ (O.ChosenGL r)) (he : IsCentralProj e)
+    {w} (hw : star w ≠ w) (hS : w ∉ O.places.conjClosure)
+    (X : ℂ) (x : O.FormV)
+    (hx : x ∈ (O.groupAlgAction e₀).range ⊓ (O.heckePolyOnForms hw hS X).ker) :
+    O.groupAlgAction e x ∈ (O.groupAlgAction e₀).range ⊓
+      (O.heckePolyOnForms hw hS X).ker := by
+  constructor
+  · obtain ⟨z,rfl⟩ := hx.1
+    refine ⟨O.groupAlgAction e z, ?_⟩
+    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+      he.2.commute]
+  · change O.heckePolyOnForms hw hS X (O.groupAlgAction e x) = 0
+    rw [groupAlgAction_hecke_commute O e hw hS X x, LinearMap.mem_ker.mp hx.2, map_zero]
+
 end V017
 
 #print axioms V017.sum_idempotents_binary
@@ -131,3 +227,10 @@ end V017
 #print axioms V017.retain_projection_of_symmetric
 #print axioms V017.leak_projection_of_symmetric
 #print axioms V017.normSqAt_centralProj_le
+
+#print axioms V017.projection_map_idempotent
+#print axioms V017.idempotent_kills_cut_complement
+#print axioms V017.binary_preserves_goodLift
+#print axioms V017.label_cut_projection_bound
+#print axioms V017.groupAlgAction_hecke_commute
+#print axioms V017.central_preserves_test_intersection
