@@ -205,9 +205,12 @@ theorem family_rank_repair {K F V Y Z I : Type} [Field K] [NormedField F]
     ((Equiv.ofInjective s hs).sumCongr (Equiv.refl N)).trans
       (Equiv.Set.sumCompl (Set.range s))
   have el (i : Fin (finrank K R)) : e (Sum.inl i) = s i := by
-    simp [e]
+    simp only [e, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl]
+    change (↑(Equiv.ofInjective s hs i) : I) = s i
+    exact Equiv.ofInjective_apply s hs i
   have er (j : N) : e (Sum.inr j) = j.1 := by
-    simp [e]
+    simp only [e, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr, Equiv.refl_apply]
+    rfl
   let d : Matrix (Fin (finrank K R)) N K := fun i j ↦ c j.1 i
   have hrel (j : N) : leak (v (e (Sum.inr j))) =
       ∑ i, d i j • leak (v (e (Sum.inl i))) := by
