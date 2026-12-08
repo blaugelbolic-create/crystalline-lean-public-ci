@@ -5,6 +5,11 @@ on:
     branches: [v12-bounded-common-quotient]
     paths:
       - 'audit/v016/**'
+      - 'research/v017/V017FitCuts.lean'
+      - 'research/v017/V017LabelSupply.lean'
+      - 'research/v017/V017Compression.lean'
+      - 'research/v017/V017GlobalHeight.lean'
+      - 'research/v017/V017EndToEnd.lean'
       - '.github/workflows/v016-formalization.yml'
 concurrency:
   group: v016-formalization-${{ github.ref }}
