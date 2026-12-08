@@ -90,3 +90,39 @@ bridge with no new axioms; reject a universal-family rank bound as above;
 verify metric compatibility, local normalization and uniform global budget;
 retain the last green end-to-end theorem and its axiom profile. A green
 conditional consumer alone is not the global result.
+
+## 6. Additional source connections recovered after the audit
+The stronger archimedean route has actual upstream support, not just ordinary
+complex orthogonality:
+- Lib/LocalGL/Green/LabelIdempotents.lean: isCentralProj_sum_tupleIdem and
+  tupleIdem_orthogonal.
+- New/Selmer/FitTwists.lean: AuxPair.innerAt_groupAlgAction proves
+  self-adjointness of a central idempotent for the class-sum metric at EVERY
+  complex automorphism sigma; normSqAt_starProjection_le gives the full-W
+  projection bound for full-tested columns.
+- New/Rows/RowVolume.lean: Data.groupAlgAction_auxLift intertwines principal
+  and auxiliary group-algebra actions. For an admissible cut defined by a
+  sum of label idempotents, this gives Q u = u P on good forms, once the
+  restricted source idempotent is identified as the orthogonal P.
+  Taking adjoints yields u*Q=P u*, hence G P=P G. This resolves the metric
+  issue for precisely those cuts, subject to that identification.
+For Q a central label idempotent preserving W, L=QW and P_L=Q P_W.
+The all-sigma self-adjointness and Q^2=Q give the Pythagorean identity
+normSqAt(v,sigma)=normSqAt(Qv,sigma)+normSqAt((1-Q)v,sigma).
+Consequently for a full-tested y the desired projection comparison is
+normSqAt(P_L y,sigma)<=normSqAt(P_W y,sigma)<=normSqAt(y,sigma).
+The compressed spectral determinant consumer still has to be adapted and
+checked; this identity is a derived bridge, not a completed height proof.
+New/Selmer/BaseLevelOfLabel.lean, exists_baseLevel, explicitly contains
+D.chosenGroupOrder times tupleProj preserving the smooth-form integral
+lattice. Reuse its coefficient/translation argument and identify that
+lattice with integralForms at the chosen embedding, rather than assuming
+unscaled label projectors preserve integrality. The statement has IsApt
+and IsAuxiliary hypotheses; check that each selected tuple satisfies them
+or extract the unconditional coefficient-clearing part of its proof.
+
+## 7. Verification evidence
+Run 48079625648 at 8216f8747eb78f58b63243501fdef58f721011d4 is green,
+and all five V017 declarations printed exactly propext, Classical.choice,
+Quot.sound. This certifies the existing abstract declarations, not the
+family-specific source bridge above. No new axiom was introduced.
