@@ -119,10 +119,10 @@ lemma norm_det_compressedGramOp_padic_le_repaired_in (ι : PrimePadicIso) (int :
   · simp [f, IsUltrametricDist.norm_intCast_le_one]
   simpa [v, Y] using fun i ↦ hz (_, i) a
 
-/-- The previous universal repair interface is still a valid sufficient
-condition, but is no longer needed for the rank-sensitive consumer. -/
 set_option maxHeartbeats 16000000 in
 include sep tst in
+/-- The previous universal repair interface is still a valid sufficient
+condition, but is no longer needed for the rank-sensitive consumer. -/
 lemma norm_det_compressedGramOp_padic_le_repaired (ι : PrimePadicIso) (int : ∀ ζ (φ : PadicPlace ι.1),
   (∀ a, weylGauge (ι := ⟨φ.ιₚ.comp conj⟩) _ 0
   a.2.out (star (ζ a)) ≤ 1) → gl ζ ∈ integralForms φ) (h : DenominatorLe ι.2 _ D.e₀ L β)
