@@ -274,14 +274,14 @@ jobs:
         run: |
           cp audit/v016/V016Core.lean audit/v016/V016CutRepair.lean upstream/grh-compact/src/New/Selmer/
           cp research/v017/V017PivotSelection.lean audit/v016/V017CutBridge.lean upstream/grh-compact/src/New/Selmer/
-          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean upstream/grh-compact/src/New/Selmer/
+          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean research/v017/V017EndToEnd.lean upstream/grh-compact/src/New/Selmer/
           sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean
       - name: Kernel check algebra and actual source consumer
         working-directory: upstream/grh-compact
         run: |
           set -o pipefail
           status=0
-          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply New.Selmer.V017Compression; do
+          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply New.Selmer.V017Compression New.Selmer.V017EndToEnd; do
             if lake build "$mod" 2>&1 | tee "$mod.log"; then
               echo "$mod PASS" | tee -a v016-status.log
             else
@@ -308,7 +308,8 @@ jobs:
             'New.Selmer.V017RankTransport': ['V017.rank_eq_of_ker_eq','V017.orthogonal_map_iff_adjoint','V017.starProjection_eq_zero_iff_mem_orthogonal','V017.rank_transport','V017.image_sectors_orthogonal','V017.image_orthogonal_eq_cut_complement'],
             'New.Selmer.V017FitCuts': ['V017.CutDenominatorSupply','V017.exists_isFitFamily_with_cut_denominators'],
             'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le','V017.projection_map_idempotent','V017.idempotent_kills_cut_complement','V017.binary_preserves_goodLift','V017.label_cut_projection_bound','V017.groupAlgAction_hecke_commute','V017.central_preserves_test_intersection'],
-            'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation']
+            'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation'],
+            'New.Selmer.V017EndToEnd': ['V017.heightLe_cut_liftVolume_from_repair']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue
@@ -343,4 +344,5 @@ jobs:
             research/v017/V017FitCuts.lean
             research/v017/V017LabelSupply.lean
             research/v017/V017Compression.lean
+            research/v017/V017EndToEnd.lean
             upstream/grh-compact/audit-V017*.lean
