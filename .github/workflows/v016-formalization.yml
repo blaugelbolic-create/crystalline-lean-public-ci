@@ -248,6 +248,7 @@ jobs:
           fail-on-cache-miss: false
           key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            ${{ steps.cache-key.outputs.staged }}-v017-integration-v1-
             ${{ steps.cache-key.outputs.staged }}-split-v1-
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1
             ${{ steps.cache-key.outputs.staged }}-joint-height-v1-partial-
@@ -268,14 +269,14 @@ jobs:
         run: |
           cp audit/v016/V016Core.lean audit/v016/V016CutRepair.lean upstream/grh-compact/src/New/Selmer/
           cp research/v017/V017PivotSelection.lean audit/v016/V017CutBridge.lean upstream/grh-compact/src/New/Selmer/
-          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean upstream/grh-compact/src/New/Selmer/
-          sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean
+          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean upstream/grh-compact/src/New/Selmer/
+          sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean
       - name: Kernel check algebra and actual source consumer
         working-directory: upstream/grh-compact
         run: |
           set -o pipefail
           status=0
-          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply; do
+          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply New.Selmer.V017Compression; do
             if lake build "$mod" 2>&1 | tee "$mod.log"; then
               echo "$mod PASS" | tee -a v016-status.log
             else
@@ -301,7 +302,8 @@ jobs:
             'New.Selmer.V017GlobalHeight': ['V017.rank_cost_le_pow','V017.heightLe_ratio_clear','V017.heightLe_common_cut_ratio'],
             'New.Selmer.V017RankTransport': ['V017.rank_eq_of_ker_eq','V017.orthogonal_map_iff_adjoint','V017.starProjection_eq_zero_iff_mem_orthogonal','V017.rank_transport','V017.image_sectors_orthogonal','V017.image_orthogonal_eq_cut_complement'],
             'New.Selmer.V017FitCuts': ['V017.CutDenominatorSupply','V017.exists_isFitFamily_with_cut_denominators'],
-            'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le']
+            'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le'],
+            'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue
@@ -315,6 +317,12 @@ jobs:
               for n, ax in rows:
                   assert set(x.strip() for x in ax.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, (n,ax)
           PY
+      - name: Save reusable integration checkpoint once
+        if: ${{ always() && steps.restore.outcome == 'success' && !contains(steps.restore.outputs.cache-matched-key, '-v017-integration-v1-') && hashFiles('upstream/grh-compact/v016-status.log') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: upstream/grh-compact/.lake/build
+          key: ${{ steps.cache-key.outputs.staged }}-v017-integration-v1-${{ github.run_id }}
       - name: Save audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -329,4 +337,5 @@ jobs:
             research/v017/V017RankTransport.lean
             research/v017/V017FitCuts.lean
             research/v017/V017LabelSupply.lean
+            research/v017/V017Compression.lean
             upstream/grh-compact/audit-V017*.lean
