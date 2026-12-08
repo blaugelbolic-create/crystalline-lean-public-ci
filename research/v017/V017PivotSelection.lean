@@ -44,7 +44,10 @@ theorem exists_integral_pivots {K V F I J : Type} [Field K]
   have hδ (k j : J) : z k (v (a j)) = if k = j then 1 else 0 := by
     change l (a j) (z k) = _
     rw [← e j]
-    simp [Module.Basis.coord_apply, eq_comm]
+    by_cases h : k = j
+    · subst j
+      simp [Module.Basis.coord_apply]
+    · simp [Module.Basis.coord_apply, Finsupp.single_apply, h, eq_comm]
   refine ⟨a, fun i k ↦ z k (v i), ?_, ?_, hb⟩
   · intro i j h
     by_contra hn
@@ -54,7 +57,9 @@ theorem exists_integral_pivots {K V F I J : Type} [Field K]
     simp [hn] at h₁ h₂
     exact zero_ne_one (h₂.symm.trans h₁)
   · intro i
-    apply (Module.Dual.eval_apply_injective K)
+    apply (Module.evalEquiv K V).injective
+    change Module.Dual.eval K V (v i) =
+      Module.Dual.eval K V (∑ j, z j (v i) • v (a j))
     apply z.ext
     intro k
     change z k (v i) = z k (∑ j, z j (v i) • v (a j))
@@ -69,8 +74,10 @@ theorem pivot_block_det {K P N : Type} [Field K]
     (Matrix.fromBlocks (Matrix.diagonal (fun _ : P ↦ a)) (-c)
       (0 : Matrix N P K) (1 : Matrix N N K)).det =
       a ^ Fintype.card P := by
-  rw [Matrix.det_fromBlocks_zero₂₁, Matrix.det_diagonal, Matrix.det_one, mul_one]
-  simp
+  calc
+    _ = (Matrix.diagonal (fun _ : P ↦ a)).det * (1 : Matrix N N K).det :=
+      Matrix.det_fromBlocks_zero₂₁ (Matrix.diagonal (fun _ : P ↦ a)) (-c) 1
+    _ = a ^ Fintype.card P := by simp [Matrix.det_diagonal]
 
 /-- Ordinary algebraic interface for the cancellation of the leakage:
 the projector need be applied only to the selected columns.
@@ -136,10 +143,10 @@ theorem split_family_repair {K F V Y Z P N : Type} [Field K] [NormedField F]
   · intro j
     cases j with
     | inl j =>
-      simp [w, U, Finset.sum_sum_type, hret, Matrix.diagonal_apply,
+      simp [w, U, Fintype.sum_sum_type, hret, Matrix.diagonal_apply,
         Matrix.fromBlocks, ite_smul, eq_comm]
     | inr j =>
-      simp [w, U, Finset.sum_sum_type, Matrix.fromBlocks,
+      simp [w, U, Fintype.sum_sum_type, Matrix.fromBlocks,
         Matrix.one_apply, ite_smul, eq_comm, sub_eq_add_neg, Finset.sum_neg_distrib,
         add_comm]
 
