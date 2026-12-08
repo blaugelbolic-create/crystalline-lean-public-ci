@@ -26,12 +26,12 @@ the actual comparison image. The latter is provided by the rank bridge. -/
 lemma heightLe_cut_liftVolume_from_repair
     (γ : D.Twist → ℂ) (A : Data.Tables j →ₗ[ℂ] D.goodForms (D.spaceW j))
     (gl : ∀ ϑ : D.Twist, Data.Tables j →ₗ[ℂ] (D.auxPair ϑ j).FormV)
-    (H : ∀ ϑ, γ ϑ ≠ 0 ∧ ‖γ ϑ / γ 1‖ ^ 2 =
+    (H : ∀ ϑ : D.Twist, γ ϑ ≠ 0 ∧ ‖γ ϑ / γ 1‖ ^ 2 =
       Data.heckeValueProd j ϑ / Data.heckeValueProd j 1)
-    (ad : ∀ ϑ, (D.goodLift ϑ j).adjoint ∘ₗ gl ϑ = γ ϑ • A)
+    (ad : ∀ ϑ : D.Twist, (D.goodLift ϑ j).adjoint ∘ₗ gl ϑ = γ ϑ • A)
     (sur : Function.Surjective A)
-    (tst : ∀ ϑ y, AuxPair.IsTested _ D.e₀ (D.goodLift ϑ j).rangeᗮ (gl ϑ (A.adjoint y)))
-    (int : ∀ ϑ ζ l [Fact l.Prime] (φ : PadicPlace l), l.Coprime ϑ.levelNorm →
+    (tst : ∀ (ϑ : D.Twist) y, AuxPair.IsTested _ D.e₀ (D.goodLift ϑ j).rangeᗮ (gl ϑ (A.adjoint y)))
+    (int : ∀ (ϑ : D.Twist) ζ l [Fact l.Prime] (φ : PadicPlace l), l.Coprime ϑ.levelNorm →
       (∀ a, weylGauge (ι := ⟨φ.ιₚ.comp conj⟩) _ 0 a.2.out (star (ζ a)) ≤ 1) →
       gl ϑ ζ ∈ integralForms φ)
     (arch : ∀ ζ σ, smallHookNumber j * (gl 1 ζ).normSqAt σ ≤
@@ -41,7 +41,7 @@ lemma heightLe_cut_liftVolume_from_repair
     (hden : ∀ ι : PrimePadicIso, DenominatorLe ι.2 _ D.e₀
       (cutSpace j S ((θ ι).powTwist j)) (β ι.1))
     (hproj : ∀ y σ, normSqAt ((cutSpace j S 1).starProjection y) σ ≤
-      normSqAt ((D.goodLift 1 j).range.starProjection y) σ)
+      normSqAt ((D.goodLift (1 : D.Twist) j).range.starProjection y) σ)
     (n q : ℕ) (hn : n ≠ 0)
     (hrepair : ∀ ι : PrimePadicIso,
       let ϑ := (θ ι).powTwist j
@@ -67,7 +67,7 @@ lemma heightLe_cut_liftVolume_from_repair
       (smallHookNumber j) (ad ϑ) (hu ϑ) S
   have hA : Function.Injective (A.adjoint.domRestrict S) := by
     intro x y he
-    apply cut_comparison_injective (D.goodLift 1 j) (gl 1) A (γ 1) (H 1).1
+    apply cut_comparison_injective (D.goodLift (1 : D.Twist) j) (gl 1) A (γ 1) (H 1).1
       (ad 1) sur S
     rw [cut_comparison_adjoint (D.goodLift 1 j) (gl 1) A (γ 1) (ad 1) S]
     exact congrArg (fun z : Data.Tables j ↦ star (γ 1) • z) he

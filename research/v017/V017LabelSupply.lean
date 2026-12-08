@@ -44,7 +44,9 @@ lemma label_clearing_integral {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data 
         (ιℓ ((D.chosenGroupOrder • tupleProj O c y).1.1 x i))‖ ≤ 1
       rw [← PadicComplex.coe_eq, PadicComplex.norm_extends]
       change ‖ιℓ ((D.chosenGroupOrder • (tupleProj O c y).toSmoothForm).1 x i)‖ ≤ 1 at hi
-      simpa only [map_nsmul] using hi) g
+      change ‖ιℓ ((toSmoothForm (D.chosenGroupOrder • tupleProj O c y)).1 x i)‖ ≤ 1
+      rw [map_nsmul]
+      exact hi) g
 
 /-- Self-adjoint projections preserve a test if they preserve its defining
 intersection. This uses the actual IsTested predicate. -/
@@ -202,9 +204,10 @@ lemma groupAlgAction_hecke_commute {E r n} [Field E] [CMType E] [WeilData E]
         rw [← Module.End.mul_apply,
           ← (commute_supportedOn_trivialOn h (by grind [liftResidue, mem_trivialOn, mem_supportedOn])).map,
           Module.End.mul_apply]).symm)
-  change _ ((O.formAction.asAlgebraHom e) y) = (O.formAction.asAlgebraHom e) _
-  rw [asAlgebraHom_eq_sum]
-  simp [h, LinearMap.sum_apply, map_sum]
+  change (O.heckePolyOnForms hw hS X) ((O.formAction.asAlgebraHom e) y) =
+    (O.formAction.asAlgebraHom e) ((O.heckePolyOnForms hw hS X) y)
+  rw [asAlgebraHom_eq_sum O.formAction]
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, h]
 
 /-- Every central group-algebra action preserves the intersection
 defining the actual off-level Hecke test. -/

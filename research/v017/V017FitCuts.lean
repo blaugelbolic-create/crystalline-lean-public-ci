@@ -84,8 +84,7 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
     have hq : IsAuxTwist (badPlaces D κ.1) ϑ.Q ϑ.invAvatar (crudeUnit κ.1 D) :=
       (H κ j).1
     change DenominatorLe κ.2 O D.e₀ Z (rowBudget D κ.1 * Real.log κ.1)
-    refine denominatorLe_rowBudget (D := D) (ℓ := κ.1) (O := O)
-      (E := D.e₀) (Z := Z) ‹PadicIso κ.1› ϑ hq ?_
+    refine @denominatorLe_rowBudget _ D κ.1 ⟨⟩ ⟨κ.2⟩ ϑ hq _ _ _ _ O D.e₀ Z ?_
     apply Submodule.map_le_iff_le_comap.2
     apply D.range_goodLift_le
     intro q y a c k m
