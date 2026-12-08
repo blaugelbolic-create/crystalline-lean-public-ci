@@ -60,8 +60,8 @@ lemma cutRepairIn_of_rank (hZW : Z ≤ W)
       good (b • x) := by
     let b' : embValRing (ι := place) := ⟨b, by
       change ‖algebraMap (PadicAlgCl ℓ) ℂ_[ℓ] (ι b)‖ ≤ 1
-      rw [PadicComplex.norm_extends]
-      exact hb⟩
+      rw [← PadicComplex.coe_eq]
+      exact (PadicComplex.norm_extends ℓ (ι b)).trans_le hb⟩
     exact ⟨Submodule.smul_mem (integralForms place) b' hx.1,
       Submodule.smul_mem (testedSpace O e₀ W) b hx.2⟩
   let ret := Z.starProjection.toLinearMap
