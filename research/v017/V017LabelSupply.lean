@@ -40,7 +40,9 @@ lemma label_clearing_integral {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data 
     (by
       intro x hx i
       have hi := h' x hx i
-      change ‖ιℓ ((D.chosenGroupOrder • tupleProj O c y).1.1 x i)‖ ≤ 1
+      change ‖algebraMap (PadicAlgCl ℓ) ℂ_[ℓ]
+        (ιℓ ((D.chosenGroupOrder • tupleProj O c y).1.1 x i))‖ ≤ 1
+      rw [← PadicComplex.coe_eq, PadicComplex.norm_extends]
       change ‖ιℓ ((D.chosenGroupOrder • (tupleProj O c y).toSmoothForm).1 x i)‖ ≤ 1 at hi
       simpa only [map_nsmul] using hi) g
 
@@ -145,7 +147,7 @@ lemma idempotent_kills_cut_complement {V : Type} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] [Module.Finite ℂ V] (W : Submodule ℂ V)
     (Q : V →ₗ[ℂ] V) (hQ : Q.IsSymmetric) (hQQ : ∀ x, Q (Q x) = Q x)
     {x : V} (hx : x ∈ W ⊓ (W.map Q)ᗮ) : Q x = 0 := by
-  apply inner_self_eq_zero.mp
+  apply (inner_self_eq_zero (𝕜 := ℂ)).mp
   rw [← hQ (Q x) x, hQQ x]
   exact hx.2 (Q x) ⟨x,hx.1,rfl⟩
 
@@ -200,7 +202,9 @@ lemma groupAlgAction_hecke_commute {E r n} [Field E] [CMType E] [WeilData E]
         rw [← Module.End.mul_apply,
           ← (commute_supportedOn_trivialOn h (by grind [liftResidue, mem_trivialOn, mem_supportedOn])).map,
           Module.End.mul_apply]).symm)
-  simp [AuxPair.groupAlgAction, asAlgebraHom_eq_sum, h]
+  change _ ((O.formAction.asAlgebraHom e) y) = (O.formAction.asAlgebraHom e) _
+  rw [asAlgebraHom_eq_sum]
+  simp [h, LinearMap.sum_apply, map_sum]
 
 /-- Every central group-algebra action preserves the intersection
 defining the actual off-level Hecke test. -/

@@ -73,7 +73,9 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         isApt_rank_one _ h, le_rfl⟩, _, LValueData.auxPair_lifts_trivialLift _, _, _, F' ⟨(p, j),
         h⟩, by simp [twist_one_spec], (H ..).2.1 (.inr _)⟩))⟩⟩, (.of_le s' fun _ ↦ H _ · |>.2.2 · · ·)⟩
   · refine ⟨s, ?_⟩
-    intro j κ Q hQ
+    intro j κ
+    dsimp only
+    intro Q hQ
     letI : ThePrime κ.1 := ⟨⟩
     letI : PadicIso κ.1 := ⟨κ.2⟩
     let ϑ := (τ κ).powTwist j
