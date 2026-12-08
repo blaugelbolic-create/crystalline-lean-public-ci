@@ -58,7 +58,7 @@ theorem exists_integral_pivots {K V F I J : Type} [Field K]
     apply z.ext
     intro k
     change z k (v i) = z k (∑ j, z j (v i) • v (a j))
-    simp [map_sum, map_smul, hδ, eq_comm]
+    simp [map_sum, map_smul, hδ, mul_ite, eq_comm]
 
 /-- The selected pivot columns are scaled, and the remaining columns are
 corrected by integral combinations of those pivots. The determinant cost
@@ -83,7 +83,81 @@ theorem corrected_leakage_zero {K V Y P : Type} [Field K]
   classical
   simp [map_sum, map_smul, h]
 
+/-- The actual repair of a second family, after arranging its selected columns
+first. No common scalar projector is applied to the other columns. The
+predicate `good` represents integrality AND the original full-space test. -/
+theorem split_family_repair {K F V Y Z P N : Type} [Field K] [NormedField F]
+    [AddCommGroup V] [Module K V] [AddCommGroup Y] [Module K Y]
+    [AddCommGroup Z] [Module K Z]
+    [Fintype P] [Fintype N] [DecidableEq P] [DecidableEq N]
+    (φ : K →+* F) (good : V → Prop) (hzero : good 0)
+    (hadd : ∀ x y, good x → good y → good (x+y))
+    (hneg : ∀ x, good x → good (-x))
+    (hsmul : ∀ (a : K) x, ‖φ a‖ ≤ 1 → good x → good (a • x))
+    (retain : V →ₗ[K] Z) (leak : V →ₗ[K] Y)
+    (E : V →ₗ[K] V) (a : K)
+    (hE : ∀ x, good x → good (E x))
+    (hret : ∀ x, retain (E x) = a • retain x)
+    (hleak : ∀ x, leak (E x) = 0)
+    (v : P ⊕ N → V) (hv : ∀ j, good (v j))
+    (c : Matrix P N K)
+    (hc : ∀ i j, ‖φ (c i j)‖ ≤ 1)
+    (hrel : ∀ j, leak (v (Sum.inr j)) =
+      ∑ i, c i j • leak (v (Sum.inl i))) :
+    ∃ (w : P ⊕ N → V) (U : Matrix (P ⊕ N) (P ⊕ N) K),
+      (∀ j, good (w j) ∧ leak (w j) = 0) ∧
+      (∀ j, retain (w j) = ∑ i, U i j • retain (v i)) ∧
+      U.det = a ^ Fintype.card P := by
+  classical
+  let w : P ⊕ N → V := Sum.elim
+    (fun i ↦ E (v (Sum.inl i)))
+    (fun j ↦ v (Sum.inr j) - ∑ i, c i j • v (Sum.inl i))
+  let U : Matrix (P ⊕ N) (P ⊕ N) K :=
+    Matrix.fromBlocks (Matrix.diagonal (fun _ : P ↦ a)) (-c)
+      (0 : Matrix N P K) (1 : Matrix N N K)
+  have hsum (j : N) (s : Finset P) :
+      good (∑ i ∈ s, c i j • v (Sum.inl i)) := by
+    induction s using Finset.induction_on with
+    | empty => simpa using hzero
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi]
+      exact hadd _ _ (hsmul _ _ (hc i j) (hv _)) ih
+  refine ⟨w, U, ?_, ?_, pivot_block_det a c⟩
+  · intro j
+    cases j with
+    | inl i => exact ⟨hE _ (hv _), hleak _⟩
+    | inr j =>
+      change good (v (Sum.inr j) - ∑ i, c i j • v (Sum.inl i)) ∧ _
+      constructor
+      · rw [sub_eq_add_neg]
+        exact hadd _ _ (hv _) (hneg _ (hsum j Finset.univ))
+      · exact corrected_leakage_zero leak (fun i ↦ v (Sum.inl i))
+          (v (Sum.inr j)) (fun i ↦ c i j) (hrel j)
+  · intro j
+    cases j with
+    | inl j =>
+      simp [w, U, Finset.sum_sum_type, hret, Matrix.diagonal_apply,
+        Matrix.fromBlocks, ite_smul, eq_comm]
+    | inr j =>
+      simp [w, U, Finset.sum_sum_type, Matrix.fromBlocks,
+        Matrix.one_apply, ite_smul, eq_comm, sub_eq_add_neg, Finset.sum_neg_distrib,
+        add_comm]
+
+/-- Passing from repaired retained columns to the determinant pairing.
+The first family is untouched. -/
+theorem pairing_matrix_repair {K Z I : Type} [Field K]
+    [AddCommGroup Z] [Module K Z] [Fintype I] [DecidableEq I]
+    (l : I → Module.Dual K Z) (v w : I → Z) (U : Matrix I I K)
+    (h : ∀ j, w j = ∑ i, U i j • v i) :
+    (Matrix.of fun i j ↦ l i (w j)) =
+      (Matrix.of fun i j ↦ l i (v j)) * U := by
+  ext i j
+  simp [h j, Matrix.mul_apply, mul_comm]
+
+
 end V017
 #print axioms V017.exists_integral_pivots
 #print axioms V017.pivot_block_det
 #print axioms V017.corrected_leakage_zero
+#print axioms V017.split_family_repair
+#print axioms V017.pairing_matrix_repair
