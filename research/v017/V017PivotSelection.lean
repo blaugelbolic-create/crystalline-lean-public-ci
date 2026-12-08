@@ -207,7 +207,7 @@ theorem family_rank_repair {K F V Y Z I : Type} [Field K] [NormedField F]
   have el (i : Fin (finrank K R)) : e (Sum.inl i) = s i := by
     simp only [e, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl]
     change (↑(Equiv.ofInjective s hs i) : I) = s i
-    exact Equiv.ofInjective_apply s hs i
+    exact congrArg Subtype.val (Equiv.ofInjective_apply s hs i)
   have er (j : N) : e (Sum.inr j) = j.1 := by
     simp only [e, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr, Equiv.refl_apply]
     rfl
