@@ -50,8 +50,9 @@ variable {T U V} [NormedAddCommGroup T] [InnerProductSpace ℂ T] [Module.Finite
 
 
 variable {P} {D : Data P} {j : D.LiftIndex} {ϑ : D.Twist} {gl : Tables j →ₗ[ℂ]
-  (D.auxPair ϑ j).FormV} {L Lfull : Submodule ℂ _} {β} (sep : ∀ z : L, gl.adjoint z = 0 → z = 0)
-  (tst : ∀ (z : SubmoduleElem L), (D.auxPair ϑ.toTameChar j).IsTested D.e₀ Lfullᗮ (gl ((adjoint gl) z)))
+  (D.auxPair ϑ j).FormV} {L Lfull : Submodule ℂ (D.auxPair ϑ j).FormV}
+  {β : ℝ} (sep : ∀ z : L, gl.adjoint z.1 = 0 → z = 0)
+  (tst : ∀ z : L, (D.auxPair ϑ j).IsTested D.e₀ Lfullᗮ (gl (gl.adjoint z.1)))
 
 
 include sep tst in
