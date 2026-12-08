@@ -5,6 +5,7 @@ on:
     branches: [v12-bounded-common-quotient]
     paths:
       - 'research/v017/V017PivotSelection.lean'
+      - 'research/v017/V017RankTransport.lean'
       - '.github/workflows/v017-pivot.yml'
 permissions:
   contents: read
@@ -51,6 +52,19 @@ jobs:
               assert {x.strip() for x in ax.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, (n,ax)
           print("PASS: all eight declarations and axiom profiles")
           PY
+          cp ../../research/v017/V017RankTransport.lean V017RankTransport.lean
+          sha256sum V017RankTransport.lean
+          lake env lean V017RankTransport.lean 2>&1 | tee v017-rank.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          names={'rank_eq_of_ker_eq','orthogonal_map_iff_adjoint','starProjection_eq_zero_iff_mem_orthogonal','rank_transport','image_sectors_orthogonal','image_orthogonal_eq_cut_complement'}
+          rows=re.findall(r"^'V017\.([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)$",Path('v017-rank.log').read_text(),re.M)
+          assert len(rows)==len(names) and {n for n,_ in rows}==names,rows
+          for n,ax in rows:
+              assert {x.strip() for x in ax.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('PASS: all six rank-transport declarations')
+          PY
       - name: Preserve exact sources and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,3 +73,5 @@ jobs:
           path: |
             upstream/grh-compact/V017PivotSelection.lean
             upstream/grh-compact/v017-pivot.log
+            upstream/grh-compact/V017RankTransport.lean
+            upstream/grh-compact/v017-rank.log
