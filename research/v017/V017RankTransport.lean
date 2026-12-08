@@ -41,7 +41,8 @@ lemma starProjection_eq_zero_iff_mem_orthogonal (R : Submodule ℂ V) (x : V) :
     apply Subtype.ext
     simpa [Submodule.starProjection_apply] using h
   · intro h
-    simp [Submodule.starProjection_apply, h]
+    change (↑(R.orthogonalProjectionOnto x) : V) = 0
+    rw [h, Submodule.coe_zero]
 
 /-- Exact rank identity on the common source cut, with Y = u(S^perp).
 This statement has no isometry hypothesis and allows non-invariant A A*. -/
@@ -68,8 +69,10 @@ theorem rank_transport (u : H →ₗ[ℂ] V) (X : T →ₗ[ℂ] V)
   rw [orthogonal_map_iff_adjoint, hcomp]
   constructor
   · intro h
+    have hn : star γ * γ ≠ 0 := mul_ne_zero (by simpa using hγ) hγ
     have hh := (Sᗮ)ᗮ.smul_mem (star γ * γ)⁻¹ h
-    simpa [smul_smul, hγ] using hh
+    rw [smul_smul, inv_mul_cancel₀ hn, one_smul] at hh
+    exact hh
   · intro h
     exact (Sᗮ)ᗮ.smul_mem _ h
 
@@ -95,7 +98,7 @@ lemma image_sectors_orthogonal (u : H →ₗ[ℂ] V) (P : H →ₗ[ℂ] H)
     _ = 0 := by rw [h₂, inner_zero_right]
 
 /-- Identification of the leakage space, using the full source decomposition
-and injectivity of the lift. The forward inclusion does not require injectivity. -/
+and orthogonality of its images. No injectivity of the lift is required. -/
 lemma image_orthogonal_eq_cut_complement (u : H →ₗ[ℂ] V)
     (S : Submodule ℂ H) (ho : Sᗮ.map u ≤ (S.map u)ᗮ) :
     Sᗮ.map u = u.range ⊓ (S.map u)ᗮ := by
