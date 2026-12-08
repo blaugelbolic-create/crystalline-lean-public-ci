@@ -44,12 +44,12 @@ jobs:
           python - <<'PY'
           import re
           from pathlib import Path
-          expected = {'V017.exists_integral_pivots','V017.pivot_block_det','V017.corrected_leakage_zero','V017.split_family_repair','V017.pairing_matrix_repair'}
+          expected = {'V017.exists_integral_pivots','V017.pivot_block_det','V017.corrected_leakage_zero','V017.split_family_repair','V017.pairing_matrix_repair','V017.family_rank_repair','V017.family_rank_pairing_repair','V017.cut_test_of_full'}
           rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)$", Path("v017-pivot.log").read_text(), re.M)
           assert len(rows)==len(expected) and {n for n,_ in rows}==expected, rows
           for n, ax in rows:
               assert {x.strip() for x in ax.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, (n,ax)
-          print("PASS: all five declarations and axiom profiles")
+          print("PASS: all eight declarations and axiom profiles")
           PY
       - name: Preserve exact sources and logs
         if: always()

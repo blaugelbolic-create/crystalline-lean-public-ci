@@ -1,5 +1,6 @@
 import Lib.General.LinearAlgebra.CommonEigenvectors
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-! Rank-sensitive second-family repair for the v0.17 manuscript.
 This module is a proof candidate until its kernel and axiom audit passes.
@@ -170,9 +171,118 @@ theorem pairing_matrix_repair {K Z I : Type} [Field K]
   simp [h j, Matrix.mul_apply, mul_comm]
 
 
+/-- Select pivots in the span of the actual leakage columns and transport
+the verified split construction back to the original index. -/
+theorem family_rank_repair {K F V Y Z I : Type} [Field K] [NormedField F]
+    [AddCommGroup V] [Module K V] [AddCommGroup Y] [Module K Y]
+    [Module.Finite K Y] [AddCommGroup Z] [Module K Z]
+    [Fintype I] [DecidableEq I]
+    (φ : K →+* F) (good : V → Prop) (hzero : good 0)
+    (hadd : ∀ x y, good x → good y → good (x+y))
+    (hneg : ∀ x, good x → good (-x))
+    (hsmul : ∀ (a : K) x, ‖φ a‖ ≤ 1 → good x → good (a • x))
+    (retain : V →ₗ[K] Z) (leak : V →ₗ[K] Y)
+    (E : V →ₗ[K] V) (a : K)
+    (hE : ∀ x, good x → good (E x))
+    (hret : ∀ x, retain (E x) = a • retain x)
+    (hleak : ∀ x, leak (E x) = 0)
+    (v : I → V) (hv : ∀ j, good (v j)) :
+    ∃ (w : I → V) (U : Matrix I I K),
+      (∀ j, good (w j) ∧ leak (w j) = 0) ∧
+      (∀ j, retain (w j) = ∑ i, U i j • retain (v i)) ∧
+      U.det = a ^ finrank K (Submodule.span K (Set.range (leak ∘ v))) := by
+  let R := Submodule.span K (Set.range (leak ∘ v))
+  let p : I → R := fun i ↦ ⟨leak (v i), Submodule.subset_span ⟨i, rfl⟩⟩
+  have hp : Submodule.span K (Set.range p) = ⊤ := by
+    exact (Submodule.span_range_subtype_eq_top_iff R
+      (fun i ↦ Submodule.subset_span (⟨i, rfl⟩ : leak (v i) ∈ Set.range (leak ∘ v)))).2 rfl
+  obtain ⟨s, c, hs, hc, hnorm⟩ :=
+    exists_integral_pivots (Module.finBasis K R) p hp φ
+  letI : DecidablePred (· ∈ Set.range s) := Classical.decPred _
+  let N := (Set.range s)ᶜ
+  letI : Fintype N := Fintype.ofFinite N
+  let e : (Fin (finrank K R) ⊕ N) ≃ I :=
+    ((Equiv.ofInjective s hs).sumCongr (Equiv.refl N)).trans
+      (Equiv.Set.sumCompl (Set.range s))
+  have el (i : Fin (finrank K R)) : e (Sum.inl i) = s i := by
+    simp [e]
+  have er (j : N) : e (Sum.inr j) = j.1 := by
+    simp [e]
+  let d : Matrix (Fin (finrank K R)) N K := fun i j ↦ c j.1 i
+  have hrel (j : N) : leak (v (e (Sum.inr j))) =
+      ∑ i, d i j • leak (v (e (Sum.inl i))) := by
+    simpa [el, er, d, p] using congrArg (fun x : R ↦ (x : Y)) (hc j.1)
+  obtain ⟨w, U, hw, hU, hdet⟩ :=
+    split_family_repair φ good hzero hadd hneg hsmul retain leak E a hE hret hleak
+      (v ∘ e) (fun j ↦ hv (e j)) d (fun i j ↦ hnorm j.1 i) hrel
+  let M : Matrix I I K := U.submatrix e.symm e.symm
+  refine ⟨w ∘ e.symm, M, fun j ↦ hw (e.symm j), ?_, ?_⟩
+  · intro j
+    calc
+      retain (w (e.symm j)) = ∑ i, U i (e.symm j) • retain (v (e i)) :=
+        hU (e.symm j)
+      _ = ∑ i, M i j • retain (v i) := by
+        simpa [M, Matrix.submatrix] using
+          (Equiv.sum_comp e (fun i : I ↦ M i j • retain (v i)))
+  · calc
+      M.det = U.det := Matrix.det_submatrix_equiv_self e.symm U
+      _ = a ^ finrank K R := by simpa using hdet
+
+/-- Fixed first family: the exact determinant multiplier for the actual
+leakage span, without choosing an ordering of the original index. -/
+theorem family_rank_pairing_repair {K F V Y Z I : Type} [Field K] [NormedField F]
+    [AddCommGroup V] [Module K V] [AddCommGroup Y] [Module K Y]
+    [Module.Finite K Y] [AddCommGroup Z] [Module K Z]
+    [Fintype I] [DecidableEq I]
+    (φ : K →+* F) (good : V → Prop) (hzero : good 0)
+    (hadd : ∀ x y, good x → good y → good (x+y))
+    (hneg : ∀ x, good x → good (-x))
+    (hsmul : ∀ (a : K) x, ‖φ a‖ ≤ 1 → good x → good (a • x))
+    (retain : V →ₗ[K] Z) (leak : V →ₗ[K] Y)
+    (E : V →ₗ[K] V) (a : K)
+    (hE : ∀ x, good x → good (E x))
+    (hret : ∀ x, retain (E x) = a • retain x)
+    (hleak : ∀ x, leak (E x) = 0)
+    (v : I → V) (hv : ∀ j, good (v j)) (l : I → Module.Dual K Z) :
+    ∃ (w : I → V) (U : Matrix I I K),
+      (∀ j, good (w j) ∧ leak (w j) = 0) ∧
+      (Matrix.of fun i j ↦ l i (retain (w j))) =
+        (Matrix.of fun i j ↦ l i (retain (v j))) * U ∧
+      U.det = a ^ finrank K (Submodule.span K (Set.range (leak ∘ v))) := by
+  obtain ⟨w, U, hw, hU, hdet⟩ :=
+    family_rank_repair φ good hzero hadd hneg hsmul retain leak E a hE hret hleak v hv
+  exact ⟨w, U, hw, pairing_matrix_repair l (retain ∘ v) (retain ∘ w) U hU, hdet⟩
+
+open Submodule in
+/-- Original full-space test plus removal of the complementary component
+implies the cut test. The inclusion W ≤ M is supplied by the original
+Hecke-test consumer. -/
+theorem cut_test_of_full {V : Type} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [Module.Finite ℂ V]
+    (L W M : Submodule ℂ V) (hLW : L ≤ W) (hWM : W ≤ M)
+    (y : V) (hy : y ∈ (M ⊓ Wᗮ)ᗮ) (hl : y ∈ (W ⊓ Lᗮ)ᗮ) :
+    y ∈ (M ⊓ Lᗮ)ᗮ := by
+  intro x hx
+  obtain ⟨a, ha, b, hb, hab⟩ := W.exists_add_mem_mem_orthogonal x
+  have hbL : b ∈ Lᗮ := Submodule.orthogonal_le hLW hb
+  have haL : a ∈ Lᗮ := by
+    have hh := Lᗮ.sub_mem hx.2 hbL
+    simpa [hab] using hh
+  have hbM : b ∈ M := by
+    have hh := M.sub_mem hx.1 (hWM ha)
+    simpa [hab] using hh
+  have ha0 : inner ℂ a y = 0 := hl a ⟨ha, haL⟩
+  have hb0 : inner ℂ b y = 0 := hy b ⟨hbM, hb⟩
+  rw [hab, inner_add_left, ha0, hb0, add_zero]
+
+
 end V017
 #print axioms V017.exists_integral_pivots
 #print axioms V017.pivot_block_det
 #print axioms V017.corrected_leakage_zero
 #print axioms V017.split_family_repair
 #print axioms V017.pairing_matrix_repair
+
+#print axioms V017.family_rank_repair
+#print axioms V017.family_rank_pairing_repair
+#print axioms V017.cut_test_of_full
