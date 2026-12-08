@@ -78,7 +78,14 @@ theorem pivot_block_det {K P N : Type} [Field K]
     (Matrix.diagonal (fun _ : P ↦ a)) (-c) (1 : Matrix N N K)
   have h' : (Matrix.diagonal (fun _ : P ↦ a)).det * (1 : Matrix N N K).det =
       a ^ Fintype.card P := by simp [Matrix.det_diagonal]
-  convert h.trans h' using 1 <;> try rfl <;> try (congr 1) <;> apply Subsingleton.elim
+  convert h.trans h' using 1
+  let M : Matrix (P ⊕ N) (P ⊕ N) K :=
+    Matrix.fromBlocks (Matrix.diagonal (fun _ : P ↦ a)) (-c)
+      (0 : Matrix N P K) (1 : Matrix N N K)
+  have heq (d e : DecidableEq (P ⊕ N)) :
+      @Matrix.det (P ⊕ N) d _ K _ M = @Matrix.det (P ⊕ N) e _ K _ M := by
+    rw [Subsingleton.elim d e]
+  exact heq _ _
 
 /-- Ordinary algebraic interface for the cancellation of the leakage:
 the projector need be applied only to the selected columns.
