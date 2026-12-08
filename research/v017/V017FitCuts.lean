@@ -12,6 +12,8 @@ namespace V017
 /-- Q is any linear map acting as identity or zero on each good label
 space. No assertion is made for arbitrary cuts of an isotypic component. -/
 def CutDenominatorSupply {P} (D : Data P) (θ : PrimePadicIso → D.MFoldTwist) : Prop :=
+  (∀ T : Finset ℕ, (∀ l ∈ T, l.Prime) →
+    ∑ l ∈ T, rowBudget D l * Real.log l ≤ D.B₀) ∧
   ∀ (j : D.LiftIndex) (κ : PrimePadicIso),
     let ϑ := (θ κ).powTwist j
     let O := D.auxPair ϑ j
@@ -70,7 +72,8 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         (H ..).1 (span_mono (forall_eq.2 ⟨by simp, ⟨_, trivialLift_mem_range_tupleProj_rank_one _ h,
         isApt_rank_one _ h, le_rfl⟩, _, LValueData.auxPair_lifts_trivialLift _, _, _, F' ⟨(p, j),
         h⟩, by simp [twist_one_spec], (H ..).2.1 (.inr _)⟩))⟩⟩, (.of_le s' fun _ ↦ H _ · |>.2.2 · · ·)⟩
-  · intro j κ Q hQ
+  · refine ⟨s, ?_⟩
+    intro j κ Q hQ
     have := ThePrime.mk
     apply denominatorLe_rowBudget _ _ (H ..).1
     apply Submodule.map_le_iff_le_comap.2
