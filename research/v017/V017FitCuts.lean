@@ -74,8 +74,9 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         h⟩, by simp [twist_one_spec], (H ..).2.1 (.inr _)⟩))⟩⟩, (.of_le s' fun _ ↦ H _ · |>.2.2 · · ·)⟩
   · refine ⟨s, ?_⟩
     intro j κ Q hQ
-    have := ThePrime.mk
-    apply denominatorLe_rowBudget _ _ (H ..).1
+    letI : ThePrime κ.1 := ⟨⟩
+    letI : PadicIso κ.1 := ⟨κ.2⟩
+    apply denominatorLe_rowBudget (D := D) (ℓ := κ.1) ‹PadicIso κ.1› _ (H ..).1
     apply Submodule.map_le_iff_le_comap.2
     apply D.range_goodLift_le
     intro q y a c k m

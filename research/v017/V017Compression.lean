@@ -33,7 +33,7 @@ lemma cut_comparison_injective (u : H →ₗ[ℂ] V) (X : T →ₗ[ℂ] V)
     apply ext_inner_left ℂ
     intro z
     obtain ⟨t,rfl⟩ := hsur z
-    rw [adjoint_inner_right, adjoint_inner_right, hxy]
+    rw [← adjoint_inner_right, ← adjoint_inner_right, hxy]
   intro x y hxy
   apply Subtype.ext
   apply hA

@@ -37,7 +37,11 @@ lemma label_clearing_integral {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data 
     simpa using! (weylGauge_le_one_iff (ι := _) _ hg).1 (hy _))
   intro g
   exact weylGauge_le_one_of_integralAbove (ι := _) _
-    (by simpa using! h' · ·) g
+    (by
+      intro x hx i
+      have hi := h' x hx i
+      change ‖ιℓ ((D.chosenGroupOrder • tupleProj O c y).toSmoothForm x i)‖ ≤ 1
+      simpa [nsmul_eq_mul] using hi) g
 
 /-- Self-adjoint projections preserve a test if they preserve its defining
 intersection. This uses the actual IsTested predicate. -/
