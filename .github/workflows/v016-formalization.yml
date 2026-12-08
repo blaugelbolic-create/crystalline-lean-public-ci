@@ -293,7 +293,7 @@ jobs:
           if not status.exists(): raise SystemExit('No build results')
           targets = {
             'New.Selmer.V016Core': ['V016.one_sided_cost','V016.common_compression_ratio','V016.complementary_cost','V016.residual_constant','V016.projection_integral_constant','V016.projection_fraction','V016.singular_series_error_constant'],
-            'New.Selmer.V016CutRepair': ['V016.repaired_denominator_bound','Data.norm_det_compressedGramOp_padic_le_repaired']
+            'New.Selmer.V016CutRepair': ['V016.repaired_denominator_bound','Data.norm_det_compressedGramOp_padic_le_repaired','V016.repaired_denominator_bound_in','Data.norm_det_compressedGramOp_padic_le_repaired_in']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue
