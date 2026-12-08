@@ -39,7 +39,8 @@ lemma starProjection_eq_zero_iff_mem_orthogonal (R : Submodule ℂ V) (x : V) :
   constructor
   · intro h
     apply Subtype.ext
-    simpa [Submodule.starProjection_apply] using h
+    change (↑(R.orthogonalProjectionOnto x) : V) = 0 at h
+    exact h
   · intro h
     change (↑(R.orthogonalProjectionOnto x) : V) = 0
     rw [h, Submodule.coe_zero]
