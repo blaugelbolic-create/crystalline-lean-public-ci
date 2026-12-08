@@ -59,8 +59,9 @@ lemma cutRepairIn_of_rank (hZW : Z ≤ W)
   have hsmul (b : ℂ) (x : O.FormV) (hb : ‖ι.toRingHom b‖ ≤ 1) (hx : good x) :
       good (b • x) := by
     let b' : embValRing (ι := place) := ⟨b, by
-      change ‖complexToCp ι b‖ ≤ 1
-      rwa [PadicComplex.norm_extends]⟩
+      change ‖algebraMap (PadicAlgCl ℓ) ℂ_[ℓ] (ι b)‖ ≤ 1
+      rw [PadicComplex.norm_extends]
+      exact hb⟩
     exact ⟨Submodule.smul_mem (integralForms place) b' hx.1,
       Submodule.smul_mem (testedSpace O e₀ W) b hx.2⟩
   let ret := Z.starProjection.toLinearMap
@@ -74,7 +75,9 @@ lemma cutRepairIn_of_rank (hZW : Z ≤ W)
     refine ⟨(hv j).1.1, isTested_cut_of_full O e₀ Z W hZW hW (hv j).1.2 ?_⟩
     apply (Submodule.orthogonalProjectionOnto_eq_zero_iff).1
     apply Subtype.ext
-    simpa [leak, Submodule.starProjection_apply] using (hv j).2
+    have hz := (hv j).2
+    change (↑((W ⊓ Zᗮ).orthogonalProjectionOnto (v j)) : O.FormV) = 0 at hz
+    exact hz
   · have hspan : Submodule.span ℂ (Set.range (leak ∘ y')) ≤ B.map leak := by
       apply Submodule.span_le.2
       rintro _ ⟨i, rfl⟩
@@ -102,7 +105,7 @@ lemma norm_det_compressedGramOp_arch_le_cut (e : Lfull = (D.goodLift ϑ j).range
   (S : ∀ ζ σ, smallHookNumber j * (gl ζ).normSqAt σ ≤ Real.exp β * ∑ a, weylNormSq (σ ∘ ζ a))
   (σ : ℂ ≃+* ℂ) :
   ‖σ (compressedGramOp (smallHookNumber j) L gl).det‖ ≤ Real.exp (finrank ℂ L * β) := by
-  erw [← place_apply σ.toRingHom, End.det_eq_prod_roots_charpoly_of_splits (splits _), exp_nat_mul,
+  erw [← place_apply σ.toRingHom, End.det_eq_prod_roots_charpoly_of_splits (splits _), Real.exp_nat_mul,
     map_multiset_prod, ← charpoly_natDegree, ← card_roots_eq_natDegree]
   refine Multiset.prod_map_le_pow_card (by simp) fun α h ↦ ((End.hasEigenvalue_iff_isRoot_charpoly
     ..).2 (Polynomial.mem_roots'.1 h).2).exists_hasEigenvector.elim fun z h ↦ ?_
@@ -119,7 +122,7 @@ lemma norm_det_compressedGramOp_arch_le_cut (e : Lfull = (D.goodLift ϑ j).range
   simpa [ζ, comp_def, abs_of_pos, field, ↓Complex.norm_real, le_of_lt, (sum_pos' (by simp)
     ((not_forall.1 (h.2 ∘ sep z ∘ PiLp.ext)).imp (⟨mem_univ ·,
     weylGram_posDef.re_dotProduct_pos <| by simpa [funext_iff, SmallFormValues] using! ·⟩)) : 0 <
-    ∑ i, weylNormSq (σ <| ζ i ·)), exp_pos] using this
+    ∑ i, weylNormSq (σ <| ζ i ·)), Real.exp_pos] using this
 end Data
 
 #print axioms V017.testedSpace

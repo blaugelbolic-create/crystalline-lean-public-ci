@@ -268,13 +268,14 @@ jobs:
         run: |
           cp audit/v016/V016Core.lean audit/v016/V016CutRepair.lean upstream/grh-compact/src/New/Selmer/
           cp research/v017/V017PivotSelection.lean audit/v016/V017CutBridge.lean upstream/grh-compact/src/New/Selmer/
-          sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean
+          cp research/v017/V017GlobalHeight.lean upstream/grh-compact/src/New/Selmer/
+          sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean research/v017/V017GlobalHeight.lean
       - name: Kernel check algebra and actual source consumer
         working-directory: upstream/grh-compact
         run: |
           set -o pipefail
           status=0
-          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge; do
+          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight; do
             if lake build "$mod" 2>&1 | tee "$mod.log"; then
               echo "$mod PASS" | tee -a v016-status.log
             else
@@ -296,7 +297,8 @@ jobs:
             'New.Selmer.V016Core': ['V016.one_sided_cost','V016.common_compression_ratio','V016.complementary_cost','V016.residual_constant','V016.projection_integral_constant','V016.projection_fraction','V016.singular_series_error_constant'],
             'New.Selmer.V016CutRepair': ['V016.repaired_denominator_bound','Data.norm_det_compressedGramOp_padic_le_repaired','V016.repaired_denominator_bound_in','Data.norm_det_compressedGramOp_padic_le_repaired_in'],
             'New.Selmer.V017PivotSelection': ['V017.exists_integral_pivots','V017.pivot_block_det','V017.corrected_leakage_zero','V017.split_family_repair','V017.pairing_matrix_repair','V017.family_rank_repair','V017.family_rank_pairing_repair','V017.cut_test_of_full'],
-            'New.Selmer.V017CutBridge': ['V017.testedSpace','V017.isTested_cut_of_full','V017.cutRepairIn_of_rank','Data.norm_det_compressedGramOp_arch_le_cut']
+            'New.Selmer.V017CutBridge': ['V017.testedSpace','V017.isTested_cut_of_full','V017.cutRepairIn_of_rank','Data.norm_det_compressedGramOp_arch_le_cut'],
+            'New.Selmer.V017GlobalHeight': ['V017.rank_cost_le_pow','V017.heightLe_ratio_clear','V017.heightLe_common_cut_ratio']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue
@@ -320,4 +322,5 @@ jobs:
             upstream/grh-compact/audit-V016*.lean
             audit/v016/*.lean
             research/v017/V017PivotSelection.lean
+            research/v017/V017GlobalHeight.lean
             upstream/grh-compact/audit-V017*.lean
