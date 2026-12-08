@@ -76,7 +76,14 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
     intro j κ Q hQ
     letI : ThePrime κ.1 := ⟨⟩
     letI : PadicIso κ.1 := ⟨κ.2⟩
-    apply denominatorLe_rowBudget (D := D) (ℓ := κ.1) ‹PadicIso κ.1› _ (H ..).1
+    let ϑ := (τ κ).powTwist j
+    let O := D.auxPair ϑ j
+    let Z := (D.goodLift ϑ j).range.map Q
+    have hq : IsAuxTwist (badPlaces D κ.1) ϑ.Q ϑ.invAvatar (crudeUnit κ.1 D) :=
+      (H κ j).1
+    change DenominatorLe κ.2 O D.e₀ Z (rowBudget D κ.1 * Real.log κ.1)
+    refine denominatorLe_rowBudget (D := D) (ℓ := κ.1) (O := O)
+      (E := D.e₀) (Z := Z) ‹PadicIso κ.1› ϑ hq ?_
     apply Submodule.map_le_iff_le_comap.2
     apply D.range_goodLift_le
     intro q y a c k m
@@ -90,7 +97,7 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         ⟨c, m, isApt_auxPair D _ j k, D.range_tupleIdem_le k⟩, _, D.lifts_auxLift _ a.2, _, _,
         F ⟨j, q, by simpa using mt (D.goodForms_inf_eigenPart_eq_bot (D.hasRigidLabels_spaceW j)
         (D.hasRigidLabels_spaceW ⟨_, D.nat_le_of_hasLogBound, .refl⟩) · |>.le a) hy⟩,
-        by simp [auxPair, liftChar, twist_one_spec], (H ..).2.1 (.inl _)⟩
+        by simp [auxPair, liftChar, twist_one_spec], (H κ j).2.1 (.inl _)⟩
     · rw [hzero]
       exact zero_mem _
 

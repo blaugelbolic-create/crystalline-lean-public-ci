@@ -40,8 +40,9 @@ lemma label_clearing_integral {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data 
     (by
       intro x hx i
       have hi := h' x hx i
-      change ‖ιℓ ((D.chosenGroupOrder • tupleProj O c y).toSmoothForm x i)‖ ≤ 1
-      simpa [nsmul_eq_mul] using hi) g
+      change ‖ιℓ ((D.chosenGroupOrder • tupleProj O c y).1.1 x i)‖ ≤ 1
+      change ‖ιℓ ((D.chosenGroupOrder • (tupleProj O c y).toSmoothForm).1 x i)‖ ≤ 1 at hi
+      simpa only [map_nsmul] using hi) g
 
 /-- Self-adjoint projections preserve a test if they preserve its defining
 intersection. This uses the actual IsTested predicate. -/
