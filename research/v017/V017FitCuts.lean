@@ -23,11 +23,17 @@ def CutDenominatorSupply {P} (D : Data P) (θ : PrimePadicIso → D.MFoldTwist) 
       DenominatorLe κ.2 O D.e₀ ((D.goodLift ϑ j).range.map Q)
         (rowBudget D κ.1 * Real.log κ.1)
 
+/-- Retain the auxiliary-place condition of the SAME twist family, needed
+for the label lattice clearing map. -/
+def CutAuxiliarySupply {P} (D : Data P) (θ : PrimePadicIso → D.MFoldTwist) : Prop :=
+  ∀ (j : D.LiftIndex) (κ : PrimePadicIso),
+    IsAuxiliary (badPlaces D κ.1) ((θ κ).powTwist j).Q
+
 set_option maxHeartbeats 16000000 in
 /-- The original choice of row and twist witnesses works simultaneously
 for the full space and every binary label cut, at every embedding. -/
-lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
-    ∃ θ, D.IsFitFamily θ ∧ CutDenominatorSupply D θ := by
+lemma exists_isFitFamily_with_cut_auxiliary {P} (D : Data P) :
+    ∃ θ, D.IsFitFamily θ ∧ CutDenominatorSupply D θ ∧ CutAuxiliarySupply D θ := by
   choose R' F' using fun {ℓ} {_ : ThePrime ℓ} {ι : PadicIso ℓ} (p : {p : D.Pair × D.LiftIndex //
     p.1.IsRankOne p.2}) ↦ exists_row_for_all_twists ι (isApt_rank_one 1 p.2) 1 (fun _ ↦ {0}) 1 (by
     have := (@isFiniteTypeAt_char ℓ _ _ D.E _ _ · 1 Unit _ _ continuous_one (by simp))
@@ -59,7 +65,7 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
     exacts [⟨add_halves D.B₀ ▸ add_le_add D.le_of_hasLogBound D.le_of_hasLogBound,
       D.le_of_hasLogBound⟩, D.nat_le_of_hasLogBound, D.algebraMap_mem_cycloField]
 
-  refine ⟨τ, ?_, ?_⟩
+  refine ⟨τ, ?_, ?_, ?_⟩
   ·
     exact ⟨fun κ ↦ (@coprime_q_of_isAuxiliary _ _ _ ⟨⟩ _ (H κ ⟨1, .refl,
       D.nat_le_of_hasLogBound⟩).1.1).1, fun j ↦ ⟨_, s, fun κ ↦
@@ -101,8 +107,19 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         by simp [O, auxPair, liftChar, twist_one_spec], (H κ j).2.1 (.inl _)⟩
     · rw [hzero]
       exact zero_mem _
+  · intro j κ
+    exact (H κ j).1.1
+
+/-- Preserve the previously verified interface verbatim. -/
+lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
+    ∃ θ, D.IsFitFamily θ ∧ CutDenominatorSupply D θ := by
+  obtain ⟨θ,hf,hd,ha⟩ := exists_isFitFamily_with_cut_auxiliary D
+  exact ⟨θ,hf,hd⟩
 
 end V017
 
 #print axioms V017.CutDenominatorSupply
 #print axioms V017.exists_isFitFamily_with_cut_denominators
+
+#print axioms V017.CutAuxiliarySupply
+#print axioms V017.exists_isFitFamily_with_cut_auxiliary
