@@ -27,7 +27,7 @@ def CutDenominatorSupply {P} (D : Data P) (θ : PrimePadicIso → D.MFoldTwist) 
 for the label lattice clearing map. -/
 def CutAuxiliarySupply {P} (D : Data P) (θ : PrimePadicIso → D.MFoldTwist) : Prop :=
   ∀ (j : D.LiftIndex) (κ : PrimePadicIso),
-    IsAuxiliary (badPlaces D κ.1) ((θ κ).powTwist j).Q
+    IsAuxiliary (@badPlaces _ D κ.1 ⟨⟩) ((θ κ).powTwist j).Q
 
 set_option maxHeartbeats 16000000 in
 /-- The original choice of row and twist witnesses works simultaneously

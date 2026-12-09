@@ -52,6 +52,7 @@ lemma sourceLabelProj_symmetric (e : MonoidAlgebra ℂ D.G) (he : IsCentralProj 
   intro x y
   change inner ℂ (sourceLabelOp D j e x.1) y.1 =
     inner ℂ x.1 (sourceLabelOp D j e y.1)
+  letI : Fintype D.G := Fintype.ofFinite _
   exact he.self_adjoint (D.principalRep (D.spaceW j)) 1 (innerₛₗ ℂ)
     (fun _ _ _ ↦ Space.inner_formRep ..) _ _
 
@@ -185,7 +186,9 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
     let Q := O.groupAlgAction e
     let E' : O.FormV →ₗ[ℂ] O.FormV := (D.chosenGroupOrder : ℂ) • Q
     have hm : L = W.map Q := heq ϑ
-    have hm' : L = S.map u := LinearMap.range_domRestrict _ _
+    have hm' : L = S.map u := by
+      change (u.domRestrict S).range = S.map u
+      exact LinearMap.range_domRestrict _ _
     have hQ : Q.IsSymmetric := O.innerAt_groupAlgAction he 1
     have hQQ (x : O.FormV) : Q (Q x) = Q x := by
       change O.groupAlgAction e (O.groupAlgAction e x) = O.groupAlgAction e x
