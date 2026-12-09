@@ -59,18 +59,20 @@ lemma heightLe_cut_liftVolume_from_repair
   let a (ϑ : D.Twist) : ℂ := ((‖γ ϑ‖ ^ 2 : ℝ) : ℂ)^d
   let common : ℂ := (smallHookNumber j : ℂ)^d * ((A.adjoint.domRestrict S).normDet : ℂ)^2
   have hu (ϑ : D.Twist) : Function.Injective (D.goodLift ϑ j) := by
-    simp [auxLift_injective]
+    simp [Data.auxLift_injective]
   have hdim (ϑ : D.Twist) : finrank ℂ (cutSpace j S ϑ) = d :=
     LinearMap.finrank_range_of_inj (fun x y h ↦ Subtype.ext (hu ϑ h))
   have V (ϑ : D.Twist) : m ϑ * c ϑ = a ϑ * common := by
     exact cut_compression_identity (D.goodLift ϑ j) (gl ϑ) A (γ ϑ)
       (smallHookNumber j) (ad ϑ) (hu ϑ) S
-  have hA : Function.Injective (A.adjoint.domRestrict S) := by
+  have hAdj : Function.Injective A.adjoint := by
     intro x y he
-    apply cut_comparison_injective (D.goodLift (1 : D.Twist) j) (gl 1) A (γ 1) (H 1).1
-      (ad 1) sur S
-    rw [cut_comparison_adjoint (D.goodLift 1 j) (gl 1) A (γ 1) (ad 1) S]
-    exact congrArg (fun z : Data.Tables j ↦ star (γ 1) • z) he
+    apply ext_inner_left ℂ
+    intro z
+    obtain ⟨t,rfl⟩ := sur z
+    rw [← adjoint_inner_right, ← adjoint_inner_right, he]
+  have hA : Function.Injective (A.adjoint.domRestrict S) :=
+    fun x y he ↦ Subtype.ext (hAdj he)
   have ha (ϑ : D.Twist) : a ϑ ≠ 0 := by simp [a, (H ϑ).1]
   have hcommon : common ≠ 0 := by
     simp [common, normDet_eq_zero_iff_ker_ne_bot, LinearMap.ker_eq_bot.mpr hA,

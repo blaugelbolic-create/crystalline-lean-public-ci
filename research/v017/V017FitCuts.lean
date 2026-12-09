@@ -88,7 +88,7 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
     apply Submodule.map_le_iff_le_comap.2
     apply D.range_goodLift_le
     intro q y a c k m
-    change Q (D.auxLift ((τ κ).powTwist j) j y) ∈ _
+    rw [Submodule.mem_comap]
     by_cases hy : y = 0
     · simp [hy]
     rcases hQ c k _ m with hfix | hzero

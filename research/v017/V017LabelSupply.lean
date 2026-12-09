@@ -206,6 +206,7 @@ lemma groupAlgAction_hecke_commute {E r n} [Field E] [CMType E] [WeilData E]
           Module.End.mul_apply]).symm)
   change (O.heckePolyOnForms hw hS X) ((O.formAction.asAlgebraHom e) y) =
     (O.formAction.asAlgebraHom e) ((O.heckePolyOnForms hw hS X) y)
+  letI : Fintype (O.ChosenGL r) := Fintype.ofFinite _
   rw [asAlgebraHom_eq_sum O.formAction]
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, h]
 
