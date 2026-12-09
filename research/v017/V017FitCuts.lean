@@ -98,7 +98,7 @@ lemma exists_isFitFamily_with_cut_denominators {P} (D : Data P) :
         ⟨c, m, isApt_auxPair D _ j k, D.range_tupleIdem_le k⟩, _, D.lifts_auxLift _ a.2, _, _,
         F ⟨j, q, by simpa using mt (D.goodForms_inf_eigenPart_eq_bot (D.hasRigidLabels_spaceW j)
         (D.hasRigidLabels_spaceW ⟨_, D.nat_le_of_hasLogBound, .refl⟩) · |>.le a) hy⟩,
-        by simp [auxPair, liftChar, twist_one_spec], (H κ j).2.1 (.inl _)⟩
+        by simp [O, auxPair, liftChar, twist_one_spec], (H κ j).2.1 (.inl _)⟩
     · rw [hzero]
       exact zero_mem _
 

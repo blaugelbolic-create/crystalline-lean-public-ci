@@ -11,7 +11,7 @@ open Module Complex ComplexConjugate Finset Function LinearMap Submodule
 
 namespace V017
 variable {P} {D : Data P} (j : D.LiftIndex)
-  (θ : PrimePadicIso → D.MFoldTwist) (hf : D.IsFitFamily θ)
+  (θ : PrimePadicIso → D.MFoldTwist)
   (S : Submodule ℂ (D.goodForms (D.spaceW j)))
 
 abbrev cutLift (ϑ : D.Twist) := (D.goodLift ϑ j).domRestrict S
@@ -23,7 +23,7 @@ set_option maxHeartbeats 16000000 in
 source height interface. The ONLY cut-specific inputs here are the cut
 denominator supply, conjugate projection contraction and local repair at
 the actual comparison image. The latter is provided by the rank bridge. -/
-lemma heightLe_cut_liftVolume_from_repair
+lemma heightLe_cut_liftVolume_from_repair (hf : D.IsFitFamily θ)
     (γ : D.Twist → ℂ) (A : Data.Tables j →ₗ[ℂ] D.goodForms (D.spaceW j))
     (gl : ∀ ϑ : D.Twist, Data.Tables j →ₗ[ℂ] (D.auxPair ϑ j).FormV)
     (H : ∀ ϑ : D.Twist, γ ϑ ≠ 0 ∧ ‖γ ϑ / γ 1‖ ^ 2 =
@@ -110,7 +110,9 @@ lemma heightLe_cut_liftVolume_from_repair
       _ ≤ x^q * Real.exp (d * (D.r * β ι.1) + (q : ℝ) * (-Real.log x)) :=
         mul_le_mul_of_nonneg_left hb (pow_nonneg hx.le _)
       _ = Real.exp (d * (D.r * β ι.1)) := by
-        rw [Real.exp_add, Real.exp_nat_mul, Real.exp_neg, Real.exp_log hx]
+        have he : Real.exp ((q : ℝ) * Real.log x) = x ^ q := by
+          rw [Real.exp_nat_mul, Real.exp_log hx]
+        rw [Real.exp_add, mul_neg, Real.exp_neg, he]
         field_simp
   have hbudget : ∀ᶠ M in atTop, ∑ l ∈ range M with l.Prime, d * (D.r * β l) ≤
       d * (D.r * D.B₀) := .of_forall fun M ↦ by
