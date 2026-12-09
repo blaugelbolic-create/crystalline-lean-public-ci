@@ -12,6 +12,7 @@ on:
       - 'research/v017/V017EndToEnd.lean'
       - 'research/v017/V017LabelEndpoint.lean'
       - 'research/v017/V017JointCuts.lean'
+      - 'research/v017/V017RelativeGroup.lean'
       - '.github/workflows/v016-formalization.yml'
 concurrency:
   group: v016-formalization-${{ github.ref }}
@@ -276,14 +277,14 @@ jobs:
         run: |
           cp audit/v016/V016Core.lean audit/v016/V016CutRepair.lean upstream/grh-compact/src/New/Selmer/
           cp research/v017/V017PivotSelection.lean audit/v016/V017CutBridge.lean upstream/grh-compact/src/New/Selmer/
-          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean research/v017/V017EndToEnd.lean research/v017/V017LabelEndpoint.lean research/v017/V017JointCuts.lean upstream/grh-compact/src/New/Selmer/
+          cp research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean research/v017/V017EndToEnd.lean research/v017/V017LabelEndpoint.lean research/v017/V017JointCuts.lean research/v017/V017RelativeGroup.lean upstream/grh-compact/src/New/Selmer/
           sha256sum audit/v016/*.lean research/v017/V017PivotSelection.lean research/v017/V017GlobalHeight.lean research/v017/V017RankTransport.lean research/v017/V017FitCuts.lean research/v017/V017LabelSupply.lean research/v017/V017Compression.lean
       - name: Kernel check algebra and actual source consumer
         working-directory: upstream/grh-compact
         run: |
           set -o pipefail
           status=0
-          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply New.Selmer.V017Compression New.Selmer.V017EndToEnd New.Selmer.V017LabelEndpoint New.Selmer.V017JointCuts; do
+          for mod in New.Selmer.V016Core New.Selmer.V016CutRepair New.Selmer.V017PivotSelection New.Selmer.V017CutBridge New.Selmer.V017GlobalHeight New.Selmer.V017RankTransport New.Selmer.V017FitCuts New.Selmer.V017LabelSupply New.Selmer.V017Compression New.Selmer.V017EndToEnd New.Selmer.V017LabelEndpoint New.Selmer.V017JointCuts New.Selmer.V017RelativeGroup; do
             if lake build "$mod" 2>&1 | tee "$mod.log"; then
               echo "$mod PASS" | tee -a v016-status.log
             else
@@ -313,7 +314,8 @@ jobs:
             'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation'],
             'New.Selmer.V017EndToEnd': ['V017.heightLe_cut_liftVolume_from_repair'],
             'New.Selmer.V017LabelEndpoint': ['V017.sourceLabelOp_preserves','V017.sourceLabelProj_idempotent','V017.sourceLabelProj_symmetric','V017.sourceLabelProj_intertwines','V017.cutSpace_eq_map_of_intertwines','V017.sourceLabelProj_fix','V017.sourceLabelProj_kill','V017.label_sum_clearing','V017.cut_comparison_image_rank','V017.labelIdemSum_central','V017.heightLe_label_cut_of_family','V017.exists_heightLe_all_label_cuts','V017.label_cut_arch','V017.label_cut_local_repair'],
-            'New.Selmer.V017JointCuts': ['V017.heightLe_label_cut_fixed_comparison','V017.exists_heightLe_all_label_cuts_common_comparison']
+            'New.Selmer.V017JointCuts': ['V017.heightLe_label_cut_fixed_comparison','V017.exists_heightLe_all_label_cuts_common_comparison'],
+            'New.Selmer.V017RelativeGroup': ['V017.groupAlgAction_integral_of_coeff','V017.group_order_clearing','V017.relative_action_on_range','V017.relative_complement_witness','V017.label_cut_local_repair_group_order','V017.heightLe_label_cut_group_order']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue
@@ -351,4 +353,5 @@ jobs:
             research/v017/V017EndToEnd.lean
             research/v017/V017LabelEndpoint.lean
             research/v017/V017JointCuts.lean
+            research/v017/V017RelativeGroup.lean
             upstream/grh-compact/audit-V017*.lean
