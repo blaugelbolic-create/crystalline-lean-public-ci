@@ -95,7 +95,10 @@ lemma label_sum_clearing (s : Finset (LabelFamily D)) (hs : s ⊆ D.goodTupleFam
     D.chosenGroupOrder • (D.auxPair ϑ j).groupAlgAction (labelIdemSum D s) y
       ∈ integralForms ⟨complexToCp ιℓ⟩ := by
   classical
-  simp only [labelIdemSum, AuxPair.groupAlgAction, map_sum, LinearMap.sum_apply, smul_sum]
+  change D.chosenGroupOrder • ((D.auxPair ϑ j).formAction.asAlgebraHom
+    (∑ c ∈ s, tupleIdem D.RowIndex c)) y ∈ _
+  rw [map_sum]
+  simp only [LinearMap.sum_apply, smul_sum]
   apply Submodule.sum_mem
   intro c hc
   exact label_clearing_integral (D := D) (isApt_auxPair D ϑ j (hs hc)) haux y hy
@@ -112,7 +115,11 @@ lemma cut_comparison_image_rank {H V T : Type}
     finrank ℂ ((LinearMap.range (X ∘ₗ X.adjoint.domRestrict (S.map u))).map
       (u.range ⊓ (S.map u)ᗮ).starProjection.toLinearMap) =
     finrank ℂ ((Sᗮ.starProjection.toLinearMap ∘ₗ A ∘ₗ A.adjoint ∘ₗ S.subtype).range) := by
-  rw [← image_orthogonal_eq_cut_complement u S ho]
+  have hp : (u.range ⊓ (S.map u)ᗮ).starProjection.toLinearMap =
+      (Sᗮ.map u).starProjection.toLinearMap :=
+    congrArg (fun R : Submodule ℂ V ↦ R.starProjection.toLinearMap)
+      (image_orthogonal_eq_cut_complement u S ho).symm
+  rw [hp]
   have h : (LinearMap.range (X ∘ₗ X.adjoint.domRestrict (S.map u))).map
       (Sᗮ.map u).starProjection.toLinearMap =
       ((Sᗮ.map u).starProjection.toLinearMap ∘ₗ X ∘ₗ X.adjoint ∘ₗ u ∘ₗ S.subtype).range := by
@@ -141,7 +148,7 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
         A.adjoint ∘ₗ (labelCut D j s).subtype).range) : ℝ) * Real.log D.chosenGroupOrder)
       (fun ι ↦ cutVolume j (labelCut D j s) 1 /
         cutVolume j (labelCut D j s) ((θ ι).powTwist j)) := by
-  obtain ⟨γ,A,gl,H,ad,sur,tst,int,arch⟩ := Data.exists_comparison_forms j
+  obtain ⟨γ,A,gl,H,ad,sur,tst,int,arch⟩ := exists_comparison_forms (D := D) j
   refine ⟨A,sur,?_⟩
   let e := labelIdemSum D s
   have he : IsCentralProj e := labelIdemSum_central D s
@@ -157,7 +164,7 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
     intro c hc z hz
     exact sum_idempotents_binary (tupleIdem D.RowIndex) tupleIdem_orthogonal
       (D.auxPair ϑ j).formAction.asAlgebraHom s c z hz
-  have hpres (ϑ : D.Twist) := binary_preserves_goodLift ϑ
+  have hpres (ϑ : D.Twist) := binary_preserves_goodLift (D := D) (j := j) ϑ
     ((D.auxPair ϑ j).groupAlgAction e) (hb ϑ)
   have hden (ι : PrimePadicIso) : DenominatorLe ι.2 _ D.e₀
       (cutSpace j S ((θ ι).powTwist j)) (rowBudget D ι.1 * Real.log ι.1) := by
@@ -166,7 +173,9 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
   have hproj (y : (D.auxPair (1 : D.Twist) j).FormV) (σ : ℂ ≃+* ℂ) :
       normSqAt ((cutSpace j S 1).starProjection y) σ ≤
         normSqAt ((D.goodLift (1 : D.Twist) j).range.starProjection y) σ := by
-    rw [heq]
+    have hp := congrArg (fun R : Submodule ℂ (D.auxPair (1 : D.Twist) j).FormV ↦
+      R.starProjection y) (heq 1)
+    rw [hp]
     exact label_cut_projection_bound _ e he _ (hpres 1) y σ
   have hn : D.chosenGroupOrder ≠ 0 := NeZero.ne _
   have hrepair (ι : PrimePadicIso) :
@@ -213,7 +222,7 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
       exact idempotent_kills_cut_complement W Q hQ hQQ hz
     have hEint (y : O.FormV) (hy : y ∈ integralForms ⟨complexToCp ι.2⟩) :
         E' y ∈ integralForms ⟨complexToCp ι.2⟩ := by
-      change (D.chosenGroupOrder : ℂ) • Q y ∈ _
+      change (D.chosenGroupOrder : ℂ) • Q y ∈ integralForms ⟨complexToCp ι.2⟩
       simpa only [Nat.cast_smul_eq_nsmul] using
         label_sum_clearing D j s hs ϑ (ha j ι) y hy
     have hEtest (y : O.FormV) (hy : O.IsTested D.e₀ Wᗮ y) :
@@ -235,8 +244,11 @@ lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
         (sourceLabelProj_fix D j e he) (sourceLabelProj_kill D j e he)
     have hrank : finrank ℂ ((LinearMap.range (gl ϑ ∘ₗ (gl ϑ).adjoint.domRestrict L)).map
         (W ⊓ Lᗮ).starProjection.toLinearMap) = q := by
-      rw [hm']
-      exact cut_comparison_image_rank u (gl ϑ) A (γ ϑ) (H ϑ).1 (ad ϑ) S ho
+      have h := cut_comparison_image_rank u (gl ϑ) A (γ ϑ) (H ϑ).1 (ad ϑ) S ho
+      have hh := congrArg (fun R : Submodule ℂ O.FormV ↦
+        finrank ℂ ((LinearMap.range (gl ϑ ∘ₗ (gl ϑ).adjoint.domRestrict R)).map
+          (W ⊓ Rᗮ).starProjection.toLinearMap)) hm'
+      exact hh.trans h
     apply cutRepairIn_of_rank ι.2 O D.e₀ L W _ hLW hW E' (D.chosenGroupOrder : ℂ)
       hEint hEtest hret hleak
     intro t ht
