@@ -42,8 +42,7 @@ lemma groupAlgAction_integral_of_coeff {ℓ} [ThePrime ℓ] [PadicIso ℓ]
             Or.inl (Set.mem_toFinset.mpr ⟨j, rfl⟩)
           change (Gf.atPlace (O.placeAt j))
             (Gf.componentOn n O.places.toFinset (k : Gf D.E n) / (k : Gf D.E n)) = 1
-          rw [map_div, Gf.atPlace_componentOn, if_pos hm]
-          simp)))), _⟩)⟩
+          rw [_root_.map_div, Gf.atPlace_componentOn, if_pos hm] <;> simp)))), _⟩)⟩
   have hj z : (ρ (j z)).1 = (O.groupAlgAction e z).toSmoothForm := by
     simp [hρ, AuxPair.groupAlgAction, hπ (liftResidue_mem_supportedOn _)]; rfl
   have hs : y.toSmoothForm ∈ BaseLevel.ellIntegralForms := by
