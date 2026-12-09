@@ -311,7 +311,7 @@ jobs:
             'New.Selmer.V017LabelSupply': ['V017.sum_idempotents_binary','V017.label_clearing_integral','V017.isTested_map_of_symmetric','V017.retain_projection_of_symmetric','V017.leak_projection_of_symmetric','V017.normSqAt_centralProj_le','V017.projection_map_idempotent','V017.idempotent_kills_cut_complement','V017.binary_preserves_goodLift','V017.label_cut_projection_bound','V017.groupAlgAction_hecke_commute','V017.central_preserves_test_intersection'],
             'New.Selmer.V017Compression': ['V017.cut_comparison_adjoint','V017.cut_comparison_injective','V017.cut_compression_identity','V017.cut_separation'],
             'New.Selmer.V017EndToEnd': ['V017.heightLe_cut_liftVolume_from_repair'],
-            'New.Selmer.V017LabelEndpoint': ['V017.sourceLabelOp_preserves','V017.sourceLabelProj_idempotent','V017.sourceLabelProj_symmetric','V017.sourceLabelProj_intertwines','V017.cutSpace_eq_map_of_intertwines','V017.sourceLabelProj_fix','V017.sourceLabelProj_kill','V017.label_sum_clearing','V017.cut_comparison_image_rank']
+            'New.Selmer.V017LabelEndpoint': ['V017.sourceLabelOp_preserves','V017.sourceLabelProj_idempotent','V017.sourceLabelProj_symmetric','V017.sourceLabelProj_intertwines','V017.cutSpace_eq_map_of_intertwines','V017.sourceLabelProj_fix','V017.sourceLabelProj_kill','V017.label_sum_clearing','V017.cut_comparison_image_rank','V017.labelIdemSum_central','V017.heightLe_label_cut_of_family','V017.exists_heightLe_all_label_cuts']
           }
           for mod, names in targets.items():
               if mod+' PASS' not in status.read_text(): continue

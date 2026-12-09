@@ -59,7 +59,8 @@ lemma sourceLabelProj_intertwines (e : MonoidAlgebra ℂ D.G) (he : IsCentralPro
     (ϑ : D.Twist) :
     (D.auxPair ϑ j).groupAlgAction e ∘ₗ D.goodLift ϑ j =
       D.goodLift ϑ j ∘ₗ sourceLabelProj D j e he := by
-  ext x
+  apply LinearMap.ext
+  intro x
   exact (D.groupAlgAction_auxLift x.1).symm
 
 /-- The cut is independent of the twist; its target image is exactly QW. -/
@@ -115,10 +116,150 @@ lemma cut_comparison_image_rank {H V T : Type}
       (Sᗮ.map u).starProjection.toLinearMap =
       ((Sᗮ.map u).starProjection.toLinearMap ∘ₗ X ∘ₗ X.adjoint ∘ₗ u ∘ₗ S.subtype).range := by
     rw [LinearMap.range_comp, LinearMap.range_domRestrict]
-    simp only [LinearMap.range_comp, Submodule.map_map, Submodule.range_subtype]
-    rfl
+    simp only [LinearMap.range_comp, Submodule.map_map, Submodule.range_subtype] <;> rfl
   rw [h]
   exact rank_transport u X A γ hγ had S
+
+
+lemma labelIdemSum_central (s : Finset (LabelFamily D)) :
+    IsCentralProj (labelIdemSum D s) := isCentralProj_sum_tupleIdem
+
+def labelCut (s : Finset (LabelFamily D)) :
+    Submodule ℂ (D.goodForms (D.spaceW j)) :=
+  (sourceLabelProj D j (labelIdemSum D s) (labelIdemSum_central D s)).range
+
+set_option maxHeartbeats 16000000 in
+/-- All the local repair data are produced from the same auxiliary family
+and the actual label cut. No extra cut denominator or integrality assumption. -/
+lemma heightLe_label_cut_of_family (θ : PrimePadicIso → D.MFoldTwist)
+    (hf : D.IsFitFamily θ) (hd : CutDenominatorSupply D θ) (ha : CutAuxiliarySupply D θ)
+    (s : Finset (LabelFamily D)) (hs : s ⊆ D.goodTupleFamilies) :
+    ∃ (A : Data.Tables j →ₗ[ℂ] D.goodForms (D.spaceW j)), Function.Surjective A ∧
+    HeightLe ((finrank ℂ (labelCut D j s) : ℝ) * (D.k * (D.logB * D.B₀ - D.dirCost)) +
+      (finrank ℂ (( (labelCut D j s)ᗮ.starProjection.toLinearMap ∘ₗ A ∘ₗ
+        A.adjoint ∘ₗ (labelCut D j s).subtype).range) : ℝ) * Real.log D.chosenGroupOrder)
+      (fun ι ↦ cutVolume j (labelCut D j s) 1 /
+        cutVolume j (labelCut D j s) ((θ ι).powTwist j)) := by
+  obtain ⟨γ,A,gl,H,ad,sur,tst,int,arch⟩ := Data.exists_comparison_forms j
+  refine ⟨A,sur,?_⟩
+  let e := labelIdemSum D s
+  have he : IsCentralProj e := labelIdemSum_central D s
+  let S := labelCut D j s
+  let q := finrank ℂ ((Sᗮ.starProjection.toLinearMap ∘ₗ A ∘ₗ A.adjoint ∘ₗ S.subtype).range)
+  have heq (ϑ : D.Twist) : cutSpace j S ϑ =
+      (D.goodLift ϑ j).range.map ((D.auxPair ϑ j).groupAlgAction e) :=
+    cutSpace_eq_map_of_intertwines D j e he ϑ
+  have hb (ϑ : D.Twist) : ∀ c ∈ D.goodTupleFamilies, ∀ z ∈
+      ((D.auxPair ϑ j).groupAlgAction (tupleIdem _ c)).range,
+        (D.auxPair ϑ j).groupAlgAction e z = z ∨
+          (D.auxPair ϑ j).groupAlgAction e z = 0 := by
+    intro c hc z hz
+    exact sum_idempotents_binary (tupleIdem D.RowIndex) tupleIdem_orthogonal
+      (D.auxPair ϑ j).formAction.asAlgebraHom s c z hz
+  have hpres (ϑ : D.Twist) := binary_preserves_goodLift ϑ
+    ((D.auxPair ϑ j).groupAlgAction e) (hb ϑ)
+  have hden (ι : PrimePadicIso) : DenominatorLe ι.2 _ D.e₀
+      (cutSpace j S ((θ ι).powTwist j)) (rowBudget D ι.1 * Real.log ι.1) := by
+    rw [heq]
+    exact hd.2 j ι _ (hb ((θ ι).powTwist j))
+  have hproj (y : (D.auxPair (1 : D.Twist) j).FormV) (σ : ℂ ≃+* ℂ) :
+      normSqAt ((cutSpace j S 1).starProjection y) σ ≤
+        normSqAt ((D.goodLift (1 : D.Twist) j).range.starProjection y) σ := by
+    rw [heq]
+    exact label_cut_projection_bound _ e he _ (hpres 1) y σ
+  have hn : D.chosenGroupOrder ≠ 0 := NeZero.ne _
+  have hrepair (ι : PrimePadicIso) :
+      let ϑ := (θ ι).powTwist j
+      let L := cutSpace j S ϑ
+      V016.CutRepairIn ι.2 _ D.e₀ L (D.goodLift ϑ j).range
+        (LinearMap.range (gl ϑ ∘ₗ (gl ϑ).adjoint.domRestrict L))
+        ((q : ℝ) * (-Real.log ‖ι.2 (D.chosenGroupOrder : ℂ)‖)) := by
+    dsimp only
+    letI : ThePrime ι.1 := ⟨⟩
+    letI : PadicIso ι.1 := ⟨ι.2⟩
+    let ϑ := (θ ι).powTwist j
+    let O := D.auxPair ϑ j
+    let u := D.goodLift ϑ j
+    let W := u.range
+    let L := cutSpace j S ϑ
+    let Q := O.groupAlgAction e
+    let E' : O.FormV →ₗ[ℂ] O.FormV := (D.chosenGroupOrder : ℂ) • Q
+    have hm : L = W.map Q := heq ϑ
+    have hm' : L = S.map u := LinearMap.range_domRestrict _ _
+    have hQ : Q.IsSymmetric := O.innerAt_groupAlgAction he 1
+    have hQQ (x : O.FormV) : Q (Q x) = Q x := by
+      change O.groupAlgAction e (O.groupAlgAction e x) = O.groupAlgAction e x
+      rw [← Module.End.mul_apply, ← map_mul, he.1.eq]
+    have hLW : L ≤ W := by
+      rw [hm]
+      rintro x ⟨y,hy,rfl⟩
+      exact hpres ϑ y hy
+    have hW : ∀ w hw hS, W ≤ (O.groupAlgAction D.e₀).range ⊓
+        (O.heckePolyOnForms (w := w) hw hS (O.testValue w)).ker := by
+      intro w hw hS
+      apply D.range_goodLift_le
+      intro p y a c k m
+      exact ⟨D.range_tupleIdem_le k m, heckePolyOnForms_testValue_eq_zero _ _
+        (D.lifts_auxLift _ a.2)⟩
+    have hfix (z : O.FormV) (hz : z ∈ L) : Q z = z := by
+      rw [hm] at hz
+      obtain ⟨x,hx,rfl⟩ := hz
+      exact hQQ x
+    have hkill (z : O.FormV) (hz : z ∈ W ⊓ Lᗮ) : Q z = 0 := by
+      rw [hm] at hz
+      exact idempotent_kills_cut_complement W Q hQ hQQ hz
+    have hEint (y : O.FormV) (hy : y ∈ integralForms ⟨complexToCp ι.2⟩) :
+        E' y ∈ integralForms ⟨complexToCp ι.2⟩ := by
+      change (D.chosenGroupOrder : ℂ) • Q y ∈ _
+      simpa only [Nat.cast_smul_eq_nsmul] using
+        label_sum_clearing D j s hs ϑ (ha j ι) y hy
+    have hEtest (y : O.FormV) (hy : O.IsTested D.e₀ Wᗮ y) :
+        O.IsTested D.e₀ Wᗮ (E' y) := by
+      have ht : O.IsTested D.e₀ Wᗮ (Q y) :=
+        isTested_map_of_symmetric O D.e₀ W Q hQ (hpres ϑ)
+          (fun w hw hS x hx ↦ central_preserves_test_intersection O e D.e₀ he hw hS _ x hx) hy
+      exact (testedSpace O D.e₀ W).smul_mem (D.chosenGroupOrder : ℂ) ht
+    have hret (y : O.FormV) : L.starProjection (E' y) =
+        (D.chosenGroupOrder : ℂ) • L.starProjection y := by
+      change L.starProjection ((D.chosenGroupOrder : ℂ) • Q y) = _
+      rw [map_smul, retain_projection_of_symmetric L Q hQ hfix]
+    have hleak (y : O.FormV) : (W ⊓ Lᗮ).starProjection (E' y) = 0 := by
+      change (W ⊓ Lᗮ).starProjection ((D.chosenGroupOrder : ℂ) • Q y) = _
+      rw [map_smul, leak_projection_of_symmetric (W ⊓ Lᗮ) Q hQ hkill, smul_zero]
+    have ho : Sᗮ.map u ≤ (S.map u)ᗮ :=
+      image_sectors_orthogonal u (sourceLabelProj D j e he) Q S
+        (sourceLabelProj_intertwines D j e he ϑ) hQ
+        (sourceLabelProj_fix D j e he) (sourceLabelProj_kill D j e he)
+    have hrank : finrank ℂ ((LinearMap.range (gl ϑ ∘ₗ (gl ϑ).adjoint.domRestrict L)).map
+        (W ⊓ Lᗮ).starProjection.toLinearMap) = q := by
+      rw [hm']
+      exact cut_comparison_image_rank u (gl ϑ) A (γ ϑ) (H ϑ).1 (ad ϑ) S ho
+    apply cutRepairIn_of_rank ι.2 O D.e₀ L W _ hLW hW E' (D.chosenGroupOrder : ℂ)
+      hEint hEtest hret hleak
+    intro t ht
+    rw [hrank] at ht
+    have hx : 0 < ‖ι.2 (D.chosenGroupOrder : ℂ)‖ := by simp [hn]
+    have hx' : ‖ι.2 (D.chosenGroupOrder : ℂ)‖ ≤ 1 := by
+      rw [map_natCast]
+      exact IsUltrametricDist.norm_natCast_le_one _ _
+    exact rank_cost_le_pow _ hx hx' t q ht
+  exact heightLe_cut_liftVolume_from_repair j θ S hf γ A gl H ad sur tst int arch
+    (fun l ↦ rowBudget D l * Real.log l) hd.1 hden hproj D.chosenGroupOrder q hn hrepair
+
+/-- The same certified twist family is available for every label cut and
+every lift index. The comparison map can depend on the lift index. -/
+lemma exists_heightLe_all_label_cuts :
+    ∃ θ, D.IsFitFamily θ ∧ ∀ (j : D.LiftIndex) (s : Finset (LabelFamily D)),
+      s ⊆ D.goodTupleFamilies →
+      ∃ (A : Data.Tables j →ₗ[ℂ] D.goodForms (D.spaceW j)), Function.Surjective A ∧
+        HeightLe ((finrank ℂ (labelCut D j s) : ℝ) * (D.k * (D.logB * D.B₀ - D.dirCost)) +
+          (finrank ℂ (((labelCut D j s)ᗮ.starProjection.toLinearMap ∘ₗ A ∘ₗ
+            A.adjoint ∘ₗ (labelCut D j s).subtype).range) : ℝ) * Real.log D.chosenGroupOrder)
+          (fun ι ↦ cutVolume j (labelCut D j s) 1 /
+            cutVolume j (labelCut D j s) ((θ ι).powTwist j)) := by
+  obtain ⟨θ,hf,hd,ha⟩ := exists_isFitFamily_with_cut_auxiliary D
+  exact ⟨θ,hf,fun j s hs ↦ heightLe_label_cut_of_family D j θ hf hd ha s hs⟩
+
 
 end V017
 
@@ -131,3 +272,7 @@ end V017
 #print axioms V017.sourceLabelProj_kill
 #print axioms V017.label_sum_clearing
 #print axioms V017.cut_comparison_image_rank
+
+#print axioms V017.labelIdemSum_central
+#print axioms V017.heightLe_label_cut_of_family
+#print axioms V017.exists_heightLe_all_label_cuts
