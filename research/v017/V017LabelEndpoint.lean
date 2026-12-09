@@ -127,7 +127,16 @@ lemma cut_comparison_image_rank {H V T : Type}
   have h : (LinearMap.range (X ∘ₗ X.adjoint.domRestrict (S.map u))).map
       (Sᗮ.map u).starProjection.toLinearMap =
       ((Sᗮ.map u).starProjection.toLinearMap ∘ₗ X ∘ₗ X.adjoint ∘ₗ u ∘ₗ S.subtype).range := by
-    rw [LinearMap.range_comp, LinearMap.range_domRestrict] <;> rfl
+    ext z
+    constructor
+    · rintro ⟨v, ⟨w, rfl⟩, rfl⟩
+      obtain ⟨x,hx,hx'⟩ := w.property
+      refine ⟨⟨x,hx⟩, ?_⟩
+      change (Sᗮ.map u).starProjection (X (X.adjoint (u x))) =
+        (Sᗮ.map u).starProjection (X (X.adjoint w.val))
+      rw [hx']
+    · rintro ⟨x,rfl⟩
+      exact ⟨X (X.adjoint (u x.val)), ⟨⟨u x.val, ⟨x.val,x.property,rfl⟩⟩,rfl⟩,rfl⟩
   rw [h]
   exact rank_transport u X A γ hγ had S
 
@@ -208,7 +217,11 @@ lemma label_cut_local_repair (s : Finset (LabelFamily D)) (hs : s ⊆ D.goodTupl
   have hQ : Q.IsSymmetric := O.innerAt_groupAlgAction he 1
   have hQQ (x : O.FormV) : Q (Q x) = Q x := by
     change O.groupAlgAction e (O.groupAlgAction e x) = O.groupAlgAction e x
-    rw [← Module.End.mul_apply, ← map_mul, he.1.eq]
+    let f : MonoidAlgebra ℂ D.G →ₐ[ℂ] Module.End ℂ O.FormV :=
+      O.formAction.asAlgebraHom
+    have h : f e * f e = f e := by
+      rw [← map_mul f, he.1.eq]
+    exact congrArg (fun g : Module.End ℂ O.FormV ↦ g x) h
   have hLW : L ≤ W := by
     rw [hm]
     rintro x ⟨y,hy,rfl⟩
@@ -231,7 +244,7 @@ lemma label_cut_local_repair (s : Finset (LabelFamily D)) (hs : s ⊆ D.goodTupl
       E' y ∈ integralForms ⟨complexToCp ι.2⟩ := by
     change (D.chosenGroupOrder : ℂ) • Q y ∈ integralForms ⟨complexToCp ι.2⟩
     simpa only [Nat.cast_smul_eq_nsmul] using
-      label_sum_clearing D j s hs ϑ haux y hy
+      @label_sum_clearing _ D j s hs ϑ ι.1 ⟨⟩ ⟨ι.2⟩ haux y hy
   have hEtest (y : O.FormV) (hy : O.IsTested D.e₀ Wᗮ y) :
       O.IsTested D.e₀ Wᗮ (E' y) := by
     have ht : O.IsTested D.e₀ Wᗮ (Q y) :=
@@ -264,6 +277,8 @@ lemma label_cut_local_repair (s : Finset (LabelFamily D)) (hs : s ⊆ D.goodTupl
   have hx' : ‖ι.2 (D.chosenGroupOrder : ℂ)‖ ≤ 1 := by
     rw [map_natCast]
     exact IsUltrametricDist.norm_natCast_le_one _ _
+  change Real.exp (-((q : ℝ) * (-Real.log ‖ι.2 (D.chosenGroupOrder : ℂ)‖))) ≤ _
+  rw [← neg_mul]
   exact rank_cost_le_pow _ hx hx' t q ht
 
 set_option maxHeartbeats 16000000 in
