@@ -1,0 +1,157 @@
+import AuditV018.V018ZeroCost
+
+/- Source-specific reduction for the untwisted comparison map.
+The nonvanishing and rapid decay arguments follow ComparisonForms.lean
+at lsernau/grh-lean 72fead102f663d5c7a407964a13dc0cf9d977207 (Apache-2.0).
+Transport is an obligation, not an instance. -/
+noncomputable section
+open Module Space LevelPlaces.LevelForm Finset ComplexConjugate Data WeilData Submodule Function.Embedding MeasureTheory LinearMap
+  Fintype LevelPlaces AuxPair Representation V017 V018
+namespace V019
+variable {P} (D : Data P) (j : D.LiftIndex)
+set_option synthInstance.maxHeartbeats 800000
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 16000000
+
+abbrev H := D.goodForms (D.spaceW j)
+abbrev W := _root_.G D.E (D.signsW j)
+def weight (i : MemberIndex j) := conj (glueLattice j 1 i).1.weilScalar
+def small (z : Tables j) (i : MemberIndex j) := tableTheta j (fun c ↦ z (i,c))
+def kernel (x : H D j) (z : Tables j) (i : MemberIndex j) (g : W D j) :=
+  conj (x.1.1 g * D.fNatural j i g) * small D j z i g
+
+/-- All indices, phases and maps refer to one lift of one group element.
+No multiplicative choice across group elements is needed. -/
+structure Transport (u : D.G) where
+  k : W D j
+  U : H D j ≃ H D j
+  action : ∀ x, (U x).val = D.principalRep (D.spaceW j) u x.val
+  right : ∀ x g, (U x).1.1 g = x.1.1 (g * k)
+  V : Tables j ≃ Tables j
+  p : Equiv.Perm (MemberIndex j)
+  a : MemberIndex j → ℂ
+  b : MemberIndex j → ℂ
+  bigEq : ∀ i g, D.fNatural j i g = a i * D.fNatural j (p i) (g * k)
+  smallEq : ∀ z i g, small D j (V z) i g = b i * small D j z (p i) (g * k)
+  balance : ∀ i, weight D j i * conj (a i) * b i = weight D j (p i)
+  gram : ∀ (z w : Tables j) i,
+    ∑ c : D.SmallClasses, inner ℂ (V z (i,c)) (V w (i,c)) =
+    ∑ c : D.SmallClasses, inner ℂ (z (p i,c)) (w (p i,c))
+
+lemma shift (x : H D j) (z : Tables j) (i : MemberIndex j) (k : W D j) :
+    (∫ g, kernel D j x z i (g * k) ∂(D.spaceW j).quotMeasure) =
+      ∫ g, kernel D j x z i g ∂(D.spaceW j).quotMeasure := by
+  have t (c : D.SmallClasses) := star_mul' (_ * D.fNatural j i) _ ▸ star_mem_rapidOfLevel
+    (mul_modKernel_mem_rapidOfLevel (T := stdSpace _ D.SmallIndex) (a := (untwistedAuxPair j).a)
+    D.ideal_untwistedModulus_eq_span (hb := hasWeight_upsilonU1_zpow (D.m / 2 - j))
+    (mul_fNatural_mem_rapidOfLevel_and_hol x i).1 (Pi.single (inclMatrix _ inl) 1)
+    (letterPoly (D.signsW j) (untwistedAuxPair j).ord (-1)
+      (untwistedAuxPair j).colsMinus (star (z (i,c)))) (1, c.out))
+  have r : kernel D j x z i ∈ rapidOfLevel (D.spaceW j) (D.piGBar ^ 2) := by
+    simpa only [kernel, small, tableTheta, modKernelI, Finset.sum_apply, Pi.mul_apply,
+      Pi.star_apply, starRingEnd_apply, Finset.mul_sum, funext_iff] using
+      (sum_mem (s := Finset.univ) (fun c _ ↦ t c))
+  obtain ⟨A,_⟩ := r.1
+  exact (Space.integral_comp_mul_right k A.2 A.1).1
+
+variable {u : D.G}
+lemma gram_total (T : Transport D j u) (z w : Tables j) :
+    inner ℂ (T.V z) (T.V w) = inner ℂ z w := by
+  rw [PiLp.inner_apply, PiLp.inner_apply, Fintype.sum_prod_type, Fintype.sum_prod_type]
+  exact (Finset.sum_congr rfl fun i _ ↦ T.gram z w i).trans (Equiv.sum_comp T.p _)
+
+lemma covariance (T : Transport D j u) (x : H D j) (z : Tables j) :
+    inner ℂ (T.U x) (explicitMap D j (T.V z)) = inner ℂ x (explicitMap D j z) := by
+  choose _ κ hn e using cosetKernelSum_eq_fNatural (a := D.CarrierIndex ⊕ BigIndex j) j
+  replace e ϑ i g := e ϑ (.fromCols 1 0) i g ((splittingV j ϑ).stackOverGenScalar i.1)
+    (by erw [Matrix.fromCols_mul_fromRows, Matrix.zero_mul]; simp)
+  have hκ ϑ : κ ϑ ≠ 0 := fun h ↦
+    D.finrank_rows_ne_zero ((D.finrank_rows_eq_finrank_goodForms j).trans
+    (finrank_zero_iff_forall_zero.2 (eq_zero_of_integral_fNatural_tableTheta · (by simp [e ϑ, h]))))
+  have U ϑ := inner_adjoint_comparisonForm j ϑ (e ϑ)
+  apply mul_left_cancel₀ (show conj (κ 1) ≠ 0 by simp [hκ])
+  unfold explicitMap
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, U 1, U 1]
+  congr 1
+  let I := fun (y : H D j) (w : Tables j) (i : MemberIndex j) ↦
+    weight D j i * ∫ g, kernel D j y w i g ∂(D.spaceW j).quotMeasure
+  change ∑ i, I (T.U x) (T.V z) i = ∑ i, I x z i
+  refine Eq.trans ?_ (Equiv.sum_comp T.p (I x z))
+  apply Finset.sum_congr rfl
+  intro i _
+  unfold I
+  rw [← shift D j x z (T.p i) T.k, ← integral_const_mul, ← integral_const_mul]
+  apply integral_congr_ae
+  filter_upwards with g
+  unfold kernel
+  rw [T.right, T.bigEq i, T.smallEq, ← T.balance, map_mul, map_mul, map_mul]
+  ring
+
+lemma commute (T : Transport D j u) (x : H D j) :
+    let A := explicitMap D j
+    A (A.adjoint (T.U x)) = T.U (A (A.adjoint x)) := by
+  let A := explicitMap D j
+  have adj : A.adjoint (T.U x) = T.V (A.adjoint x) := by
+    apply ext_inner_right ℂ
+    intro w
+    obtain ⟨z,rfl⟩ := T.V.surjective w
+    rw [adjoint_inner_left, gram_total, adjoint_inner_left]
+    exact covariance D j T x z
+  change A (A.adjoint (T.U x)) = T.U (A (A.adjoint x))
+  rw [adj]
+  apply ext_inner_left ℂ
+  intro w
+  obtain ⟨y,rfl⟩ := T.U.surjective w
+  refine (covariance D j T y (A.adjoint x)).trans ?_
+  change inner ℂ y.val (A (A.adjoint x)).val =
+    inner ℂ (T.U y).val (T.U (A (A.adjoint x))).val
+  rw [T.action,T.action]
+  exact (Space.inner_formRep ..).symm
+
+lemma pairing (h : ∀ u, Nonempty (Transport D j u)) : PairingSymmetry D j := by
+  let A := explicitMap D j
+  let B := A ∘ₗ A.adjoint
+  have lift (x : H D j) (e : MonoidAlgebra ℂ D.G) :
+      ∃ y : H D j, y.val = sourceLabelOp D j e x.val ∧
+        (B y).val = sourceLabelOp D j e (B x).val := by
+    unfold sourceLabelOp
+    induction e using MonoidAlgebra.induction_on with
+    | of u =>
+      obtain ⟨T⟩ := h u
+      rw [asAlgebraHom_of]
+      exact ⟨T.U x,T.action x, (congrArg Subtype.val (commute D j T x)).trans (T.action (B x))⟩
+    | add e f he hf =>
+      obtain ⟨y,hy,by'⟩ := he
+      obtain ⟨z,hz,bz⟩ := hf
+      exact ⟨y+z, by simp only [Submodule.coe_add,hy,hz,map_add,add_apply],
+        by simp only [map_add,Submodule.coe_add,by',bz,add_apply]⟩
+    | smul a e he =>
+      obtain ⟨y,hy,by'⟩ := he
+      exact ⟨a • y, by simp only [Submodule.coe_smul_of_tower,hy,map_smul,smul_apply],
+        by simp only [map_smul,Submodule.coe_smul_of_tower,by',smul_apply]⟩
+  intro s _ x y
+  let e := labelIdemSum D s
+  have he := labelIdemSum_central D s
+  let Q := sourceLabelProj D j e he
+  obtain ⟨w, hw, hb⟩ := lift y e
+  have hq : w = Q y := Subtype.ext hw
+  have eq : B (Q y) = Q (B y) := by rw [← hq]; exact Subtype.ext hb
+  change inner ℂ (A.adjoint (Q x)) (A.adjoint y) = inner ℂ (A.adjoint x) (A.adjoint (Q y))
+  rw [adjoint_inner_left, adjoint_inner_left]
+  change inner ℂ (Q x) (B y) = inner ℂ x (B (Q y))
+  rw [eq]
+  exact sourceLabelProj_symmetric D j e he x (B y)
+
+theorem heights (h : ∀ j u, Nonempty (Transport D j u)) :
+    ∃ θ, D.IsFitFamily θ ∧ ∀ (j : D.LiftIndex) (s : Finset (LabelFamily D)),
+      s ⊆ D.goodTupleFamilies →
+      HeightLe ((Module.finrank ℂ (labelCut D j s) : ℝ) * (D.k * (D.logB * D.B₀ - D.dirCost)))
+        (fun ι ↦ cutVolume j (labelCut D j s) 1 /
+          cutVolume j (labelCut D j s) ((θ ι).powTwist j)) :=
+  all_label_heights_of_pairing D (fun j ↦ pairing D j (h j))
+
+end V019
+#print axioms V019.shift
+#print axioms V019.covariance
+#print axioms V019.pairing
+#print axioms V019.heights
