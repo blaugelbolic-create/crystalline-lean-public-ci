@@ -54,7 +54,7 @@ theorem all_label_heights_of_pairing (h : ∀ j, PairingSymmetry D j) :
   have e := heightLe_label_cut_fixed_comparison D j θ hf hd ha γ A gl H ad sur tst hint arch s hs
   change A = explicitMap D j at hA
   rw [hA, zero_leak D j (h j) s hs] at e
-  simpa only [LinearMap.range_zero, finrank_bot, Nat.cast_zero, zero_mul, add_zero] using e
+  simpa using e
 
 end V018
 #print axioms V018.zero_leak

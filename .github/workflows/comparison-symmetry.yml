@@ -247,7 +247,7 @@ jobs:
         with:
           path: upstream/grh-compact/.lake/build
           fail-on-cache-miss: false
-          key: ${{ steps.cache-key.outputs.staged }}-split-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.cache-key.outputs.staged }}-symmetry-v1-50492723762
           restore-keys: |
             ${{ steps.cache-key.outputs.staged }}-symmetry-v1-
             ${{ steps.cache-key.outputs.staged }}-v017-integration-v1-

@@ -9,12 +9,13 @@ open Finset Real ComplexConjugate Data WeilData Submodule Function.Embedding Mea
   Fintype LevelPlaces AuxPair
 variable {P} {D : Data P} (j : D.LiftIndex)
 set_option maxHeartbeats 16000000 in
-lemma exists_comparison_forms_explicit : ∃ (γ : _ → ℂ) (A : Tables j →ₗ[ℂ] D.goodForms _) (gl : ∀ _, _
-    →ₗ[ℂ] _), A = (D.goodLift (1 : D.Twist) j).adjoint ∘ₗ comparisonForm j 1 ∧ (∀ ϑ, γ ϑ ≠ 0 ∧ ‖γ ϑ / γ 1‖ ^ 2 = Data.heckeValueProd j ϑ / Data.heckeValueProd j 1) ∧
+lemma exists_comparison_forms_explicit : ∃ (γ : D.Twist → ℂ)
+    (A : Data.Tables j →ₗ[ℂ] D.goodForms (D.spaceW j))
+    (gl : ∀ ϑ : D.Twist, Data.Tables j →ₗ[ℂ] (D.auxPair ϑ j).FormV), A = (D.goodLift (1 : D.Twist) j).adjoint ∘ₗ comparisonForm j 1 ∧ (∀ ϑ, γ ϑ ≠ 0 ∧ ‖γ ϑ / γ 1‖ ^ 2 = Data.heckeValueProd j ϑ / Data.heckeValueProd j 1) ∧
   (∀ ϑ : D.Twist, (D.goodLift ϑ j).adjoint ∘ₗ gl ϑ = γ ϑ • A) ∧ Function.Surjective A ∧ (∀ (ϑ :
   D.Twist) y, AuxPair.IsTested _ D.e₀ (D.goodLift ϑ j).rangeᗮ (gl ϑ (A.adjoint y))) ∧
-  (∀ ϑ ζ l [Fact l.Prime] (φ : PadicPlace l), l.Coprime ϑ.levelNorm → (∀ a, weylGauge (ι :=
-  ⟨φ.ιₚ.comp conj⟩) _ 0 a.2.out (star (ζ a)) ≤ 1) → gl ϑ ζ ∈ LevelForm.integralForms φ) ∧ ∀ ζ σ,
+  (∀ (ϑ : D.Twist) (ζ : Data.Tables j) l [Fact l.Prime] (φ : PadicPlace l), l.Coprime ϑ.levelNorm → (∀ a, weylGauge (ι :=
+  ⟨φ.ιₚ.comp conj⟩) _ 0 a.2.out (star (ζ a)) ≤ 1) → gl ϑ ζ ∈ LevelForm.integralForms φ) ∧ ∀ (ζ : Data.Tables j) σ,
   smallHookNumber j * (gl 1 ζ).normSqAt σ ≤ exp (2 * (D.r * D.B₀)) * ∑ a, weylNormSq (σ ∘ ζ a) := by
   choose _ κ hn e using cosetKernelSum_eq_fNatural (a := D.CarrierIndex ⊕ BigIndex j) j
   replace e ϑ i g := e ϑ (.fromCols 1 0) i g ((splittingV j ϑ).stackOverGenScalar i.1)
@@ -23,7 +24,7 @@ lemma exists_comparison_forms_explicit : ∃ (γ : _ → ℂ) (A : Tables j →�
     D.finrank_rows_ne_zero ((D.finrank_rows_eq_finrank_goodForms j).trans
     (finrank_zero_iff_forall_zero.2 (eq_zero_of_integral_fNatural_tableTheta · (by simp [e ϑ, h]))))
   have U ϑ := inner_adjoint_comparisonForm j ϑ (e ϑ)
-  refine ⟨(conj <| κ 1 / κ ·), (D.goodLift _ j).adjoint ∘ₗ comparisonForm j 1, _, rfl, fun ϑ ↦ ?_,
+  refine ⟨(conj <| κ 1 / κ ·), (D.goodLift (1 : D.Twist) j).adjoint ∘ₗ comparisonForm j 1, comparisonForm j, rfl, fun ϑ ↦ ?_,
     fun ϑ ↦ ext fun ζ ↦
     ext_inner_left ℂ fun F ↦ by simpa [inner_smul_right, hκ, field, mul_comm] using (U ϑ ..).trans
                                   (U 1 ..).symm, range_eq_top.1 (orthogonal_eq_bot_iff.1
