@@ -186,6 +186,87 @@ theorem heights (h : ∀ j u, Nonempty (Transport D j u)) :
           cutVolume j (labelCut D j s) ((θ ι).powTwist j)) :=
   all_label_heights_of_pairing D (fun j ↦ pairing D j (h j))
 
+/-- Local choices for class representatives. A phase may depend on both indices.
+The compact rotation and class permutation are shared by all member rows. -/
+structure Coordinates where
+  p : Equiv.Perm (MemberIndex j)
+  q : Equiv.Perm D.SmallClasses
+  y : D.SmallClasses → GInf D.E (1 : D.SmallIndex → ℤˣ)
+  phase : MemberIndex j → D.SmallClasses → ℂ
+  unit : ∀ i c, conj (phase i c) * phase i c = 1
+
+def rotation (y : GInf D.E (1 : D.SmallIndex → ℤˣ)) (v : SmallFormValues j) :
+    SmallFormValues j := conjWeylRep (untwistedAuxPair j).colsMinus 0 y v
+
+lemma rotation_inner (y : GInf D.E (1 : D.SmallIndex → ℤˣ)) (v w : SmallFormValues j) :
+    inner ℂ (rotation D j y v) (rotation D j y w) = inner ℂ v w := by
+  have g (a b : SmallFormValues j) : inner ℂ a b = gramForm (n := D.SmallIndex)
+      (κ := (untwistedAuxPair j).colsMinus) a b := dotProduct_comm ..
+  rw [g, g]
+  exact gramForm_conjWeylRep (κ := (untwistedAuxPair j).colsMinus) (e := 0) y v w
+
+def coordMap (C : Coordinates D j) (z : Tables j) : Tables j :=
+  WithLp.toLp 2 fun ic ↦ C.phase ic.1 ic.2 •
+    rotation D j (C.y ic.2) (z (C.p ic.1, C.q ic.2))
+
+lemma coord_gram (C : Coordinates D j) (z w : Tables j) (i : MemberIndex j) :
+    ∑ c : D.SmallClasses, inner ℂ (coordMap D j C z (i,c)) (coordMap D j C w (i,c)) =
+    ∑ c : D.SmallClasses, inner ℂ (z (C.p i,c)) (w (C.p i,c)) := by
+  refine Eq.trans ?_ (Equiv.sum_comp C.q (fun c ↦ inner ℂ (z (C.p i,c)) (w (C.p i,c))))
+  apply Finset.sum_congr rfl
+  intro c _
+  change inner ℂ (C.phase i c • rotation D j (C.y c) (z (C.p i,C.q c)))
+    (C.phase i c • rotation D j (C.y c) (w (C.p i,C.q c))) = _
+  rw [inner_smul_left, inner_smul_right, ← mul_assoc, C.unit, one_mul, rotation_inner]
+
+def coordLinear (C : Coordinates D j) : Tables j →ₗ[ℂ] Tables j where
+  toFun := coordMap D j C
+  map_add' z w := by
+    apply WithLp.ext_iff.mpr
+    funext ic
+    change C.phase ic.1 ic.2 • rotation D j (C.y ic.2)
+      (z (C.p ic.1,C.q ic.2) + w (C.p ic.1,C.q ic.2)) = _
+    unfold rotation
+    rw [map_add, smul_add]
+    rfl
+  map_smul' a z := by
+    apply WithLp.ext_iff.mpr
+    funext ic
+    change C.phase ic.1 ic.2 • rotation D j (C.y ic.2)
+      (a • z (C.p ic.1,C.q ic.2)) = _
+    unfold rotation
+    rw [map_smul, smul_comm]
+    rfl
+
+lemma coord_bijective (C : Coordinates D j) : Function.Bijective (coordMap D j C) := by
+  change Function.Bijective (coordLinear D j C)
+  have pres (z w : Tables j) :
+      inner ℂ (coordLinear D j C z) (coordLinear D j C w) = inner ℂ z w := by
+    conv_lhs => rw [PiLp.inner_apply, Fintype.sum_prod_type]
+    conv_rhs => rw [PiLp.inner_apply, Fintype.sum_prod_type]
+    refine Eq.trans ?_ (Equiv.sum_comp C.p (fun i ↦ ∑ c : D.SmallClasses, inner ℂ (z (i,c)) (w (i,c))))
+    exact Finset.sum_congr rfl fun i _ ↦ coord_gram D j C z w i
+  have inj : Function.Injective (coordLinear D j C) := by
+    intro z w e
+    apply ext_inner_left ℂ
+    intro v
+    rw [← pres v z, ← pres v w, e]
+  exact ⟨inj, (coordLinear D j C).surjective_of_injective inj⟩
+
+/-- Only the two kernel identities and the scalar balance remain for these coordinates. -/
+theorem pairing_of_coordinates
+    (h : ∀ u : D.G, ∃ (C : Coordinates D j) (a b : MemberIndex j → ℂ),
+      (∀ i g, D.fNatural j i g = a i * D.fNatural j (C.p i) (g * translate D j u)) ∧
+      (∀ z i g, small D j (coordMap D j C z) i g =
+        b i * small D j z (C.p i) (g * translate D j u)) ∧
+      ∀ i, weight D j i * conj (a i) * b i = weight D j (C.p i)) :
+    PairingSymmetry D j := by
+  apply pairing
+  intro u
+  obtain ⟨C,a,b,ha,hb,e⟩ := h u
+  exact ⟨⟨Equiv.ofBijective _ (coord_bijective D j C), C.p, a, b, ha, hb, e,
+    coord_gram D j C⟩⟩
+
 section Glue
 open Matrix Sum Classical
 variable {E r n N m a : Type} [Field E] [CMType E] [Fintype r] [Fintype n]
@@ -196,7 +277,8 @@ variable {E r n N m a : Type} [Field E] [CMType E] [Fintype r] [Fintype n]
 lemma stacked (X F : Matrix N r O.chosenModulusSq.ResRing) :
     V.stackOverGenScalar s * (F + d.val * (X - F)) = V.stackOverGenScalar s * F ↔
     V.stackOverGenScalar (s * d.val) * X = V.stackOverGenScalar (s * d.val) * F := by
-  rw [Matrix.mul_add, add_eq_left, ← sub_eq_zero, ← Matrix.mul_sub]
+  rw [Matrix.mul_add, add_eq_left]
+  conv_rhs => rw [← sub_eq_zero, ← Matrix.mul_sub]
   simp only [DividedSplitting.stackOverGenScalar, fromRows_mul, Matrix.smul_mul,
     Matrix.one_mul, Matrix.mul_assoc, ← Matrix.mul_smul]
   have h (Z : Matrix a r O.chosenModulusSq.ResRing)
@@ -219,11 +301,11 @@ The triangular change acts before multiplication by Y and fixes its small block.
 lemma glue_test {L L' : DividedLattice O} (h : V.IsGlued s L)
     (h' : V.IsGlued (s * d.val) L')
     (x x' : Matrix n r O.chosenModulusSq.ResRing)
-    (hs : x'.submatrix (V.ε ∘ inr) id = x.submatrix (V.ε ∘ inr) id)
-    (hb : x'.submatrix (V.ε ∘ inl) id =
-      d.val * x.submatrix (V.ε ∘ inl) id +
-        (inclMatrix _ V.fixedEmb - d.val * inclMatrix _ V.fixedEmb) *
-          ((inclMatrix _ z)ᵀ * x.submatrix (V.ε ∘ inr) id)) :
+    (hs : x'.submatrix (V.ε ∘ Sum.inr) _root_.id = x.submatrix (V.ε ∘ Sum.inr) _root_.id)
+    (hb : x'.submatrix (V.ε ∘ Sum.inl) _root_.id =
+      d.val * x.submatrix (V.ε ∘ Sum.inl) _root_.id +
+        (inclMatrix O.chosenModulusSq.ResRing V.fixedEmb - d.val * inclMatrix O.chosenModulusSq.ResRing V.fixedEmb) *
+          ((inclMatrix O.chosenModulusSq.ResRing z)ᵀ * x.submatrix (V.ε ∘ Sum.inr) _root_.id)) :
     L.reducedInverse * x' = V.genResidue • inclMatrix _ O.incl ↔
     L'.reducedInverse * x = V.genResidue • inclMatrix _ O.incl := by
   have e : (if L.reducedInverse * x' = V.genResidue • inclMatrix _ O.incl then (1 : ℂ) else 0) =
@@ -231,9 +313,9 @@ lemma glue_test {L L' : DividedLattice O} (h : V.IsGlued s L)
     rw [h.indicator_eq_sum, h'.indicator_eq_sum]
     apply Finset.sum_congr rfl
     intro Y _
-    apply if_congr _ rfl rfl
+    refine if_congr ?_ rfl rfl
     have sub (A : Matrix n r O.chosenModulusSq.ResRing) {ι : Type} (f : ι → n) :
-        (A * Y.val.val).submatrix f id = A.submatrix f id * Y.val.val := by
+        (A * Y.val.val).submatrix f _root_.id = A.submatrix f _root_.id * Y.val.val := by
       ext i j
       rfl
     rw [sub,sub,sub,sub,hs]
@@ -245,10 +327,11 @@ lemma glue_test {L L' : DividedLattice O} (h : V.IsGlued s L)
       rw [Matrix.mul_sub]
       abel
     rw [ha, stacked V s d]
-  simpa using e
+  split_ifs at e <;> first | contradiction | tauto
 end Glue
 
 end V019
+#print axioms V019.pairing_of_coordinates
 #print axioms V019.glue_test
 #print axioms V019.shift
 #print axioms V019.covariance
