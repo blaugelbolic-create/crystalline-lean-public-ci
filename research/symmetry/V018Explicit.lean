@@ -9,6 +9,7 @@ open Finset Real ComplexConjugate Data WeilData Submodule Function.Embedding Mea
   Fintype LevelPlaces AuxPair
 variable {P} {D : Data P} (j : D.LiftIndex)
 seal Subgroup.one levelSpace weylGauge
+set_option synthInstance.maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 16000000 in
 lemma exists_comparison_forms_explicit : ∃ (γ : D.Twist → ℂ)

@@ -9,6 +9,7 @@ open Module LinearMap Submodule Finset Complex ComplexConjugate Data
 namespace V018
 open V017
 variable {P} (D : Data P) (j : D.LiftIndex)
+set_option synthInstance.maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 
 abbrev explicitMap :=
