@@ -9,6 +9,7 @@ open Module LinearMap Submodule Finset Complex ComplexConjugate Data
 namespace V018
 open V017
 variable {P} (D : Data P) (j : D.LiftIndex)
+set_option backward.isDefEq.respectTransparency false
 
 abbrev explicitMap :=
   (D.goodLift (1 : D.Twist) j).adjoint ∘ₗ comparisonForm j 1

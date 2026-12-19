@@ -16,7 +16,7 @@ sed 's/^import New[.]Selmer[.]V018Explicit$/import AuditV018.V018Explicit/' "$sr
 lake env bash -euo pipefail -c '
   export LEAN_PATH="$1:$LEAN_PATH"
   for mod in V018Explicit V018ZeroCost; do
-    lean --root="$1" -o "$1/AuditV018/$mod.olean" "$1/AuditV018/$mod.lean" | tee "$1/$mod.log"
+    lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 --root="$1" -o "$1/AuditV018/$mod.olean" "$1/AuditV018/$mod.lean" | tee "$1/$mod.log"
   done
   leanchecker -v AuditV018.V018Explicit
   leanchecker -v AuditV018.V018ZeroCost
