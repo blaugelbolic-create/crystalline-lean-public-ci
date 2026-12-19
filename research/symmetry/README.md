@@ -24,13 +24,16 @@ mathematical argument. Transfer.lean takes unitary covariance as input.
 Missing an orbit member or changing its weight breaks the finite example.
 The inverse-index control failed all 256 times as intended.
 
-## Source verification still required
+## Conditional source verification
 
 V018Explicit.lean adapts the upstream proof by retaining the witness
 equality. V018ZeroCost.lean asks for the pairing symmetry of that concrete
 map, then targets the simultaneous height estimate from the fixed-witness
-consumer. These two source modules are drafts and have not been elaborated.
-Neither the algebraic checks nor the historical CI run certifies them.
+consumer. The [branch workflow](../../.github/workflows/comparison-symmetry.yml)
+checks both modules, replays them with leanchecker and rejects unexpected
+axioms. See the [run history](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/workflows/comparison-symmetry.yml?query=branch%3Aresearch%2Fcomparison-symmetry)
+for the outcome at each revision. Only a successful run certifies all three
+declarations for its exact sources.
 
 Use a prepared checkout with the same relaxed Data integration and the
 compiled V017JointCuts dependency. This separate check stages only the
@@ -38,8 +41,7 @@ two new modules in a temporary directory, preserving the original files.
 
     bash research/symmetry/check-source.sh /path/to/upstream/grh-compact
 
-The script was syntax-checked only. The compiled upstream checkpoint was
-unavailable locally. Formalizing the transport from the two actual theta
+Formalizing the transport from the two actual theta
 kernels, the glue weight, and the Gram action to PairingSymmetry remains
 the main open task. The abstract unitary argument is standard. No novelty
 or improved asymptotic remainder is claimed.
