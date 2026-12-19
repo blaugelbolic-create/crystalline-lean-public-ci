@@ -8,14 +8,18 @@ test -f .lake/build/lib/lean/New/Selmer/V017JointCuts.olean
 cmp "$src/../v017/V017JointCuts.lean" src/New/Selmer/V017JointCuts.lean
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/New/Selmer"
+# Keep the entire New module namespace in Lake. Lean resolves the first
+# directory matching the root component before checking the rest of the path.
+mkdir -p "$work/AuditV018"
+cp "$src/V018Explicit.lean" "$work/AuditV018/"
+sed 's/^import New[.]Selmer[.]V018Explicit$/import AuditV018.V018Explicit/' "$src/V018ZeroCost.lean" > "$work/AuditV018/V018ZeroCost.lean"
 lake env bash -euo pipefail -c '
   export LEAN_PATH="$1:$LEAN_PATH"
   for mod in V018Explicit V018ZeroCost; do
-    cp "$2/$mod.lean" "$1/New/Selmer/"
-    lean --root="$1" -o "$1/New/Selmer/$mod.olean" "$1/New/Selmer/$mod.lean" | tee "$1/$mod.log"
+    lean --root="$1" -o "$1/AuditV018/$mod.olean" "$1/AuditV018/$mod.lean" | tee "$1/$mod.log"
   done
-  leanchecker -v New.Selmer.V018Explicit New.Selmer.V018ZeroCost
+  leanchecker -v AuditV018.V018Explicit
+  leanchecker -v AuditV018.V018ZeroCost
 ' _ "$work" "$src"
 python3 - "$work" <<'PY'
 import re,sys,pathlib
