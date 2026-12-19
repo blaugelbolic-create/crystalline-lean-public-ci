@@ -1,0 +1,16 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'Transfer.gramCommutes' does not depend on any axioms
+'Transfer.cutFixed' does not depend on any axioms
+'Transfer.noLeak' does not depend on any axioms
+'Transfer.sumCommutes' depends on axioms: [propext]
+'Transfer.glueRank' depends on axioms: [propext, Quot.sound]
+'Fiber.invert' depends on axioms: [propext]
+'Fiber.transport' depends on axioms: [propext]
+'Fiber.ontoFiber' depends on axioms: [propext]
+'Fiber.oneToOne' depends on axioms: [propext]
+replaying Fiber
+replaying Transfer
+gluing fibers 131 rank preservation 2230
+48 group symmetries; deletion and unequal weight break sign symmetry
+256 phase checks; inverse-index negative control failures 256
+1536 first-order transport comparisons
