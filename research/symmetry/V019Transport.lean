@@ -31,7 +31,7 @@ def act (u : D.G) (x : H D j) : H D j := by
   have he := D.isCentralProj_e₀.2.commute (MonoidAlgebra.of ℂ D.G u)
   have eq := congrArg (D.principalRep (D.spaceW j)).asAlgebraHom he.eq
   rw [map_mul,map_mul,asAlgebraHom_of] at eq
-  exact DFunLike.congr_fun eq z
+  exact DFunLike.congr_fun eq.symm z
 
 def actionEquiv (u : D.G) : H D j ≃ H D j where
   toFun := act D j u
@@ -84,13 +84,15 @@ lemma shift (x : H D j) (z : Tables j) (i : MemberIndex j) (k : W D j) :
     ext g
     simp only [kernel, small, tableTheta, modKernelI, Finset.sum_apply, Pi.mul_apply,
       Pi.star_apply, starRingEnd_apply, Finset.mul_sum]
+    rfl
   obtain ⟨A,_⟩ := r.1
   exact (Space.integral_comp_mul_right k A.2 A.1).1
 
 variable {u : D.G}
 lemma gram_total (T : Transport D j u) (z w : Tables j) :
     inner ℂ (T.V z) (T.V w) = inner ℂ z w := by
-  rw [PiLp.inner_apply, PiLp.inner_apply, Fintype.sum_prod_type, Fintype.sum_prod_type]
+  conv_lhs => rw [PiLp.inner_apply, Fintype.sum_prod_type]
+  conv_rhs => rw [PiLp.inner_apply, Fintype.sum_prod_type]
   refine Eq.trans ?_ (Equiv.sum_comp T.p (fun i ↦ ∑ c : D.SmallClasses, inner ℂ (z (i,c)) (w (i,c))))
   exact Finset.sum_congr rfl fun i _ ↦ T.gram z w i
 
@@ -184,7 +186,70 @@ theorem heights (h : ∀ j u, Nonempty (Transport D j u)) :
           cutVolume j (labelCut D j s) ((θ ι).powTwist j)) :=
   all_label_heights_of_pairing D (fun j ↦ pairing D j (h j))
 
+section Glue
+open Matrix Sum Classical
+variable {E r n N m a : Type} [Field E] [CMType E] [Fintype r] [Fintype n]
+  [Fintype N] [Fintype m] [Fintype a] [WeilData E] {O : AuxPair E r n} {z}
+  (V : DividedSplitting N m a O z) (s : Matrix a N O.chosenModulusSq.ResRing)
+  (d : GL N O.chosenModulusSq.ResRing)
+
+lemma stacked (X F : Matrix N r O.chosenModulusSq.ResRing) :
+    V.stackOverGenScalar s * (F + d.val * (X - F)) = V.stackOverGenScalar s * F ↔
+    V.stackOverGenScalar (s * d.val) * X = V.stackOverGenScalar (s * d.val) * F := by
+  rw [Matrix.mul_add, add_eq_left, ← sub_eq_zero, ← Matrix.mul_sub]
+  simp only [DividedSplitting.stackOverGenScalar, fromRows_mul, Matrix.smul_mul,
+    Matrix.one_mul, Matrix.mul_assoc, ← Matrix.mul_smul]
+  have h (Z : Matrix a r O.chosenModulusSq.ResRing)
+      (Y : Matrix N r O.chosenModulusSq.ResRing) :
+      Z.fromRows (d.val * Y) = 0 ↔ Z.fromRows Y = 0 := by
+    have hz (B : Matrix N r O.chosenModulusSq.ResRing) :
+        Z.fromRows B = 0 ↔ Z = 0 ∧ B = 0 := by
+      constructor
+      · intro e
+        exact ⟨by simpa using congrArg Matrix.toRows₁ e, by simpa using congrArg Matrix.toRows₂ e⟩
+      · rintro ⟨rfl,rfl⟩
+        ext (i|i) j <;> rfl
+    rw [hz,hz]
+    refine and_congr_right fun _ ↦ ⟨fun e ↦ ?_, fun e ↦ by rw [e, Matrix.mul_zero]⟩
+    simpa [← Matrix.mul_assoc] using congrArg (fun B ↦ (d⁻¹).val * B) e
+  exact h _ _
+
+/-- Equality of the actual reduced-inverse tests, for arbitrary glued choices.
+The triangular change acts before multiplication by Y and fixes its small block. -/
+lemma glue_test {L L' : DividedLattice O} (h : V.IsGlued s L)
+    (h' : V.IsGlued (s * d.val) L')
+    (x x' : Matrix n r O.chosenModulusSq.ResRing)
+    (hs : x'.submatrix (V.ε ∘ inr) id = x.submatrix (V.ε ∘ inr) id)
+    (hb : x'.submatrix (V.ε ∘ inl) id =
+      d.val * x.submatrix (V.ε ∘ inl) id +
+        (inclMatrix _ V.fixedEmb - d.val * inclMatrix _ V.fixedEmb) *
+          ((inclMatrix _ z)ᵀ * x.submatrix (V.ε ∘ inr) id)) :
+    L.reducedInverse * x' = V.genResidue • inclMatrix _ O.incl ↔
+    L'.reducedInverse * x = V.genResidue • inclMatrix _ O.incl := by
+  have e : (if L.reducedInverse * x' = V.genResidue • inclMatrix _ O.incl then (1 : ℂ) else 0) =
+      (if L'.reducedInverse * x = V.genResidue • inclMatrix _ O.incl then (1 : ℂ) else 0) := by
+    rw [h.indicator_eq_sum, h'.indicator_eq_sum]
+    apply Finset.sum_congr rfl
+    intro Y _
+    apply if_congr _ rfl rfl
+    have sub (A : Matrix n r O.chosenModulusSq.ResRing) {ι : Type} (f : ι → n) :
+        (A * Y.val.val).submatrix f id = A.submatrix f id * Y.val.val := by
+      ext i j
+      rfl
+    rw [sub,sub,sub,sub,hs]
+    refine and_congr_right fun eq ↦ ?_
+    rw [hb, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc,
+      eq, inclMatrix_transpose_mul_self, Matrix.mul_one]
+    have ha (B F : Matrix N r O.chosenModulusSq.ResRing) :
+        d.val * B + (F - d.val * F) = F + d.val * (B - F) := by
+      rw [Matrix.mul_sub]
+      abel
+    rw [ha, stacked V s d]
+  simpa using e
+end Glue
+
 end V019
+#print axioms V019.glue_test
 #print axioms V019.shift
 #print axioms V019.covariance
 #print axioms V019.pairing
