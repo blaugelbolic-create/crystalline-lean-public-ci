@@ -222,7 +222,7 @@ lemma coord_gram (C : Coordinates D j) (z w : Tables j) (i : MemberIndex j) :
 def coordLinear (C : Coordinates D j) : Tables j →ₗ[ℂ] Tables j where
   toFun := coordMap D j C
   map_add' z w := by
-    apply WithLp.ext_iff.mpr
+    apply WithLp.ofLp_injective 2
     funext ic
     change C.phase ic.1 ic.2 • rotation D j (C.y ic.2)
       (z (C.p ic.1,C.q ic.2) + w (C.p ic.1,C.q ic.2)) = _
@@ -230,7 +230,7 @@ def coordLinear (C : Coordinates D j) : Tables j →ₗ[ℂ] Tables j where
     rw [map_add, smul_add]
     rfl
   map_smul' a z := by
-    apply WithLp.ext_iff.mpr
+    apply WithLp.ofLp_injective 2
     funext ic
     change C.phase ic.1 ic.2 • rotation D j (C.y ic.2)
       (a • z (C.p ic.1,C.q ic.2)) = _
@@ -288,7 +288,8 @@ lemma stacked (X F : Matrix N r O.chosenModulusSq.ResRing) :
         Z.fromRows B = 0 ↔ Z = 0 ∧ B = 0 := by
       constructor
       · intro e
-        exact ⟨by simpa using congrArg Matrix.toRows₁ e, by simpa using congrArg Matrix.toRows₂ e⟩
+        exact ⟨Matrix.ext fun i j ↦ congrFun₂ e (Sum.inl i) j,
+          Matrix.ext fun i j ↦ congrFun₂ e (Sum.inr i) j⟩
       · rintro ⟨rfl,rfl⟩
         ext (i|i) j <;> rfl
     rw [hz,hz]
@@ -327,11 +328,34 @@ lemma glue_test {L L' : DividedLattice O} (h : V.IsGlued s L)
       rw [Matrix.mul_sub]
       abel
     rw [ha, stacked V s d]
-  split_ifs at e <;> first | contradiction | tauto
+  split_ifs at e <;> first | exact (one_ne_zero e).elim | exact (zero_ne_one e).elim | tauto
+
+/-- The trace datum transforms contragrediently. -/
+lemma trace_datum (X : Matrix N a O.chosenModulusSq.ResRing) :
+    traceChar (𝔪 := O.chosenModulusSq) (s * d.val) ((d⁻¹).val * X) =
+    traceChar (𝔪 := O.chosenModulusSq) s X := by
+  unfold traceChar
+  rw [Matrix.mul_assoc, Matrix.trace_mul_comm (d⁻¹).val,
+    Matrix.mul_assoc, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+
+/-- Equality of the two delta tests for the small theta kernel. -/
+lemma delta_datum (K : GL r O.chosenModulusSq.ResRing)
+    (Q : GL m O.chosenModulusSq.ResRing)
+    (J X : Matrix m r O.chosenModulusSq.ResRing) (h : Q.val * J = J * K.val) :
+    X * K.val = J ↔ Q.val * X = J := by
+  constructor
+  · intro e
+    have eq : Q.val * X * K.val = J * K.val := by rw [Matrix.mul_assoc, e, h]
+    simpa [Matrix.mul_assoc] using congrArg (fun B ↦ B * (K⁻¹).val) eq
+  · intro e
+    have eq : Q.val * (X * K.val) = Q.val * J := by rw [← Matrix.mul_assoc, e, h]
+    simpa [← Matrix.mul_assoc] using congrArg (fun B ↦ (Q⁻¹).val * B) eq
 end Glue
 
 end V019
 #print axioms V019.pairing_of_coordinates
+#print axioms V019.trace_datum
+#print axioms V019.delta_datum
 #print axioms V019.glue_test
 #print axioms V019.shift
 #print axioms V019.covariance

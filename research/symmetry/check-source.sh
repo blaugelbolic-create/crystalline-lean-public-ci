@@ -27,7 +27,7 @@ python3 - "$work" <<'PY'
 import re,sys,pathlib
 for m,expected in [('V018Explicit',{'exists_comparison_forms_explicit'}),
                    ('V018ZeroCost',{'V018.zero_leak','V018.all_label_heights_of_pairing'}),
-                   ('V019Transport',{'V019.pairing_of_coordinates','V019.glue_test','V019.shift','V019.covariance','V019.pairing','V019.heights'})]:
+                   ('V019Transport',{'V019.pairing_of_coordinates','V019.trace_datum','V019.delta_datum','V019.glue_test','V019.shift','V019.covariance','V019.pairing','V019.heights'})]:
     s=(pathlib.Path(sys.argv[1])/(m+'.log')).read_text()
     rows=re.findall(r"^'([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)$",s,re.M)
     if {n for n,_ in rows}!=expected or len(rows)!=len(expected): raise SystemExit('missing profiles')
