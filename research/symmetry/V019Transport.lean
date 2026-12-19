@@ -20,23 +20,55 @@ def small (z : Tables j) (i : MemberIndex j) := tableTheta j (fun c ↦ z (i,c))
 def kernel (x : H D j) (z : Tables j) (i : MemberIndex j) (g : W D j) :=
   conj (x.1.1 g * D.fNatural j i g) * small D j z i g
 
+def act (u : D.G) (x : H D j) : H D j := by
+  refine ⟨D.principalRep (D.spaceW j) u x.val, ?_⟩
+  obtain ⟨z,hz⟩ := x.property
+  refine ⟨D.principalRep (D.spaceW j) u z, ?_⟩
+  change sourceLabelOp D j D.e₀ z = x.val at hz
+  rw [← hz]
+  change sourceLabelOp D j D.e₀ (D.principalRep (D.spaceW j) u z) =
+    D.principalRep (D.spaceW j) u (sourceLabelOp D j D.e₀ z)
+  have he := D.isCentralProj_e₀.2.commute (MonoidAlgebra.of ℂ D.G u)
+  have eq := congrArg (D.principalRep (D.spaceW j)).asAlgebraHom he.eq
+  rw [map_mul,map_mul,asAlgebraHom_of] at eq
+  exact DFunLike.congr_fun eq z
+
+def actionEquiv (u : D.G) : H D j ≃ H D j where
+  toFun := act D j u
+  invFun := act D j u⁻¹
+  left_inv x := by
+    apply Subtype.ext
+    change D.principalRep (D.spaceW j) u⁻¹ (D.principalRep (D.spaceW j) u x.val) = x.val
+    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+  right_inv x := by
+    apply Subtype.ext
+    change D.principalRep (D.spaceW j) u (D.principalRep (D.spaceW j) u⁻¹ x.val) = x.val
+    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+
+def translate (u : D.G) : W D j := (1, (liftResidue (w := D.chosen) u).1)
+
 /-- All indices, phases and maps refer to one lift of one group element.
 No multiplicative choice across group elements is needed. -/
 structure Transport (u : D.G) where
-  k : W D j
-  U : H D j ≃ H D j
-  action : ∀ x, (U x).val = D.principalRep (D.spaceW j) u x.val
-  right : ∀ x g, (U x).1.1 g = x.1.1 (g * k)
   V : Tables j ≃ Tables j
   p : Equiv.Perm (MemberIndex j)
   a : MemberIndex j → ℂ
   b : MemberIndex j → ℂ
-  bigEq : ∀ i g, D.fNatural j i g = a i * D.fNatural j (p i) (g * k)
-  smallEq : ∀ z i g, small D j (V z) i g = b i * small D j z (p i) (g * k)
+  bigEq : ∀ i g, D.fNatural j i g = a i * D.fNatural j (p i) (g * translate D j u)
+  smallEq : ∀ z i g, small D j (V z) i g = b i * small D j z (p i) (g * translate D j u)
   balance : ∀ i, weight D j i * conj (a i) * b i = weight D j (p i)
   gram : ∀ (z w : Tables j) i,
     ∑ c : D.SmallClasses, inner ℂ (V z (i,c)) (V w (i,c)) =
     ∑ c : D.SmallClasses, inner ℂ (z (p i,c)) (w (p i,c))
+
+abbrev Transport.U {D : Data P} {j : D.LiftIndex} {u : D.G} (_ : Transport D j u) :=
+  actionEquiv D j u
+
+lemma Transport.action {D : Data P} {j : D.LiftIndex} {u : D.G} (T : Transport D j u)
+    (x : H D j) : (T.U x).val = D.principalRep (D.spaceW j) u x.val := rfl
+
+lemma Transport.right {D : Data P} {j : D.LiftIndex} {u : D.G} (T : Transport D j u)
+    (x : H D j) (g : W D j) : (T.U x).1.1 g = x.1.1 (g * translate D j u) := rfl
 
 lemma shift (x : H D j) (z : Tables j) (i : MemberIndex j) (k : W D j) :
     (∫ g, kernel D j x z i (g * k) ∂(D.spaceW j).quotMeasure) =
@@ -48,9 +80,10 @@ lemma shift (x : H D j) (z : Tables j) (i : MemberIndex j) (k : W D j) :
     (letterPoly (D.signsW j) (untwistedAuxPair j).ord (-1)
       (untwistedAuxPair j).colsMinus (star (z (i,c)))) (1, c.out))
   have r : kernel D j x z i ∈ rapidOfLevel (D.spaceW j) (D.piGBar ^ 2) := by
-    simpa only [kernel, small, tableTheta, modKernelI, Finset.sum_apply, Pi.mul_apply,
-      Pi.star_apply, starRingEnd_apply, Finset.mul_sum, funext_iff] using
-      (sum_mem (s := Finset.univ) (fun c _ ↦ t c))
+    convert sum_mem (t := Finset.univ) (fun c _ ↦ t c) using 1
+    ext g
+    simp only [kernel, small, tableTheta, modKernelI, Finset.sum_apply, Pi.mul_apply,
+      Pi.star_apply, starRingEnd_apply, Finset.mul_sum]
   obtain ⟨A,_⟩ := r.1
   exact (Space.integral_comp_mul_right k A.2 A.1).1
 
@@ -58,7 +91,8 @@ variable {u : D.G}
 lemma gram_total (T : Transport D j u) (z w : Tables j) :
     inner ℂ (T.V z) (T.V w) = inner ℂ z w := by
   rw [PiLp.inner_apply, PiLp.inner_apply, Fintype.sum_prod_type, Fintype.sum_prod_type]
-  exact (Finset.sum_congr rfl fun i _ ↦ T.gram z w i).trans (Equiv.sum_comp T.p _)
+  refine Eq.trans ?_ (Equiv.sum_comp T.p (fun i ↦ ∑ c : D.SmallClasses, inner ℂ (z (i,c)) (w (i,c))))
+  exact Finset.sum_congr rfl fun i _ ↦ T.gram z w i
 
 lemma covariance (T : Transport D j u) (x : H D j) (z : Tables j) :
     inner ℂ (T.U x) (explicitMap D j (T.V z)) = inner ℂ x (explicitMap D j z) := by
@@ -80,7 +114,7 @@ lemma covariance (T : Transport D j u) (x : H D j) (z : Tables j) :
   apply Finset.sum_congr rfl
   intro i _
   unfold I
-  rw [← shift D j x z (T.p i) T.k, ← integral_const_mul, ← integral_const_mul]
+  rw [← shift D j x z (T.p i) (translate D j u), ← integral_const_mul, ← integral_const_mul]
   apply integral_congr_ae
   filter_upwards with g
   unfold kernel
@@ -123,13 +157,13 @@ lemma pairing (h : ∀ u, Nonempty (Transport D j u)) : PairingSymmetry D j := b
     | add e f he hf =>
       obtain ⟨y,hy,by'⟩ := he
       obtain ⟨z,hz,bz⟩ := hf
-      exact ⟨y+z, by simp only [Submodule.coe_add,hy,hz,map_add,add_apply],
-        by simp only [map_add,Submodule.coe_add,by',bz,add_apply]⟩
+      exact ⟨y+z, by simp only [Submodule.coe_add,hy,hz,map_add,LinearMap.add_apply],
+        by simp only [map_add,Submodule.coe_add,by',bz,LinearMap.add_apply]⟩
     | smul a e he =>
       obtain ⟨y,hy,by'⟩ := he
-      exact ⟨a • y, by simp only [Submodule.coe_smul_of_tower,hy,map_smul,smul_apply],
-        by simp only [map_smul,Submodule.coe_smul_of_tower,by',smul_apply]⟩
-  intro s _ x y
+      exact ⟨a • y, by simp only [Submodule.coe_smul_of_tower,hy,map_smul,LinearMap.smul_apply],
+        by simp only [map_smul,Submodule.coe_smul_of_tower,by',LinearMap.smul_apply]⟩
+  intro s _ _ _ x y
   let e := labelIdemSum D s
   have he := labelIdemSum_central D s
   let Q := sourceLabelProj D j e he
