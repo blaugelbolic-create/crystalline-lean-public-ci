@@ -84,7 +84,7 @@ def data_set(name):
     return u,{"url":url,"sha256":hashlib.sha256(raw).hexdigest(),"count":n,"offset":str(off),
         "data_accuracy_note":"zeros4/5 author says probably within 1e-6, not guaranteed"}
 def merge(x,mode,rng):
-    n=len(x);target=math.ceil(.71604*-0+ .1421*n)
+    n=len(x);target=math.ceil(.1421*n)
     idx=np.arange(n-1);gap=np.diff(x)
     if mode=="smallest":order=np.argsort(gap)
     elif mode=="largest":order=np.argsort(-gap)
@@ -94,10 +94,11 @@ def merge(x,mode,rng):
     elif mode=="phase":order=np.argsort(np.minimum((x[:-1]+x[1:])/2%20,20-(x[:-1]+x[1:])/2%20))
     else:raise ValueError(mode)
     used=np.zeros(n,dtype=bool);take=np.zeros(n,dtype=bool)
+    taken=0
     for i in order:
         if not used[i] and not used[i+1]:
-            used[i:i+2]=True;take[i]=True
-            if take.sum()>=target:break
+            used[i:i+2]=True;take[i]=True;taken+=1
+            if taken>=target:break
     assert take.sum()==target
     y=x.copy();y[:-1]=np.where(take[:-1],(x[:-1]+x[1:])/2,x[:-1])
     ww=np.where(take,2,1);keep=np.ones(n,dtype=bool);keep[1:]=~take[:-1]
