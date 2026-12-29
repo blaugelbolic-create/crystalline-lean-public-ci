@@ -1,0 +1,20 @@
+name: V029 exact detector projection
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-detector-projection.yml','research/v029_mixed_packing/detector_projection.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy
+      - run: python research/v029_mixed_packing/detector_projection.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detector-exact
+          path: detector_projection.json
+          retention-days: 30
