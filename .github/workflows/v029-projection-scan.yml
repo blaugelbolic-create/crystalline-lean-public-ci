@@ -1,0 +1,23 @@
+name: V029 phase projection optimization
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-projection-scan.yml','research/v029_phase_gram/projection_scan.py']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy
+      - run: python research/v029_phase_gram/projection_scan.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projection-scan
+          path: projection_scan.json
+          retention-days: 30
