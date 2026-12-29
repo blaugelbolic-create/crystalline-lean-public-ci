@@ -126,3 +126,12 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if re.search(r'^\s*(?:private )?(?:theorem|lemma)\s+(?:loc_smooth_mixed|loc_smooth|loc_smooth_mixed_aux)\b',line):
             print("PROOF",ci,i+1,"\n"+"\n".join(lines[i:i+100]))
+
+print("=== LOC_SMOOTH_MIXED LAST INEQUALITIES ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^theorem loc_smooth_mixed\b',line):
+            # exact source theorem until following theorem or end.
+            end=next((k for k in range(i+1,len(lines)) if re.match(r'^(?:theorem|def|structure|end)\s',lines[k])),len(lines))
+            print("END",ci,i+1,end,"\n"+"\n".join(lines[max(i,end-130):end]))
