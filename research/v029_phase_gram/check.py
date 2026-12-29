@@ -84,3 +84,10 @@ for ci,chunk in enumerate(ch):
         if re.search(r'^\s*(?:private )?(?:def|theorem|lemma|structure|inductive)\s+[^ ]*(?:xsq|meanSq|fEval|pairEval|SPoly.eval|FPoly.eval|loc_mixed|locMixed|kd|locP|locVec)[^ ]*\b',line) and ci in [24,25,30,31]:
             if re.search(r'_eq|_ok|_len|_pos|_regular|_mem',line) and not re.search(r'kd|FPoly.eval|loc_mixed',line):continue
             print("BUDGET",ci,i+1,"\n"+"\n".join(lines[i:i+18]))
+
+print("=== ANALYTIC PAIRING AND FACTOR POLYNOMIALS ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private )?(?:def|theorem|lemma)\s+(?:pairing|pairingTerm|pairingFactor|factorPoly|factorVal|factorK|fpL|fpSpec|kd|hat|locRow|xLoc|\.factorPoly)\b',line):
+            print("PAIR",ci,i+1,"\n"+"\n".join(lines[i:i+25]))
