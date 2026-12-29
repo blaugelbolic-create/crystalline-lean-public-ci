@@ -18,6 +18,24 @@ def constraints(x,w,L):
     J=np.stack([v[bins==b].sum(axis=0)/target[b] for b in range(10)])
     return (mass-target)/target,J
 
+def constraints_full(x,w,L):
+    e,J=constraints(x,w,L)
+    k=np.arange(1,int(L)+1);Z=np.exp(2j*np.pi*k[:,None]*x[None,:]/L);S=Z@w
+    vals=abs(S)**2/L**2
+    v=2*np.real(np.conj(S)[:,None]*Z*(2j*np.pi*k[:,None]/L)*w[None,:])/L**2
+    a=np.array([.25,.5,.75,1.]);K=np.maximum(a[:,None]-k[None,:]/L,0)
+    target=a**3/6.
+    return np.concatenate([e,(K@vals-target)/target]),np.concatenate([J,(K@v)/target[:,None]],axis=0)
+
+def restore_near(candidate,w,L,bounds,full):
+    con=constraints_full if full else constraints
+    def obj(y):
+        d=y-candidate
+        return float(d@d/2),d
+    return minimize(obj,candidate,method="SLSQP",jac=True,bounds=bounds,
+        constraints=[{"type":"eq","fun":lambda y:con(y,w,L)[0],"jac":lambda y:con(y,w,L)[1]}],
+        options={"maxiter":120,"ftol":1e-12,"disp":False})
+
 def smoothed_slack(x,w,L,F,W):
     # Support [-25,25], equal to original per-neighbor weight on [-12,12].
     out=0.;grad=np.zeros_like(x)
@@ -56,7 +74,7 @@ def optimize(model,F,W,shard,idx,iters):
     assert max(errs)<1e-7, ("objective gradient",errs)
     er,J=constraints(x,w,L);v=np.zeros(len(x));v[13]=h
     assert np.max(np.abs((constraints(x+v,w,L)[0]-constraints(x-v,w,L)[0])/(2*h)-J[:,13]))<1e-6
-    best=[base,x.copy()];hist=[]
+    best=[base,x.copy()];near=[base,x.copy()];hist=[]
     def obj(y):
         a,b=smoothed_slack(y,w,L,F,W);return 1000*a,1000*b
     def callback(y):
@@ -64,6 +82,7 @@ def optimize(model,F,W,shard,idx,iters):
         ermax=float(np.max(abs(e)))
         hist.append([s,ermax])
         if ermax<=1e-5 and s<best[0]:best[:]=[s,y.copy()]
+        if ermax<=.01 and s<near[0]:near[:]=[s,y.copy()]
         if len(hist)%10==0:print("iteration",shard,idx,len(hist),"smooth",s,"spectral max",ermax,flush=True)
     opt=minimize(obj,x,method="SLSQP",jac=True,bounds=bounds,
         constraints=[{"type":"eq","fun":lambda y:constraints(y,w,L)[0],
@@ -75,7 +94,23 @@ def optimize(model,F,W,shard,idx,iters):
     s,rows=c.periodic_centers(y,w,L,F,W)
     print("TARGETED",shard,idx,"mode",model["mode"],"initial smooth",base,"lowest smooth",best[0],
           "hard25",s["slack25_over_all_counted_zeros"],"bins",float(np.max(abs(e))),"iter",int(opt.nit),flush=True)
-    return {"mode":model["mode"],"initial_hard25":model["optimized"]["slack25_over_all_counted_zeros"],
+    restored=[]
+    for full in [False,True]:
+        con=constraints_full if full else constraints
+        rt=restore_near(near[1],w,L,bounds,full)
+        ermax=float(np.max(abs(con(rt.x,w,L)[0])))
+        if ermax<=1e-6:
+            smooth,_=smoothed_slack(rt.x,w,L,F,W)
+            ss,rr=c.periodic_centers(rt.x,w,L,F,W)
+            item={"full":full,"feasible":True,"near_smooth":near[0],"restored_smooth":smooth,
+                  "restored_hard25":ss["slack25_over_all_counted_zeros"],"err":ermax,
+                  "positions":rt.x.tolist(),"summary":ss,"rows":rr,"status":str(rt.message)}
+            print("RESTORED",shard,idx,"full",full,"near",near[0],"smooth",smooth,"hard25",item["restored_hard25"],"err",ermax,flush=True)
+        else:
+            item={"full":full,"feasible":False,"err":ermax,"status":str(rt.message)}
+            print("RESTORE_FAILED",shard,idx,full,ermax,flush=True)
+        restored.append(item)
+    return {"restored":restored,"mode":model["mode"],"initial_hard25":model["optimized"]["slack25_over_all_counted_zeros"],
         "initial_smooth":base,"best_smooth":best[0],"best_hard25":s["slack25_over_all_counted_zeros"],
         "bin_max_rel_error":float(np.max(abs(e))),"iterations":int(opt.nit),
         "optimizer_status":str(opt.message),"gradient_errors":errs,"trace":hist,"positions":y.tolist(),
