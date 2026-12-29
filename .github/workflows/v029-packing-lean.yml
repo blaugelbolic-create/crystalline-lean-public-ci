@@ -18,7 +18,7 @@ jobs:
         working-directory: research/v029_mixed_packing/lean
         run: |
           lake update
-          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean
+          lake exe cache get
       - name: Kernel check
         working-directory: research/v029_mixed_packing/lean
         run: |
