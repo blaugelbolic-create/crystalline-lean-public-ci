@@ -119,3 +119,10 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if re.search(r'loc_mixed\s*:=|loc_mixed\s*:|^\s*(?:private )?(?:def|theorem|lemma)\s+[^ ]*(?:loc_mixed|locMixed|err.*[Ll]oc|loc.*[Ee]rr|classInd|G2|locNonneg)[^ ]*\b',line) and ci in [21,24,30,31]:
             print("TRANSFER",ci,i+1,"\n"+"\n".join(lines[max(0,i-2):i+25]))
+
+print("=== LOC_SMOOTH_MIXED PROOF ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private )?(?:theorem|lemma)\s+(?:loc_smooth_mixed|loc_smooth|loc_smooth_mixed_aux)\b',line):
+            print("PROOF",ci,i+1,"\n"+"\n".join(lines[i:i+100]))
