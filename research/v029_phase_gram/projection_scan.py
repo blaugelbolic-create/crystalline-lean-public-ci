@@ -36,7 +36,7 @@ def scan(keep):
     if trace<1e-14:return None
     powers=[0]+sorted(keep)
     n=len(powers)
-    C=sum((j-i)/60 for j in powers for i in powers if j>i)
+    C=sum((j-i)/30 for j in powers for i in powers if j>i)
     # variance <= n/(6L^2)+C/L; select tau=1/3 and L exactly later.
     # best relaxed bound approximately proportional trace / C.
     return {"keep":sorted(keep),"drop_count":len(excluded),"rank":r,"trace":trace,"C":C,"ratio":trace/C}
@@ -56,3 +56,31 @@ out.sort(key=lambda x:x["ratio"],reverse=True)
 print("rows per width",[(i,int(np.sum(W==i))) for i in range(1,41)])
 print(json.dumps(out[:12],indent=2))
 Path("projection_scan.json").write_text(json.dumps(out,indent=2))
+
+# Exact certificate of the selected five-row projection, independent of the scan optimizer.
+keep=set(range(1,41))-{7,17,21,39,40}
+excluded=np.flatnonzero([i not in keep for i in W])
+assert len(excluded)==rank(A[excluded])==5
+R=A[excluded].tolist(); odd=[A[j].tolist() for j in range(40) if W[j]%2 and W[j] in keep]
+def dot(a,b):return sum(x*y for x,y in zip(a,b))
+n=len(R);M=[[Q(dot(R[i],R[j])) for j in range(n)]+[Q(i==j) for j in range(n)] for i in range(n)]
+for i in range(n):
+    j=next(j for j in range(i,n) if M[j][i]); M[i],M[j]=M[j],M[i]
+    x=M[i][i];M[i]=[v/x for v in M[i]]
+    for j in range(n):
+        if j!=i:
+            x=M[j][i];M[j]=[a-x*b for a,b in zip(M[j],M[i])]
+inv=[r[n:] for r in M]
+trace=Q(0)
+for a in odd:
+    g=[dot(a,b) for b in R]
+    trace+=(dot(a,a)-sum(g[i]*inv[i][j]*g[j] for i in range(n) for j in range(n)))/2**64
+assert trace>0
+powers=[0]+sorted(keep); L=2**17; d=Q(3539,25000); t=Q(1,3)
+C=sum(Q(j-i,30) for i in powers for j in powers if j>i)
+variance=Q(len(powers),6*L*L)+C/L
+assert 7*variance <= ((Q(4,3)*d)*(1-t))**2
+bound=d*trace/(81*L)
+print("EXACT PROJECTED TRACE",str(trace),float(trace))
+print("EXACT VARIANCE",str(variance),float(variance),"C",C)
+print("EXACT CONDITIONAL SLACK",str(bound),float(bound))
