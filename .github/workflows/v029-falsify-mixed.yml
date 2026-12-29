@@ -1,0 +1,32 @@
+name: V029 continuous mixed-gap adversaries
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-falsify-mixed.yml','research/v029_mixed_packing/falsify_candidate.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {left: 1, center: 1, right: 1}
+          - {left: 1, center: 1, right: 2}
+          - {left: 2, center: 1, right: 2}
+          - {left: 1, center: 2, right: 1}
+          - {left: 1, center: 2, right: 2}
+          - {left: 2, center: 2, right: 2}
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - run: python research/v029_mixed_packing/falsify_candidate.py --l ${{ matrix.left }} --c ${{ matrix.center }} --r ${{ matrix.right }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adversary-${{ matrix.left }}-${{ matrix.center }}-${{ matrix.right }}
+          path: result.json
