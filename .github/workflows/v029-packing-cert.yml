@@ -1,0 +1,27 @@
+name: V029 continuous packing proof
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-packing-cert.yml','research/v029_moment_binding/packing_cert.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - run: python research/v029_moment_binding/packing_cert.py --shard ${{ matrix.shard }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packing-proof-${{ matrix.shard }}
+          path: result.json
+          retention-days: 30
