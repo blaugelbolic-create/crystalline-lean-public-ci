@@ -1,0 +1,41 @@
+name: V029 accelerated certified mixed-gap proof
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-ulp-cert.yml','research/v029_mixed_packing/combined_ulp.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pattern: "122", box: 0}
+          - {pattern: "122", box: 1}
+          - {pattern: "212", box: 1}
+          - {pattern: "122", box: 2}
+          - {pattern: "212", box: 2}
+          - {pattern: "121", box: 0}
+          - {pattern: "222", box: 1}
+          - {pattern: "222", box: 0}
+          - {pattern: "112", box: 0}
+          - {pattern: "212", box: 0}
+          - {pattern: "222", box: 3}
+          - {pattern: "222", box: 2}
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - run: |
+          P=${{ matrix.pattern }}
+          python research/v029_mixed_packing/combined_ulp.py --l "${P:0:1}" --c "${P:1:1}" --r "${P:2:1}" --box ${{ matrix.box }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ulp-${{ matrix.pattern }}-${{ matrix.box }}
+          path: result.json
+          retention-days: 30
