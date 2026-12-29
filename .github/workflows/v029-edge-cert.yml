@@ -1,0 +1,26 @@
+name: V029 continuous mixed-edge theorem
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-edge-cert.yml','research/v029_mixed_packing/edge_cert.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [0,1,2]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - run: python research/v029_mixed_packing/edge_cert.py --type ${{ matrix.type }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-proof-${{ matrix.type }}
+          path: result.json
