@@ -112,3 +112,10 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if re.search(r'^\s*(?:private |noncomputable |abbrev )*def\s+(?:Rd|sd|dyN|O|OV|OZ|rawKeys|Oraw|Odiag|DMat|Mtap|RdLit|sdLit|rawCoord|coordRaw)\b',line):
             print("TABLE",ci,i+1,"\n"+"\n".join(lines[i:i+15])[:6000])
+
+print("=== LOCAL FORM ERROR AND EXACT TRANSFER ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'loc_mixed\s*:=|loc_mixed\s*:|^\s*(?:private )?(?:def|theorem|lemma)\s+[^ ]*(?:loc_mixed|locMixed|err.*[Ll]oc|loc.*[Ee]rr|classInd|G2|locNonneg)[^ ]*\b',line) and ci in [21,24,30,31]:
+            print("TRANSFER",ci,i+1,"\n"+"\n".join(lines[max(0,i-2):i+25]))
