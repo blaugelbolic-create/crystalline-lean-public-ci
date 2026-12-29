@@ -1,0 +1,15 @@
+name: V029 original localizer assembly audit
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-block-audit.yml','research/v029_mixed_packing/block_audit.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy
+      - run: python research/v029_mixed_packing/block_audit.py
