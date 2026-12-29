@@ -105,3 +105,10 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if re.search(r'^\s*(?:private |noncomputable )*def\s+(?:fcl|fac0|linPoly|flen16|.*[Ff]ac[Ll]in.*)\b',line):
             print("BASIS",ci,i+1,"\n"+"\n".join(lines[i:i+35]))
+
+print("=== NORMALIZATION AND NUMERIC MOMENT TABLES ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private |noncomputable |abbrev )*def\s+(?:Rd|sd|dyN|O|OV|OZ|rawKeys|Oraw|Odiag|DMat|Mtap|RdLit|sdLit|rawCoord|coordRaw)\b',line):
+            print("TABLE",ci,i+1,"\n"+"\n".join(lines[i:i+15])[:6000])
