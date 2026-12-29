@@ -1,7 +1,7 @@
 """Outward-rounded fixed-point proof of a uniform affine bound for the adjacent-double ridge.
 No floating point inequality is trusted: floats only choose a dual vector and subdivisions.
 Uses rational Machin pi enclosure, interval Taylor trigonometry and exact integer factor rows."""
-import argparse,math,json
+import argparse,math,json,sys
 from fractions import Fraction as Q
 import numpy as np
 from pathlib import Path
@@ -62,22 +62,25 @@ def scale_dot(vals,xy):
 # B has exact integer real and imaginary entries. For each real coordinate, a list of ±1 / ±i combinations.
 cols=[[(u,int(B[u,k].real),int(B[u,k].imag)) for u in range(69) if B[u,k]!=0] for k in range(68)]
 def abs_interval(a):return max(abs(a[0]),abs(a[1]))
-def certificate(lo,hi):
+def certificate(lo,hi,witness=None):
     t=(lo+hi)/2;delta=(hi-lo)/2
-    C=mat(float(t));CM=C@B;b=np.concatenate([C[:,0].real,C[:,0].imag]);M=np.concatenate([CM.real,CM.imag],axis=0)
-    # optimal y for unit residual with PEN/2 regularization.
-    alpha=float(PEN/2)
-    x=np.linalg.solve(M.T@M+alpha*np.eye(68),-M.T@b)
-    y=b+M@x
-    # y is the chosen dual witness, quantized exactly; choose bits so int64 dot cannot overflow.
     maxa=int(np.max(np.abs(A)))
-    bits=40
-    while True:
-        Y=np.rint(y*2**bits).astype(np.int64)
-        maxy=int(np.max(np.abs(Y)))
-        if 104*maxa*maxy < (1<<62):break
-        bits-=1
-    assert bits>=22
+    if witness is None:
+        C=mat(float(t));CM=C@B;b=np.concatenate([C[:,0].real,C[:,0].imag]);M=np.concatenate([CM.real,CM.imag],axis=0)
+        alpha=float(PEN/2)
+        x=np.linalg.solve(M.T@M+alpha*np.eye(68),-M.T@b)
+        y=b+M@x
+        bits=40
+        while True:
+            Y=np.rint(y*2**bits).astype(np.int64)
+            maxy=int(np.max(np.abs(Y)))
+            if 104*maxa*maxy < (1<<62):break
+            bits-=1
+        assert bits>=22
+    else:
+        bits=int(witness["bits"]);Y=np.array(witness["Y"],dtype=np.int64)
+        assert Y.shape==(208,) and bits>=22
+        assert 104*maxa*max(abs(int(y)) for y in Y)<(1<<62)
     U=A@Y[:104];V=-(A@Y[104:])
     vt,dt=v_dv(t);s0=[];s1=[];q2=[]
     den=2**(32+bits);Fden=den*P
@@ -103,20 +106,35 @@ def certificate(lo,hi):
         r2+=R*R
     # 2||b+Mp||² + PEN||p||² >= 4<b,y> -2||y||² - 4||M^T y||²/PEN.
     low=4*yl-2*normY-4*r2/PEN
-    return low-(A0-B0*lo),bits
+    return low-(A0-B0*lo),bits,Y
 p=argparse.ArgumentParser()
 p.add_argument("--shard",type=int,required=True);p.add_argument("--shards",type=int,default=8)
-p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+p.add_argument("--out",type=Path,required=True);p.add_argument("--verify",type=Path);a=p.parse_args()
 stop=A0/B0
 lo=stop*a.shard/a.shards;hi=stop*(a.shard+1)/a.shards
-todo=[(lo,hi,0)];n=0;deep=0;min_margin=None
+if a.verify:
+    prior=json.loads(a.verify.read_text())
+    assert Q(prior["lo"])==lo and Q(prior["hi"])==hi and prior["shard"]==a.shard
+    assert (Q(prior["lambda"]),Q(prior["A"]),Q(prior["B"]))==(LAM,A0,B0)
+    end=lo
+    for leaf in prior["leaves"]:
+        l,h=Q(leaf["lo"]),Q(leaf["hi"])
+        assert l==end and l<h
+        m,_,_=certificate(l,h,leaf)
+        assert m>=0 and m==Q(leaf["margin"])
+        end=h
+    assert end==hi
+    a.out.write_text(json.dumps({"shard":a.shard,"verified":len(prior["leaves"]),"lo":str(lo),"hi":str(hi)}))
+    print("REPLAY PASS",a.shard,len(prior["leaves"]));sys.exit(0)
+todo=[(lo,hi,0)];n=0;deep=0;min_margin=None;leaves=[]
 while todo:
-    l,h,dep=todo.pop();m,bits=certificate(l,h)
+    l,h,dep=todo.pop();m,bits,Y=certificate(l,h)
     if m>=0:
+        leaves.append({"lo":str(l),"hi":str(h),"bits":bits,"Y":Y.tolist(),"margin":str(m)})
         n+=1;deep=max(deep,dep);min_margin=m if min_margin is None else min(min_margin,m)
         if n%1000==0:print("certified",n,"depth",deep,flush=True)
     else:
         if dep>=24:raise AssertionError(("unproved interval",float(l),float(h),float(m)))
         mid=(l+h)/2;todo.append((mid,h,dep+1));todo.append((l,mid,dep+1))
 report={"shard":a.shard,"lo":str(lo),"hi":str(hi),"intervals":n,"max_depth":deep,"minimum_margin":str(min_margin),"lambda":str(LAM),"A":str(A0),"B":str(B0)}
-a.out.write_text(json.dumps(report,indent=2));print("PASS",report,flush=True)
+print("PASS",report,flush=True); report["leaves"]=sorted(leaves,key=lambda x:Q(x["lo"]));a.out.write_text(json.dumps(report,separators=(",",":")))
