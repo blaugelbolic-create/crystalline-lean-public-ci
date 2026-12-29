@@ -1,0 +1,19 @@
+name: V029 exact moment budget
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-exact-moment-budget.yml','research/v029_moment_binding/moment_budget.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy
+      - run: python research/v029_moment_binding/moment_budget.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-moment-budget
+          path: exact_moment_budget.json
