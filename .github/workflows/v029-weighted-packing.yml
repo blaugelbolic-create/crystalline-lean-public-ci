@@ -1,0 +1,58 @@
+name: V029 covariance-weighted mixed proof search
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-weighted-packing.yml','research/v029_mixed_packing/weighted_triple.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  grid:
+    strategy:
+      fail-fast: false
+      matrix:
+        left: [1,2]
+        right: [1,2]
+        mode: [diag,full05,full005]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52633600314
+          name: detector-exact
+          path: projection
+      - run: python research/v029_mixed_packing/weighted_triple.py --left ${{ matrix.left }} --right ${{ matrix.right }} --mode ${{ matrix.mode }} --projection projection/detector_projection.json --out grid-${{ matrix.left }}-${{ matrix.right }}.npz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-${{ matrix.mode }}-${{ matrix.left }}-${{ matrix.right }}
+          path: grid-${{ matrix.left }}-${{ matrix.right }}.npz
+  assemble:
+    needs: grid
+    strategy:
+      matrix:
+        mode: [diag,full05,full005]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: weighted-${{ matrix.mode }}-*
+          merge-multiple: true
+          path: grids
+      - run: python research/v029_mixed_packing/triple_lp.py --dir grids --out weighted_results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-results-${{ matrix.mode }}
+          path: weighted_results.json
