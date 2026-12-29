@@ -1,0 +1,46 @@
+name: V029 campaign cross-shard analysis
+on:
+  push:
+    branches:
+      - research/v029-joint-neighborhood-20261229
+    paths:
+      - 'research/v029_campaign_analysis/**'
+      - '.github/workflows/v029-campaign-analysis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - name: Wait for fixed-constraint continuation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 52619456009 --exit-status --interval 10
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v029-campaign-*
+          path: inputs
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52618297972
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v029-targeted-*
+          path: inputs
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52619456009
+      - run: python research/v029_campaign_analysis/analyze.py inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v029-final-campaign-analysis
+          path: final_campaign_analysis.json
+          retention-days: 30
