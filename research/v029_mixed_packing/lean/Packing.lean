@@ -1,9 +1,4 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
+import Mathlib
 
 /-! Elementary exact algebra interfaces of V031/V032, not a formalized zeta theorem. -/
 open scoped BigOperators
