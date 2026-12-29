@@ -70,20 +70,22 @@ def sdpfit(xs,weights):
     try:prob.solve(solver="CLARABEL",max_iter=150,tol_gap_abs=1e-10,tol_feas=1e-9,tol_gap_rel=1e-8)
     except Exception:prob.solve(solver="SCS",eps=1e-6,max_iters=5000)
     return {"objective":prob.value,"status":prob.status,"p":None if p.value is None else p.value.tolist(),"min_eig":None if P.value is None else float(np.min(np.linalg.eigvalsh(P.value)))}
-out=[]
-for x in np.linspace(.05,24,480):
-    co=complex_fit([float(x)],[1]);re=realfit([float(x)],[1])
-    out.append({"x":float(x),"complex":float(co),"hermitian":re})
-g=1/.14156
-cases={
-"one_1":[1.],"one_3":[3.],"one_7":[7.],"one_10":[10.],"one_20":[20.],"two_double":[-g,g],"four_double":[-2*g,-g,g,2*g],"mixed":[-g,-3,-2,-1,1,2,3,g],"close":[-.4,.4],"asymmetric":[-.4,1.3,4,10]}
-results={}
-for k,xs in cases.items():
-    weights=[2 if abs(abs(x)-g)<1e-8 or abs(abs(x)-2*g)<1e-8 else 1 for x in xs]
-    a=complex_fit(xs,weights);b=realfit(xs,weights)
-    c=sdpfit(xs,weights)
-    results[k]={"gaps":xs,"complex":float(a),"hermitian":b,"psd":c}
-    print(k,"complex",a,"hermitian",b,"psd",c["objective"],"status",c["status"],"min_eig",c["min_eig"])
-print("grid median",np.median([r["hermitian"] for r in out]),"complex",np.median([r["complex"] for r in out]))
-print("grid ratios",[(x["x"],x["hermitian"],x["complex"]) for x in out[::40]])
-Path("moment_binding_results.json").write_text(json.dumps({"key_order":keys,"grid":out,"cases":results},indent=2))
+if __name__=='__main__':
+    out=[]
+    for x in np.linspace(.05,24,480):
+        co=complex_fit([float(x)],[1]);re=realfit([float(x)],[1])
+        out.append({"x":float(x),"complex":float(co),"hermitian":re})
+    g=1/.14156
+    cases={
+    "one_1":[1.],"one_3":[3.],"one_7":[7.],"one_10":[10.],"one_20":[20.],"two_double":[-g,g],"four_double":[-2*g,-g,g,2*g],"mixed":[-g,-3,-2,-1,1,2,3,g],"close":[-.4,.4],"asymmetric":[-.4,1.3,4,10]}
+    results={}
+    for k,xs in cases.items():
+        weights=[2 if abs(abs(x)-g)<1e-8 or abs(abs(x)-2*g)<1e-8 else 1 for x in xs]
+        a=complex_fit(xs,weights);b=realfit(xs,weights)
+        c=sdpfit(xs,weights)
+        results[k]={"gaps":xs,"complex":float(a),"hermitian":b,"psd":c}
+        print(k,"complex",a,"hermitian",b,"psd",c["objective"],"status",c["status"],"min_eig",c["min_eig"])
+    print("grid median",np.median([r["hermitian"] for r in out]),"complex",np.median([r["complex"] for r in out]))
+    print("grid ratios",[(x["x"],x["hermitian"],x["complex"]) for x in out[::40]])
+    Path("moment_binding_results.json").write_text(json.dumps({"key_order":keys,"grid":out,"cases":results},indent=2))
+    
