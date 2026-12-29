@@ -85,3 +85,23 @@ The stronger endpoint remains much smaller than the required distinct-fraction i
 - [Eight exact interval proof shards](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52631951270).
 
 No change to the main branch. The final insertion into the original weighted distinct-zero certificate still deserves a separate exact audit of loc_smooth_mixed, class flags, the fixed height majorant and parameter order; the geometric lower bound is not presented as a verified new simple-zero percentage. The V029 signed-prime criterion and Langlands auxiliary height route remain open.
+
+
+## 7. Replay and ordinary-mathematics certificate insertion (additional audit)
+
+[All 1,609 rational witnesses saved and replayed without the numerical solver](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52632234003). Every shard checks exact endpoint adjacency and every stored dual bound; the first/last endpoints of the eight shards are 0 and 50/3.
+
+The original source's HeightWeight.h_ge_one, Dsc and cw have now been read directly: \(h\ge1\) on [1,2], \(Dsc(T)=T\log T/(2\pi)\), \(cw=m_\rho h(\gamma/T)\). Thus no extra factor of two enters the counted-center average. The last part of loc_smooth_mixed controls the total negative archimedean/polar error by \(c_0+G_1+c_4T=o(Dsc(T))\) for each fixed admissible height weight and \(\psi<1\). Its pointwise argument writes the local matrix as the full PSD geometric sum minus this error. For the class with multiplicity exactly two, one can retain the loc2 geometric contribution of the dyadic centers instead of discarding it; all other class-local geometric terms remain nonnegative. The very same error majorants still apply, because only a nonnegative PSD term was retained. In particular source D.G2 for that class has weighted normalized liminf at least the dyadic geometric lower bound along the adverse sequence. This is an ordinary-mathematics insertion proposed on the basis of the source proof, **not an executed modified Lean theorem**. Independent review of the factor assembly and this insertion remains desirable.
+
+A variant avoids the separate Batchelor second-moment theorem altogether. Let \(s=N_s/N\), \(D=N_d/N\) and \(x_m=m n_m/N\). Then \(s=2D-1+\sum_{m\ge3}(1-2/m)x_m\). Since \(1-2/m\ge1/3\) for \(m\ge3\), the distinct double-site fraction is at least \(3D-2s-1\). Using only the pinned existing bound \(D\ge0.8576315-o(1)\) on dyadic intervals, along any sequence with \(s\le0.71604+o(1)\) one obtains at least \(d=0.1408\) distinct double sites per counted zero. The same certified packing line then gives
+\[
+ 4(0.1408)a-4b_0-41\lambda=0.000005596>0.
+\]
+Use the original height majorant with mass arbitrarily close to one, and choose \(\theta<1/2,\psi<1\) sufficiently close to their endpoints so that the mean-square budget is below 41. For fixed choices the insertion adds this lower bound to the original averaged distinct objective up to \(o(1)\); the majorant error can be taken arbitrarily small as in cor63_fixed. Taking the endpoint only after the fixed-parameter asymptotic yields the **candidate strengthened simple-zero bound under RH**
+\[
+ s\ \ge 2(0.85763152378920+0.000005596)-1
+ =0.71527423957840
+\]
+along the adverse subsequence; if \(s>0.71604\), this weaker candidate is automatic. This makes the strengthened bound available on dyadic intervals subject to the original certified analytic identities and the ordinary-mathematics insertion just described; cumulative follows by dyadic summation if the dyadic statement is accepted. This remains a candidate for independent audit / Lean integration, not the V029 target of \(0.71604\) and not a leaderboard submission. The \(5.596\times10^{-6}\) increment, rather than the larger \(5.6872\times10^{-6}\) from section 5, uses fewer external inputs.
+
+[Original smoothed error inequalities](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52632278904) and [height weight normalization source audit](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52632482846).
