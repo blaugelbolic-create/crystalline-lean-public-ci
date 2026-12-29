@@ -84,3 +84,20 @@ The original packed raw covariance, detector Gram and mixed moment vectors were 
 - [Original class, multiplier, row factor scale and objective audit](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52635037064).
 
 This alternative route targets the simple-zero proportion, not the original sufficient V029 signed-prime H inequality. No claim has been made to prove H, GRH or RH. The main branch, public leaderboard and published manuscripts have not been changed.
+
+
+## 6. Additional audit and running proof variants
+
+The [complete assembly audit](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52636165625) independently verifies that loc2_rest is empty. The 69 groups therefore exhaust the factor, eliminating a potentially fatal possibility of omitted rows canceling the claimed residual. The source definitions of classInd, classMu, locB and lVec confirm the class and scaling.
+
+[Lean run 4](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52635369747) kernel-checks both exact scalar target implications, including the conservative variant, and the previous scalar algebra. This is not a Lean check of the analytic pair law or the interval certificates. Further vector/no-double-counting lemmas are being checked separately.
+
+The accelerated [outward-ULP proof](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52635916299) covers the same difficult conservative rectangles with a vectorized implementation of the joint Taylor proof. It makes the IEEE assumptions explicit, performs integer row-dot products with overflow checks and outward rounding after every binary interval operation. The original trig enclosures remain rational. Prefer the exact rational proof job where available.
+
+Coverage script research/v029_mixed_packing/coverage.py verifies the saved rectangular tilings by a rational sweep of vertical strips, rejects missing/overlapping intervals, and calculates both exact final constants independently of the optimizer. At the current checkpoint 15 of 24 regions have completed the stronger proof, and the remaining regions are still running across proof variants. Do not claim completion until the union passes coverage.
+
+An independent one-dimensional fallback is being certified in research/v029_mixed_packing/edge_cert.py. It uses edge constants (0.000966, 0.002258, 0.00355), length cost .000903, short-law cost .000497 at alpha=.75 and moment cost lambda=1e-6. Because the middle edge coefficient is the arithmetic mean of the two outer ones, double-edge counts cancel exactly. If its three continuous certificates pass, the aggregate ordinary-math weakening is
+\[
+ d\ge d_0+0.000966d+0.002584q-0.000903-0.000497(1/(3/4)+(3/4)/3-B)-41\,10^{-6}.
+\]
+It would imply s≥0.7154704055 with all-zero budget (or 0.7154903534 with detector budget), independently of the two-dimensional result. Again this is conditional until all required proof certificates pass.
