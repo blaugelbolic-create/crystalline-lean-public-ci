@@ -1,0 +1,51 @@
+name: V033 local curvature certificate
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v033-curvature.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - p: "122"
+            b: 0
+          - p: "222"
+            b: 0
+          - p: "112"
+            b: 0
+          - p: "222"
+            b: 2
+          - p: "212"
+            b: 0
+          - p: "212"
+            b: 1
+          - p: "212"
+            b: 2
+          - p: "222"
+            b: 1
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - name: Certified continuous bound
+        shell: bash
+        run: |
+          p=${{ matrix.p }}
+          python research/v029_mixed_packing/combined_curvature.py --l ${p:0:1} --c ${p:1:1} --r ${p:2:1} --box ${{ matrix.b }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curvature-${{ matrix.p }}-${{ matrix.b }}
+          path: result.json
+          retention-days: 30
