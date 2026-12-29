@@ -1,0 +1,23 @@
+name: V029 joint moment binding
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-moment-binding.yml','research/v029_moment_binding/scan.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy cvxpy
+      - run: python research/v029_moment_binding/scan.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moment-binding
+          path: moment_binding_results.json
+          retention-days: 30
