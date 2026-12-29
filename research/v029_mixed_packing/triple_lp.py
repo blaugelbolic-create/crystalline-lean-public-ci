@@ -4,11 +4,13 @@ from pathlib import Path
 import numpy as np
 from itertools import product
 from scipy.optimize import linprog
-p=argparse.ArgumentParser();p.add_argument("--dir",type=Path,required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument("--dir",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--budget",type=float);a=p.parse_args()
 dat={}
 for file in a.dir.glob("*.npz"):
     z=np.load(file);dat[int(z["left"]),int(z["right"])]=z
 assert len(dat)==4
+budget=a.budget if a.budget is not None else (float(next(iter(dat.values()))['budget']) if 'budget' in next(iter(dat.values())) else 41.)
+assert all('budget' not in z or float(z['budget'])==budget for z in dat.values())
 xx=next(iter(dat.values()))["xx"];lams=next(iter(dat.values()))["lams"]
 alpha=np.array([.25,.5,.75,.9,.95,.99]);Pbud=1/alpha+alpha/3-(2-.71604)
 # variables A1,A2, potential 11 fixed0, potentials 12,21,22, beta,gamma[6],z =>13.
@@ -47,6 +49,6 @@ for k,lam in enumerate(lams):
     lp=linprog(c,A_ub=A,b_ub=R[:,k],bounds=[(None,None)]*5+[(0,None)]*7+[(None,None)],method="highs")
     assert lp.success,lp.message
     v=lp.x/scale
-    rec={"lambda":float(lam),"a":v[:2].tolist(),"potentials":v[2:5].tolist(),"beta":float(v[5]),"gamma":v[6:12].tolist(),"gross":float(v[-1]),"net":float(v[-1]-lam*41),"max_scaled_violation":float(np.max(A@lp.x-R[:,k]))}
+    rec={"lambda":float(lam),"a":v[:2].tolist(),"potentials":v[2:5].tolist(),"beta":float(v[5]),"gamma":v[6:12].tolist(),"gross":float(v[-1]),"net":float(v[-1]-lam*budget),"max_scaled_violation":float(np.max(A@lp.x-R[:,k]))}
     print("TRIPLE",rec,flush=True);out.append(rec)
-a.out.write_text(json.dumps({"grid":len(xx),"constraints":len(A),"alpha":alpha.tolist(),"Pbud":Pbud.tolist(),"results":out},indent=2))
+a.out.write_text(json.dumps({"budget":budget,"grid":len(xx),"constraints":len(A),"alpha":alpha.tolist(),"Pbud":Pbud.tolist(),"results":out},indent=2))
