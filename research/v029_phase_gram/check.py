@@ -43,3 +43,10 @@ report={"pin":URL,"original_sha256":hashlib.sha256(original).hexdigest(),
 "scope":"Coefficient and rational-constant verification only. Analytic transfer requires short-law moments and common localizer identity."}
 print(json.dumps(report,indent=2))
 Path("phase_gram_result.json").write_text(json.dumps(report,indent=2))
+
+# Show the actual mathematical interfaces, not only packed coefficient facts.
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private )?(?:def|theorem|lemma)\s+(?:stepG|Mo|ccStar|Mfull|[^ ]*loc2[^ ]*|[^ ]*cor63[^ ]*)\b',line) and not re.search(r'loc2_r\d+',line):
+            print("SOURCE",ci,i+1,"\n"+"\n".join(lines[i:i+12]))
