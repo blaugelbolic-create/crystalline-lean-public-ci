@@ -59,3 +59,12 @@ for ci in [21,22,23,24,31]:
     for i,line in enumerate(lines):
         if re.search(r'^\s*(?:private )?(?:def|theorem|lemma)\s+[^ ]*(?:locForm|locSlack|localiz|Mfull|Mo_sub|Mo_eq|mfull|locBlock)[^ ]*\b',line):
             print("SRC",ci,i+1,"\n"+"\n".join(lines[i:i+17]))
+
+print("GROUP KEYS",[(lo,a,b,len(rr)) for lo,a,b,rr in groups])
+# Locate the exact evaluator and its dependence on common letters/detectors.
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private )?(?:def|theorem|lemma|structure|inductive)\s+[^ ]*(?:LGroup|LocGroup|LocBlock|locBlock|locTerm|locValue|locEval|evalLoc|locMon|LMon|monVal|main_estimate|loc_estimate|loc_local|Letter|MonKey|RowKey|SpecZ)[^ ]*\b',line):
+            if re.search(r'loc2_r\d+|loc3_r\d+|blockOK|blockOut|data|meta|eqL|checkStatic|mkLoc',line):continue
+            print("SRC",ci,i+1,"\n"+"\n".join(lines[i:i+18]))
