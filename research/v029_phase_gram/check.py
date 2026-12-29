@@ -98,3 +98,10 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if (re.search(r'\bfactor\s*:=|def\s+(?:pairTerm|pairT1|pairT2|kd|.*[Ff]actor.*)\b',line) and ci in [20,24,25,30,31] and len(line)<500):
             print("ASSIGN",ci,i+1,"\n"+"\n".join(lines[max(0,i-2):i+14]))
+
+print("=== FACTOR BASIS COEFFICIENTS ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private |noncomputable )*def\s+(?:fcl|fac0|linPoly|flen16|.*[Ff]ac[Ll]in.*)\b',line):
+            print("BASIS",ci,i+1,"\n"+"\n".join(lines[i:i+35]))
