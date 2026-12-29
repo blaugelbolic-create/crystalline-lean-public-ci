@@ -12,3 +12,13 @@ for ci,c in enumerate(ch):
             print("SRC",ci,i+1,"\n"+"\n".join(lines[i:i+35]))
         elif ("loc2" in line and "Block" in line and len(line)<800) or ("def DL" in line or "def Sloc" in line):
             print("DATA",ci,i+1,line)
+
+print("=== REST ROW AND COMPLETE LOCALIZER ASSEMBLY ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'def\s+(?:loc2_rest|lRows|lrow|rowsFrom|H|Hmat|HW|Hpsd|locH|xLoc)\b',line) and ci in [5,6,24,25]:
+            print("COMPLETE",ci,i+1,"\n"+"\n".join(lines[i:i+35]))
+loc=next(x for x in ch if x.startswith("section Src_Distinct67_WPF_Data_Rowsloc2"))
+assert re.search(r'def\s+loc2_rest\s*:[^=]+:=\s*\[\]',loc), "unparsed rest rows: no transfer claim"
+print("PASS loc2_rest empty; groups cover the complete loc2 factor")
