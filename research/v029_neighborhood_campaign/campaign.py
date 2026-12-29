@@ -12,7 +12,7 @@ BASE="https://www-users.cse.umn.edu/~odlyzko/zeta_tables/"
 def fetch(url):
     with urllib.request.urlopen(url,timeout=60) as f:return f.read()
 def source():
-    b=fetch(origcheck.URL);t=b.decode("utf8")
+    original=fetch(origcheck.URL);t=original.decode("utf8")
     src,p=origcheck.packet(t,"text",True);raw,q=origcheck.packet(t,"bits",False);tab,r=origcheck.packet(t,"tables",True)
     ch=src.decode("utf8").split(chr(30))
     loc=next(x for x in ch if x.startswith("section Src_Distinct67_WPF_Data_Rowsloc2"))
@@ -31,7 +31,7 @@ def source():
     assert ranks==[104,104,20]
     F=np.zeros((40,69,104))
     for k,(lo,a,b,rr) in enumerate(groups):F[lo:lo+len(rr),k,:]=A[rr]/2**32
-    return F.reshape(40,-1).astype(complex),np.array(wid)/40,{"sha256":hashlib.sha256(b).hexdigest(),"packet_checks":[p,q,r],"ranks":ranks}
+    return F.reshape(40,-1).astype(complex),np.array(wid)/40,{"sha256":hashlib.sha256(original).hexdigest(),"packet_checks":[p,q,r],"ranks":ranks}
 
 def columns(xs,F,W):
     xs=np.asarray(xs)
