@@ -1,0 +1,45 @@
+"""Exact coefficient audit for the phase-Gram argument; no asymptotic inference from tests."""
+import sys, urllib.request, re, json, hashlib
+from fractions import Fraction as Q
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent.parent/"v029_joint_neighborhood"))
+from check import packet, read_factors, rank, URL
+import numpy as np
+with urllib.request.urlopen(URL, timeout=90) as f: original=f.read()
+s=original.decode()
+src,_=packet(s,"text",True);raw,_=packet(s,"bits",False);tab,_=packet(s,"tables",True)
+ch=src.decode().split(chr(30))
+loc=next(x for x in ch if x.startswith("section Src_Distinct67_WPF_Data_Rowsloc2"))
+refs={int(i):int(j) for i,j in re.findall(r"def loc2_r(\d+) : Nat := §(\d+)§",loc)}
+groups=[]
+for lo,a,b,rowtext in re.findall(r"⟨\(nat_lit (\d+)\), \[⟨false, \(nat_lit (\d+)\), \(nat_lit (\d+)\)⟩\], \[([^\]]+)\]⟩",loc):
+    rr=[int(i) for i in re.findall(r"loc2_r(\d+)",rowtext)]
+    if rr: groups.append((int(lo),int(a),int(b),rr))
+assert len(groups)==69 and groups[0]==(0,0,0,list(range(40)))
+A,wid,meta=read_factors(tab,raw,refs[0]-5,refs[719]-5)
+assert A.shape==(720,104)
+assert all(wid[lo+j]%2==0 and wid[lo+j]<40 for lo,_,_,rr in groups[1:] for j in range(len(rr)))
+odd=[j for j,w in enumerate(wid) if w%2]
+a=A[wid.index(40)].tolist()
+b=[A[i].tolist() for i in odd]
+def dot(u,v):return sum(x*y for x,y in zip(u,v))
+aa=dot(a,a); assert aa>0
+projected_trace=sum(Q(dot(r,r)*aa-dot(r,a)**2,aa*2**64) for r in b)
+assert projected_trace>0
+# Conservative phase-Gram probability estimate. h_L = sinc^2(pi*x/L)/L.
+# Frobenius variance: 40*1/(6L^2)+2 sum (40-j)*(2j/(120L)).
+L=2**20
+variance=Q(40,6*L*L)+sum(Q(4*(40-j)*j,120*L) for j in range(1,40))
+bad=4*variance
+# pi^4<100; D(y) <= pi^2/4 * S_0,2(y), E S_0,2^2=25/24.
+# E D^2 < 7; Pbad < d2^2/7 ensures at least d2/2 good double sites.
+d=Q(3539,25000)
+assert bad<d*d/7,(float(bad),float(d*d/7))
+# ||P(x)||^2/(4pi^2 x^2) >= h_L(x-offset)*||P(x)||^2/(8L+8pi^2/L).
+# Good Gram >= 1/2, denominator < 9L for L>=9.
+bound=d*projected_trace/(36*L)
+report={"pin":URL,"original_sha256":hashlib.sha256(original).hexdigest(),
+"projected_trace":str(projected_trace),"projected_trace_float":float(projected_trace),"L":L,"frobenius_variance":str(variance),"bad_fraction_bound":float(bad),"d2_lower":float(d),"conditional_slack_lower":str(bound),"conditional_slack_lower_float":float(bound),
+"scope":"Coefficient and rational-constant verification only. Analytic transfer requires short-law moments and common localizer identity."}
+print(json.dumps(report,indent=2))
+Path("phase_gram_result.json").write_text(json.dumps(report,indent=2))
