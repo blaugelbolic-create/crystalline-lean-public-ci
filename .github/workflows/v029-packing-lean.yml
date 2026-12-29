@@ -1,0 +1,26 @@
+name: V029 Lean algebra verification
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-packing-lean.yml','research/v029_mixed_packing/lean/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned Lean and mathlib
+        working-directory: research/v029_mixed_packing/lean
+        run: |
+          lake update
+          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean
+      - name: Kernel check
+        working-directory: research/v029_mixed_packing/lean
+        run: |
+          lake env lean Packing.lean
+          if grep -nE '\bsorry\b|\badmit\b' Packing.lean; then exit 1; fi
