@@ -47,4 +47,30 @@ theorem telescope (n : ℕ) (p : ℕ → ℝ) :
     rw [Finset.sum_range_succ, ih]
     ring
 
+/-- Exact rational conclusion of the overlapping-neighborhood inequality.
+    The analytic packing and moment premises are assumptions here. -/
+theorem mixed_target (s d q B : ℝ)
+    (hs : 2*d-1 ≤ s)
+    (hq : 3*d-2*s-1 ≤ q)
+    (hB : 2-s ≤ B)
+    (hD : 85763152378920/100000000000000 + (480/100000)*d
+      + (1047/100000)*q - 4138/1000000
+      - (2837/1000000)*(1/(3/4:ℝ)+(3/4:ℝ)/3-B)
+      - (487/1000000)*(1/(99/100:ℝ)+(99/100:ℝ)/3-B)
+      - (3/1000000)*41 ≤ d) :
+    71619585/100000000 ≤ s := by
+  linarith
+
+theorem mixed_target_projected (s d q B : ℝ)
+    (hs : 2*d-1 ≤ s)
+    (hq : 3*d-2*s-1 ≤ q)
+    (hB : 2-s ≤ B)
+    (hD : 85763152378920/100000000000000 + (480/100000)*d
+      + (1047/100000)*q - 4138/1000000
+      - (2837/1000000)*(1/(3/4:ℝ)+(3/4:ℝ)/3-B)
+      - (487/1000000)*(1/(99/100:ℝ)+(99/100:ℝ)/3-B)
+      - (3/1000000)*31 ≤ d) :
+    71625512/100000000 ≤ s := by
+  linarith
+
 end V029Packing
