@@ -1,0 +1,31 @@
+name: V033 certified PSD multipliers at adversarial points
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v033-psd.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ['112','121','122','212','222']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy cvxpy clarabel
+      - run: python research/v029_mixed_packing/psd_point_audit.py --pattern ${{ matrix.p }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: psd-${{ matrix.p }}
+          path: result.json
+          retention-days: 30
