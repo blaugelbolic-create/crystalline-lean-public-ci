@@ -50,3 +50,12 @@ for ci,chunk in enumerate(ch):
     for i,line in enumerate(lines):
         if re.search(r'^\s*(?:private )?(?:def|theorem|lemma)\s+(?:stepG|Mo|ccStar|Mfull|[^ ]*loc2[^ ]*|[^ ]*cor63[^ ]*)\b',line) and not re.search(r'loc2_r\d+',line):
             print("SOURCE",ci,i+1,"\n"+"\n".join(lines[i:i+12]))
+
+print("=== ORIGINAL FIXED COROLLARY ===")
+print("\n".join(ch[24].splitlines()[8604:8652]))
+print("=== ORIGINAL LOCALIZER ERROR / BOUND INTERFACES ===")
+for ci in [21,22,23,24,31]:
+    lines=ch[ci].splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private )?(?:def|theorem|lemma)\s+[^ ]*(?:locForm|locSlack|localiz|Mfull|Mo_sub|Mo_eq|mfull|locBlock)[^ ]*\b',line):
+            print("SRC",ci,i+1,"\n"+"\n".join(lines[i:i+17]))
