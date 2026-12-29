@@ -1,0 +1,55 @@
+name: V029 second-neighbor proof search
+on:
+  push:
+    branches: [research/v029-joint-neighborhood-20261229]
+    paths: ['.github/workflows/v029-combined-packing.yml','research/v029_mixed_packing/one_side.py','research/v029_mixed_packing/combined_lp.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  side:
+    strategy:
+      fail-fast: false
+      matrix:
+        near: [1,2]
+        far: [1,2]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - run: python research/v029_mixed_packing/one_side.py --near ${{ matrix.near }} --far ${{ matrix.far }} --out side-${{ matrix.near }}-${{ matrix.far }}.npz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: side-${{ matrix.near }}-${{ matrix.far }}
+          path: side-${{ matrix.near }}-${{ matrix.far }}.npz
+  assemble:
+    needs: side
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: side-*
+          merge-multiple: true
+          path: sides
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52633418557
+          pattern: triple-*
+          merge-multiple: true
+          path: triples
+      - run: python research/v029_mixed_packing/combined_lp.py --triple triples --side sides --out combined_results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-results
+          path: combined_results.json
