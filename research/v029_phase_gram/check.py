@@ -135,3 +135,10 @@ for ci,chunk in enumerate(ch):
             # exact source theorem until following theorem or end.
             end=next((k for k in range(i+1,len(lines)) if re.match(r'^(?:theorem|def|structure|end)\s',lines[k])),len(lines))
             print("END",ci,i+1,end,"\n"+"\n".join(lines[max(i,end-130):end]))
+
+print("=== HEIGHT WEIGHT NORMALIZATION ===")
+for ci,chunk in enumerate(ch):
+    lines=chunk.splitlines()
+    for i,line in enumerate(lines):
+        if re.search(r'^\s*(?:private |noncomputable )*(?:def|theorem|lemma|structure)\s+(?:cw|Dsc|HeightWeight|Weight|DistinctBound|classInd|classMu|kap1_ge_one)\b',line):
+            print("WEIGHT",ci,i+1,"\n"+"\n".join(lines[i:i+27]))
