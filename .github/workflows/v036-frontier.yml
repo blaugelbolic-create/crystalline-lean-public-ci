@@ -1,0 +1,17 @@
+name: V036 exact coupled frontier
+on:
+  push:
+    branches:
+      - research/v029-joint-neighborhood-20261229
+    paths:
+      - '.github/workflows/v036-frontier.yml'
+      - 'research/v029_mixed_packing/v036_frontier.py'
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 research/v029_mixed_packing/v036_frontier.py
