@@ -5,7 +5,7 @@ from collections import defaultdict,Counter
 import json,argparse
 p=argparse.ArgumentParser()
 p.add_argument("--original",type=Path);p.add_argument("--taylor",type=Path);p.add_argument("--ulp",type=Path)
-p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+p.add_argument("--out",type=Path,required=True);args=p.parse_args()
 patterns={(1,1,1),(1,1,2),(2,1,2),(1,2,1),(1,2,2),(2,2,2)}
 needed={(x,b) for x in patterns for b in range(4)}
 seen={}
@@ -34,7 +34,7 @@ def check(r):
             assert y==h1
     assert not live
     return key,len(rects)
-for name,folder in [("ulp",a.ulp),("taylor",a.taylor),("original",a.original)]:
+for name,folder in [("ulp",args.ulp),("taylor",args.taylor),("original",args.original)]:
     if folder is None or not folder.exists():continue
     for f in folder.rglob("result.json"):
         rec=json.loads(f.read_text());key,n=check(rec)
@@ -52,5 +52,5 @@ print("CANDIDATE EXACT",str(target(41)),float(target(41)),"projected",str(target
 r={"coverage":len(seen),"complete":not missing,"missing":[[list(x),b] for x,b in sorted(missing)],
    "entries":[{"pattern":list(x),"box":b,**rec} for (x,b),rec in sorted(seen.items())],
    "candidate41":str(target(41)),"candidate31":str(target(31))}
-a.out.write_text(json.dumps(r,indent=2))
+args.out.write_text(json.dumps(r,indent=2))
 if missing:raise SystemExit(2)
