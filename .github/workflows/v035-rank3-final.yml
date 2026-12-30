@@ -1,0 +1,58 @@
+name: V035 final rank3 exact certificate and Lean
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v035-rank3-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52648974205
+          pattern: 'rank3-*'
+          path: certificates
+      - run: |
+          python - <<'PY'
+          from fractions import Fraction as Q
+          from pathlib import Path
+          import json,hashlib
+          seen=set();total=0;summary=[]
+          for p in Path("certificates").rglob("result.json"):
+              raw=p.read_bytes();x=json.loads(raw);l,r=x["labels"]
+              assert (l,r) not in seen;seen.add((l,r))
+              b,c,y,mu=[Q(x[k]) for k in ("b","c","y","mu")]
+              assert (b,c,y,mu)==(Q(2054,10**8),Q(661,10**7),Q(1013,10**7),Q(1,10**7))
+              t=Q(0)
+              for lo,hi,mar in sorted(tuple(map(Q,row)) for row in x["leaves"]):
+                  assert lo==t<hi and mar>=0;t=hi
+              assert t==(c+y*(int(l==2)+int(r==2)))/b
+              total+=len(x["leaves"])
+              summary.append(dict(labels=[l,r],intervals=len(x["leaves"]),sha256=hashlib.sha256(raw).hexdigest()))
+          assert seen=={(1,1),(1,2),(2,2)} and total==600
+          print("RANK3 COVER PASS",total,summary,flush=True)
+          Path("rank3-final.json").write_text(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v035-rank3-final
+          path: rank3-final.json
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/v029_mixed_packing/lean
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: |
+          lake update
+          lake exe cache get
+      - run: lake env lean V035Rank3.lean
