@@ -1,0 +1,23 @@
+name: V034 complete analytic source extraction
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v034-source.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - run: python research/v029_mixed_packing/transfer_source.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v034-pinned-source-extract
+          path: transfer_source.txt
+          retention-days: 30
