@@ -12,7 +12,9 @@ theorem simple_frontier
       2*b-(1-a1-a)+(1-a1-a+6*G)*e+2*G*U := by
   rw [hq,hB] at h
   have E := congrArg (fun x : ℝ => (1-a1-a)*x) hd
-  nlinarith only [h,E]
+  change (1-a1-a)*(2*d) = (1-a1-a)*(1+s-e) at E
+  ring_nf at h E ⊢
+  linarith only [h,E]
 
 theorem distinct_frontier
     (s d q B e U b a1 a G M : ℝ)
@@ -27,7 +29,9 @@ theorem distinct_frontier
   have hec := mul_le_mul_of_nonpos_left he hc
   have hGU := mul_nonneg hG hU
   have E := congrArg (fun x : ℝ => (a+G)*x) hd
-  nlinarith only [h,hec,hGU,E]
+  change (a+G)*(2*d) = (a+G)*(1+s-e) at E
+  ring_nf at h hec hGU E ⊢
+  linarith only [h,hec,hGU,E]
 
 /-- At fixed parameters, every strict decrease in the moment budget improves
 the simple bound if the total coefficient on s and fee coefficient are positive. -/
