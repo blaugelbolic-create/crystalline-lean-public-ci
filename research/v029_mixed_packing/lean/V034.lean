@@ -47,4 +47,23 @@ theorem all_multiple_stability (s d q B e U C : ℝ)
 #print axioms glue_scalar
 #print axioms glue_vector
 #print axioms all_multiple_stability
+/-- A new distinct-zero bound from the very same local packing inequality.
+    M is any available upper bound on the second multiplicity moment. -/
+theorem distinct_frontier (s d q B e U C M : ℝ)
+    (hd : 2*d = 1+s-e)
+    (hq : q=d-s)
+    (hB : B=2-s+3*e+U)
+    (hM : B ≤ M) (hU : 0 ≤ U)
+    (h : (85763152378920/100000000000000:ℝ)
+       + (475/100000+3474/100000000)*d
+       + (1047/100000+162/100000000)*q
+       - (4138/1000000+2611/100000000)
+       - (2837/1000000)*(1/(3/4:ℝ)+(3/4:ℝ)/3-B)
+       - (487/1000000)*(1/(99/100:ℝ)+(99/100:ℝ)/3-B)
+       - (3/1000000)*C ≤ d) :
+    (215777884887827/251499228750000:ℝ)
+       + (2/677439)*(41-C)
+       + (63727/33871950)*(4/3-M) ≤ d := by
+  linarith
+#print axioms distinct_frontier
 end V034
