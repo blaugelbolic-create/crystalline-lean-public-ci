@@ -25,3 +25,5 @@ jobs:
 # Second extraction includes all pointwise PSD decomposition definitions.
 
 # Third extraction includes the atomic positive matrix summand and window normalization.
+
+# Fourth extraction: check the exact rectangular window and source coefficient map.
