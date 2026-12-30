@@ -1,0 +1,52 @@
+name: V035 exact third-neighbor source certificate
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v035-rank3-cert.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ['11','12','22']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - shell: bash
+        run: |
+          p=${{ matrix.pair }}
+          python research/v029_mixed_packing/v035_rank3_cert.py --l ${p:0:1} --r ${p:1:1} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rank3-${{ matrix.pair }}
+          path: result.json
+          retention-days: 30
+  arithmetic:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          python - <<'PY'
+          from fractions import Fraction as Q
+          a1=Q(478474,10**8)+Q(661,10**7)-Q(339,10**7)
+          a2=Q(1525636,10**8)+Q(661,10**7)-Q(339,10**7)+2*(Q(1013,10**7)-Q(25,10**8))
+          beta=Q(416411,10**8)+3*(Q(2054,10**8)-Q(854,10**8))
+          lam=Q(3,10**6)+2*Q(1,10**7)
+          a=a2-a1;G=Q(3324,10**6);K=sum(v*(1/al+al/3-2) for al,v in [(Q(3,4),Q(2837,10**6)),(Q(99,100),Q(487,10**6))])
+          for C in (Q(2013021,50000),Q(304247,10000)):
+              b=Q(85763152378920,10**14)-beta-K-lam*C
+              s=(2*b-(1-a2))/(1-a2+2*(a+G))
+              d=(b+a+G+(2*G-a)*Q(-5,6))/(1-a1+2*a)
+              print("RANK3 CONDITIONAL",str(C),str(s),float(s),str(d),float(d))
+          PY
