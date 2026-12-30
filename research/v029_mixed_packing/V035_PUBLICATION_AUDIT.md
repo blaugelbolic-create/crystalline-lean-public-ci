@@ -99,3 +99,25 @@ The two candidates are independent of the exact rational replay. V035 runs a bou
  +b_3't \ge c_3'+y_3'(1_{l=2}+1_{r=2}).
 \]
 There are only three unordered label patterns, and the sign reversal is the existing conjugate-coordinate symmetry. This *replaces* the rank-three pair-only inequality (no reuse), uses additional source geometry disjoint from ranks one and two, and pays an additional moment fee at most \(2\mu C\), since a multiple center has at most two rank-three incidences. Ranks 4–10 remain unchanged. Exact scalar update is \(a_1\mapsto a_1+c_3'-c_3,\ a_2\mapsto a_2+c_3'-c_3+2(y_3'-y_3),\ \beta\mapsto\beta+3(b_3'-b_3),\ r\mapsto r+2\mu\). This allows rigorous 1D continuous certificates, not a 3D/4D global reproof, if numerical falsification leaves a positive net gain. Search and exact certificate are separate stages.
+
+
+## 7. Full rational replacement of the IEEE interval layer — PASS
+
+[Complete replay aggregation run 52649109361](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52649109361) verifies all **36 shards across the 9 regions previously relying on IEEE outward enclosures**. Every one of their 47,946 original leaves was independently certified with exact rational interval inequalities, with zero refinement required. The remaining 15 regions of the original complete 68,646-leaf cover were already rational. Thus the original conservative V032/V033 continuous inequalities now have a complete exact-rational replay; no binary64 interval comparison needs to be trusted. Numerical solves still propose witnesses, but no solver optimum is accepted as an inequality. The aggregate confirms shard indices, identical input artifact SHA256 per region, exact partition of input leaves, nonnegative exact margins, and counts. This closes the major computational publication gate. Preserve both original and replay workflows and artifacts, and the proved global cover. The independent analytic review/full theorem Lean integration remains separate.
+
+## 8. Positive new global refinement — third-neighbor source atom
+
+[Continuous rank-three exact certificate run 52648974205](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52648974205) passed all three label cases using exact rational interval duals: 57 leaves for 11, 190 for 12, 353 for 22 (**600 total**). Minimum accepted margins respectively \(8.2398431\cdot10^{-10},1.4632553\cdot10^{-7},3.0698544\cdot10^{-7}\). These are not just numerical samples. The new constants are
+\[
+ b_3'=2.054\cdot10^{-5},\quad c_3'=6.61\cdot10^{-5},\quad y_3'=1.013\cdot10^{-4},\quad \mu=10^{-7}.
+\]
+The initial 7-setting search and continuous minimization are separately recorded in [run 52648710206](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52648710206); rounded constants leave a positive interval margin. The exact proof covers \([0,(c_3'+y_3'(1_{l=2}+1_{r=2}))/b_3']\), with length alone proving the rest. The two orientations for 12 and 21 follow by conjugation and reversal of the shared coordinates. This proof retains third-neighbor matrix atoms, not merely third-neighbor pair energy: the original positive source decomposition in V034 §2 allows any finite neighbor selection. The two-sided additional norm fee is at most \(2\mu C\), by the same incidence ledger. The old rank-three pair-only inequality is replaced, and ranks 4–10 remain unchanged. No pair or localizer atom is counted twice.
+
+The exact revised coefficients are \(a_1=240847/50000000,\ a_2=774533/50000000,\ \beta'=420011/100000000,\ r'=1/312500\), with the old two \(\gamma_\alpha\). Using the V035 tight projected ceiling \(C=304247/10000\) gives the fractions
+\[
+ s\ge\frac{89739252625427}{125297466525000}=0.7162096338757317\ldots,\qquad
+ d\ge\frac{215867023900427}{251591298750000}=0.8580067155459485\ldots
+\]
+with classical \(M=4/3\), i.e. **71.6209633876% simple and 85.8006715546% distinct**. Without detector projection \(C=2013021/50000\), the fractions are \(12818780390741/17899638075000\) and \(215859234010187/251591298750000\), i.e. 71.6147462705% and 85.7975753067%. These improve on the V035 tight-budget-only conclusions without adding any analytic hypothesis. They are conditional on RH and the same pinned source identities and ordinary-math transfer. The independent final aggregate and concrete coefficient Lean check are in the V035 rank3 final workflow.
+
+This additional proof has demonstrable value: it crosses 71.62% in the projected version while strengthening the distinct bound, with only 600 new one-dimensional intervals, rather than a new 3D/4D global reproof. It is an incremental quantitative improvement, not a proof of RH. No claim is made that the numerical three-dimensional gluing candidate has been certified.
