@@ -45,15 +45,15 @@ if __name__=='__main__':
     opt=max(ct);print("GRID OPTIMUM",opt,flush=True)
     # Continuous local adversary at each pattern, from low-grid points and seeded random starts.
     rng=np.random.default_rng(20261230);results=[]
-    for score,c,xi in sorted(ct,reverse=True)[:3]:
+    for score,c,xi in sorted(ct,reverse=True)[:1]:
         best=1e9;bestrec=None
         for (l,r,R),arr in rows.items():
             f=lambda x:corrected(x,l,r,R)+xi*sum(x)
-            n=16;ix=np.argsort(arr[:,3]+xi*np.sum(arr[:,:3],axis=1))[:n]
-            starts=[arr[j,:3] for j in ix]+[rng.uniform(0,min(40,c/xi),3) for _ in range(12)]
+            n=8;ix=np.argsort(arr[:,3]+xi*np.sum(arr[:,:3],axis=1))[:n]
+            starts=[arr[j,:3] for j in ix]+[rng.uniform(0,min(40,c/xi),3) for _ in range(6)]
             lim=min(100,max(32,c/xi))
             for x in starts:
-                z=minimize(f,x,bounds=[(0,lim)]*3,method='L-BFGS-B',options={'maxiter':250,'ftol':1e-11,'gtol':1e-8})
+                z=minimize(f,x,bounds=[(0,lim)]*3,method='L-BFGS-B',options={'maxiter':120,'ftol':1e-11,'gtol':1e-8})
                 if z.fun<best:best=float(z.fun);bestrec=[l,r,R,*map(float,z.x)]
         rec={"grid":score,"xi":xi,"grid_c":c,"continuous_c":best,"bestrec":bestrec,"continuous_s":bound(best,xi)}
         results.append(rec);print("ADVERSARY",json.dumps(rec),flush=True)
