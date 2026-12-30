@@ -23,3 +23,5 @@ jobs:
           retention-days: 30
 
 # Second extraction includes all pointwise PSD decomposition definitions.
+
+# Third extraction includes the atomic positive matrix summand and window normalization.
