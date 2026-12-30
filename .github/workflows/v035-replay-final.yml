@@ -1,0 +1,57 @@
+name: V035 aggregate independent rational replay
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v035-replay-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52647829181
+          pattern: 'rational-*'
+          path: replay
+      - shell: bash
+        run: |
+          python - <<'PY'
+          from fractions import Fraction as Q
+          from collections import defaultdict
+          from pathlib import Path
+          import json
+          groups=defaultdict(list);count=0
+          for p in Path("replay").rglob("result.json"):
+              x=json.loads(p.read_text());key=(tuple(x["pattern"]),x["box"])
+              assert Q(x["min_margin"])>=0
+              assert x["certified"]>=x["assigned"] and x["certified"]==x["assigned"]+x["refined"]
+              groups[key].append(x);count+=1
+          expected={((1,2,2),1),((1,2,2),0),((2,2,2),0),((1,1,2),0),((2,2,2),2),((2,1,2),0),((2,1,2),1),((2,1,2),2),((2,2,2),1)}
+          assert set(groups)==expected and count==36
+          total=cert=refine=0
+          summary=[]
+          for key,rs in sorted(groups.items()):
+              assert {r["shard"] for r in rs}==set(range(4)) and len(rs)==4
+              assert {r["parts"] for r in rs}=={4}
+              assert len({r["original_sha256"] for r in rs})==1
+              assert len({r["original_leaves"] for r in rs})==1
+              N=rs[0]["original_leaves"]
+              assert sum(r["assigned"] for r in rs)==N
+              for r in rs:assert r["assigned"]==len(range(r["shard"],N,4))
+              nn=sum(r["certified"] for r in rs);rr=sum(r["refined"] for r in rs)
+              total+=N;cert+=nn;refine+=rr
+              summary.append({"pattern":key[0],"box":key[1],"old_leaves":N,"rational_leaves":nn,"refinements":rr,"source_sha256":rs[0]["original_sha256"]})
+              print("REGION RATIONAL PASS",key,N,nn,rr)
+          print("FULL RATIONAL REPLAY PASS",len(groups),"regions",count,"shards",total,"original leaves",cert,"rational leaves",refine,"refinements",flush=True)
+          Path("rational-final.json").write_text(json.dumps({"regions":summary,"original_leaves":total,"rational_leaves":cert,"refinements":refine},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v035-complete-rational-replay
+          path: rational-final.json
+          retention-days: 30
