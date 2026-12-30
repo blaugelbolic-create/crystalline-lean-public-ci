@@ -1,0 +1,93 @@
+name: V033 complete interval cover audit
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v033-complete-cover.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52634637069
+          pattern: 'proof-*'
+          path: original
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52635327850
+          pattern: 'taylor-*'
+          path: taylor
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52635916299
+          pattern: 'ulp-*'
+          path: ulp
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52638704594
+          pattern: 'curvature-*'
+          path: ulp/curvature
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52639168383
+          pattern: 'tail-certificates'
+          path: tail
+      - name: Verify rational rectangle coverage
+        run: |
+          python research/v029_mixed_packing/coverage.py --original original --taylor taylor --ulp ulp --out final.json
+          cat final.json
+      - name: Independent tail cover and exact global arithmetic
+        shell: bash
+        run: |
+          python - <<'PY'
+          from fractions import Fraction as Q
+          from pathlib import Path
+          import json
+          r=json.loads(next(Path('tail').rglob('tail-proof.json')).read_text())
+          seen=set()
+          n=0
+          for rec in r["rectangles"]:
+              w=rec["w"];b=Q(rec["b"]);c=Q(rec["c"])
+              key=(w,b,c);assert key not in seen;seen.add(key)
+              rows=sorted(tuple(map(Q,row)) for row in rec["leaves"])
+              t=Q(0)
+              for lo,hi,mar in rows:
+                  assert lo==t and hi>lo and mar>=0
+                  t=hi
+              assert t==c/b
+              n+=len(rows)
+          expected={(w,b,c+i*y) for b,c,y in [(Q(854,10**8),Q(339,10**7),Q(25,10**8)),(Q(1,10**8),Q(12,10**8),Q(8,10**8))] for w,i in [(1,0),(2,1),(4,2)]}
+          assert seen==expected and n==352
+          a1=Q(475,100000)+Q(3474,10**8);a2=Q(1522,100000)+Q(3636,10**8)
+          a=a2-a1;beta=Q(4138,10**6)+Q(2611,10**8)
+          gam=[Q(2837,10**6),Q(487,10**6)];alph=[Q(3,4),Q(99,100)]
+          G=sum(gam);K=sum(g*(1/alpha+alpha/3-2) for g,alpha in zip(gam,alph))
+          d0=Q(85763152378920,10**14);D=1-a2+2*(a+G)
+          out={}
+          for C in (41,31):
+              s=(2*(d0-beta-K-Q(3,10**6)*C)-(1-a2))/D
+              assert s==Q(r["results"][str(C)][0]) and s>Q(716089,10**6)
+              stab=[(1-a2+6*G-2*a)/D,2*a/D,2*G/D,2/D]
+              assert stab==list(map(Q,r["results"][str(C)][1:]))
+              out[C]={"bound":str(s),"value":float(s),"stability":list(map(str,stab))}
+              print("EXACT V033",C,s,float(s),flush=True)
+          print("TAIL COVER PASS",n,"intervals",len(seen),"regions",flush=True)
+          Path("tail_final.json").write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: complete-v033-cover
+          path: |
+            final.json
+            tail_final.json
+          retention-days: 30
