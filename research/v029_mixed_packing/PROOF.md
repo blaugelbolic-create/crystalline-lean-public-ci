@@ -1,6 +1,6 @@
 # V032 — Overlapping mixed-neighbor proof of a candidate beyond V029
 
-30 December 2026. **Proof status at this checkpoint:** the original interval proof and a more conservative joint-Taylor certificate are running; the original six continuous numerical adversary searches all returned positive margins. A target-exceeding result is claimed only after exact rectangle coverage is confirmed. The arithmetic implication has an independent Lean formalization; the analytic premises and the full zeta theorem are not yet formalized in that file.
+30 December 2026. **Proof status at this checkpoint:** the 24/24 conservative continuous regions have been certified and the rational sweep of their 68,646 retained leaves has passed. The original six continuous numerical adversary searches all returned positive margins. The remaining analytic proof task is the independent source insertion audit. The arithmetic implication has an independent Lean formalization; the analytic premises and the full zeta theorem are not yet formalized in that file.
 
 ## 1. What is combined
 
@@ -94,10 +94,14 @@ The [complete assembly audit](https://github.com/blaugelbolic-create/crystalline
 
 The accelerated [outward-ULP proof](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52635916299) covers the same difficult conservative rectangles with a vectorized implementation of the joint Taylor proof. It makes the IEEE assumptions explicit, performs integer row-dot products with overflow checks and outward rounding after every binary interval operation. The original trig enclosures remain rational. Prefer the exact rational proof job where available.
 
-Coverage script research/v029_mixed_packing/coverage.py verifies the saved rectangular tilings by a rational sweep of vertical strips, rejects missing/overlapping intervals, and calculates both exact final constants independently of the optimizer. At the current checkpoint 15 of 24 regions have completed the stronger proof, and the remaining regions are still running across proof variants. Do not claim completion until the union passes coverage.
+Coverage script research/v029_mixed_packing/coverage.py verifies the saved rectangular tilings by a rational sweep of vertical strips, rejects missing/overlapping intervals, and calculates both exact final constants independently of the optimizer. At the earlier checkpoint 15 of 24 regions had completed the stronger proof. The union now passes coverage (see below).
 
 An independent one-dimensional fallback is being certified in research/v029_mixed_packing/edge_cert.py. It uses edge constants (0.000966, 0.002258, 0.00355), length cost .000903, short-law cost .000497 at alpha=.75 and moment cost lambda=1e-6. Because the middle edge coefficient is the arithmetic mean of the two outer ones, double-edge counts cancel exactly. If its three continuous certificates pass, the aggregate ordinary-math weakening is
 \[
  d\ge d_0+0.000966d+0.002584q-0.000903-0.000497(1/(3/4)+(3/4)/3-B)-41\,10^{-6}.
 \]
 It would imply s≥0.7154704055 with all-zero budget (or 0.7154903534 with detector budget), independently of the two-dimensional result. Again this is conditional until all required proof certificates pass.
+
+## 7. Complete conservative continuous proof
+
+[Successful artifact-level rational coverage audit](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52643473720): all 24 pattern/box regions, 68,646 leaves, no missing regions. Original stronger regions, accelerated ULP region 122,1, and all eight locally curvature-certified regions satisfy the common conservative constants. The final 212,0 local curvature certificate contained 12,442 leaves. The conditional V032 exact scalar result under the source transfer is 89714784537827/125280540000000 (budget 41), or 89722209537827/125280540000000 (budget 31). The independent additional pair-rank 3–10 inequalities (V033) raise these to 89712821862827/125276441400000 and 89720246862827/125276441400000 respectively; all six tail covers and exact arithmetic also passed in the same aggregation. See [V033 detailed report](V033.md). The common conservative pointwise inequality is fully certified. The original remaining analytical zeta source-transfer audit is not performed by the interval or Lean arithmetic checks, and must be completed before claiming the new theorem. No proof of RH/GRH or of the original V029 signed-prime H inequality is claimed.
