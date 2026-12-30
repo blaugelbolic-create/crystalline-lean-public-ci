@@ -1,0 +1,55 @@
+name: V034 relational gluing and exact ledger
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v034-gluing.yml']
+permissions:
+  contents: read
+jobs:
+  finite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python research/v029_mixed_packing/v034_graph_incidence.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v034-incidence
+          path: graph_incidence.json
+  gluing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        left: ['11','12','21','22']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - run: python research/v029_mixed_packing/v034_gluing_gap.py --left ${{ matrix.left }} --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v034-glue-${{ matrix.left }}
+          path: result.json
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/v029_mixed_packing/lean
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: |
+          lake update
+          lake exe cache get
+      - run: lake env lean V034.lean
