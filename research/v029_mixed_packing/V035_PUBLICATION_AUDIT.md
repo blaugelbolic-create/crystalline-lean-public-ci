@@ -125,3 +125,7 @@ This additional proof has demonstrable value: it crosses 71.62% in the projected
 ## 9. Reproduction bundle preparation
 
 The complete source-pinned offline wrapper and reproduction manifest are in [V035_REPRODUCE.md](V035_REPRODUCE.md). The supplement workflow assembles actual saved local proof artifacts, exact rational replay reports, source audit excerpts, final arithmetic certificates and unchanged Apache-2.0 upstream source with SHA256 manifest. It also reruns the original exact cover and one local rank-three certificate offline. This is a preparatory reproducibility archive, not a publication.
+
+## 10. Verified preliminary supplement
+
+[Package workflow 52649621308](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52649621308) succeeded. [Download the archived ZIP artifact](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52649621308/artifacts/18199521045): `Tuma_Localizer_Transfer_V035_Supplement.zip`, 139 files, approximately 2.7 MB, SHA256 `e132067d7bc0085e992ab3b3a7a2f363cd629ada7135740eb14cc692b6ee8d66`. Internal SHA256 manifest verified; upstream source pin verified; complete 24/24 coverage independently checked offline from the archive and one rank-three case reproduced offline. The archive is a preliminary technical supplement, not a released manuscript. Its GitHub artifact retention is limited; save the ZIP when preparing the Zenodo supplement.
