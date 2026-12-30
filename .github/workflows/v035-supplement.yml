@@ -1,0 +1,121 @@
+name: V035 reproducible preliminary supplement
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v035-supplement.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p bundle/research bundle/upstream bundle/evidence
+          cp -r research/v029_mixed_packing research/v029_moment_binding research/v029_joint_neighborhood bundle/research/
+          cp LICENSE bundle/LICENSE
+          cp research/v029_mixed_packing/V035_REPRODUCE.md bundle/README.md
+          curl -fsSL "https://raw.githubusercontent.com/josusanmartin/riemann/6c5798669c947e9f76fda4c888e5a3658e4a00c4/submissions/knausgard-rh-two-level-hats-distinct/proof/Solution.lean" -o bundle/upstream/Solution.lean
+          echo "0da025d6566551886ec217c4c19f2c8335ae256cb6a81e5a0130c8b0d25c5784  bundle/upstream/Solution.lean" | sha256sum -c
+          cp LICENSE bundle/upstream/LICENSE-APACHE-2.0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52634637069
+          pattern: 'proof-*'
+          path: bundle/evidence/original
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52635327850
+          pattern: 'taylor-*'
+          path: bundle/evidence/taylor
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52635916299
+          pattern: 'ulp-*'
+          path: bundle/evidence/ulp
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52638704594
+          pattern: 'curvature-*'
+          path: bundle/evidence/ulp/curvature
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52639168383
+          pattern: 'tail-certificates'
+          path: bundle/evidence/tail
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52643473720
+          pattern: 'complete-v033-cover'
+          path: bundle/evidence/v033-cover
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52647829181
+          pattern: 'rational-*'
+          path: bundle/evidence/rational-replay
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52649109361
+          pattern: 'v035-complete-rational-replay'
+          path: bundle/evidence/rational-final
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52647829181
+          pattern: 'v035-exact-projection'
+          path: bundle/evidence/moment
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52648974205
+          pattern: 'rank3-*'
+          path: bundle/evidence/rank3
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52649227857
+          pattern: 'v035-rank3-final'
+          path: bundle/evidence/rank3-final
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52644772133
+          pattern: 'v034-pinned-source-extract'
+          path: bundle/evidence/source-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52645288218
+          pattern: 'v034-pinned-source-extract'
+          path: bundle/evidence/source-endpoint
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install numpy==2.6.0 scipy==1.18.1
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          cd bundle
+          python research/v029_mixed_packing/coverage.py --original evidence/original --taylor evidence/taylor --ulp evidence/ulp --out offline-cover-recheck.json
+          python research/v029_mixed_packing/v035_offline.py --source upstream/Solution.lean research/v029_mixed_packing/v035_rank3_cert.py --l 1 --r 1 --out offline-rank3-check.json
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS >/dev/null
+          echo "SUPPLEMENT VERIFIED $(find . -type f | wc -l) files"
+          zip -qr ../Tuma_Localizer_Transfer_V035_Supplement.zip .
+          cd ..
+          ls -lh Tuma_Localizer_Transfer_V035_Supplement.zip
+          sha256sum Tuma_Localizer_Transfer_V035_Supplement.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tuma_Localizer_Transfer_V035_Supplement
+          path: Tuma_Localizer_Transfer_V035_Supplement.zip
+          retention-days: 30
