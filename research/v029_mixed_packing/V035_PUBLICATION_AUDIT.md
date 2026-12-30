@@ -77,3 +77,25 @@ where the discrepancy is from jointly minimizing the symmetric half-neighbor pie
 A second direction is a new purely two-dimensional localizer rearrangement: combine the central symmetric and right adjacent pieces at the same coefficient vector, explicitly discard the right second-neighbor term, retain the left-side second neighbor without duplication, and fit potentials and pair/length budgets anew. Although one positive atom is dropped, less artificial independence may still yield a stronger bound; test adversarially before investing in continuous verification.
 
 The two candidates are independent of the exact rational replay. V035 runs a bounded numerical adversary campaign and a 2D rearrangement search; no new global percentage from these searches is claimed until continuous certification.
+
+
+## 6. Verified V035 updates (01:47 CET)
+
+**Exact general theorem:** [Lean run 52648474035](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52648474035) passes simple_frontier, distinct_frontier and budget_monotone with only the standard axioms. The first attempt failed to normalize polynomial products in linarith; the explicit ring-normalized proof was then accepted. These reusable symbolic implications are strictly more general than the two previously fixed rational numbers.
+
+**Exact tighter endpoint budgets:** the moment job in [52647829181](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52647829181) recomputed all 36 diagonals and exact real projection. It verified the strict rational ceilings \(C=2013021/50000\) and \(C=304247/10000\). For the latter, exact fractions are \(s\ge89720674023077/125276441400000,\ d\ge30826533864011/35928461250000\), i.e. 71.6181534376% simple and 85.7997609458% distinct. For the former \(s\ge89713371000977/125276441400000,\ d\ge215778434025977/251499228750000\), i.e. 71.6123239121% and 85.7968571508%. These are exact scalar corollaries of V034, not additional analytical assumptions. The whole analytic theorem still depends on the audited original source certificate.
+
+**One-direction 3D glue:** 85,184 grid configurations across eight labels followed by 112 continuous local adversarial starts. The best grid candidate with \(\xi=10^{-7}\) initially gave \(c\approx0.00039684\), but continuous falsification reduced it to \(c\approx0.00025332\); the latter numerical candidate would give 71.624853486% simple. Its tiny length coefficient makes the compact interval proof domain very large, and the continuous local search did not exhaust it. It is not a certified improvement. A larger \(\xi\), tail-specific analytic bound, and continuous proof on active slack regions are needed.
+
+**Asymmetric 2D rearrangement:** [run 52648237644](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52648237644) tested 52,488 grid cases and three continuous cutting passes. Last candidate only 71.6121144% before certification, with a negative continuous margin; it does not outperform established V034. Dropping the right remote neighbor to lower the dimension is not a productive replacement with those coefficients.
+
+**Independent rational replay:** ongoing [run 52647829181](https://github.com/blaugelbolic-create/crystalline-lean-public-ci/actions/runs/52647829181). All completed replay shards have passed so far. The difficult 212,0 region is still in progress. Do not equate first-page job listing with complete 36-shard coverage; aggregate all saved reports after completion.
+
+**New, more economical one-dimensional route:** retain the *actual* positive third-neighbor source atom, omitted from the geometric localizer in V034, inside the already used rank-three pair payment. For rank-three labels \(l,r\), use
+\[
+ 2l r\sum_\alpha\gamma_\alpha K_\alpha(t)
+ +2\,1_{l=2}J_\mu((t),(r))
+ +2\,1_{r=2}J_\mu((-t),(l))
+ +b_3't \ge c_3'+y_3'(1_{l=2}+1_{r=2}).
+\]
+There are only three unordered label patterns, and the sign reversal is the existing conjugate-coordinate symmetry. This *replaces* the rank-three pair-only inequality (no reuse), uses additional source geometry disjoint from ranks one and two, and pays an additional moment fee at most \(2\mu C\), since a multiple center has at most two rank-three incidences. Ranks 4–10 remain unchanged. Exact scalar update is \(a_1\mapsto a_1+c_3'-c_3,\ a_2\mapsto a_2+c_3'-c_3+2(y_3'-y_3),\ \beta\mapsto\beta+3(b_3'-b_3),\ r\mapsto r+2\mu\). This allows rigorous 1D continuous certificates, not a 3D/4D global reproof, if numerical falsification leaves a positive net gain. Search and exact certificate are separate stages.
