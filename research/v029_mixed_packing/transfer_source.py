@@ -9,7 +9,7 @@ src,meta=packet(raw.decode('utf-8'),'text',True)
 chunks=src.decode().split(chr(30))
 print("PIN",URL,"SOURCE_SHA256",hashlib.sha256(raw).hexdigest(),"packet",meta,flush=True)
 # Match complete declarations, not just signature excerpts. Also capture their enclosing section and index.
-keys=['main_estimate','loc_smooth_mixed','loc_mixed','G2','avg','cw','Dsc','dsc','locMeanSq','locEval','locKernel','locTerm','locSum','locQuad','locWeight','LGram','locGram','LocM','InputsM','MomentNonneg','classInd','classMu','locOf','locP','locB','lVec','locRowC','localSum','kap1_ge_one','cor63_fixed','mean_sq','G2_mean','gramNorm','Gram','locPair','cvalC','fEval','factor16']
+keys=['pointwise_lower','Mo','Mfull','Mfull_err','ccStar','Gmat','locForm','Emat','lambdaGamma','quad','Mzero','zeroTerm','Mpos','Mzero_sum','Msum','winFT','windowFT','bfun','bfun_continuous','lower','lower_le','eval','h','h_ge_one','loc_smooth_mixed','main_estimate','loc_smooth_mixed','loc_mixed','G2','avg','cw','Dsc','dsc','locMeanSq','locEval','locKernel','locTerm','locSum','locQuad','locWeight','LGram','locGram','LocM','InputsM','MomentNonneg','classInd','classMu','locOf','locP','locB','lVec','locRowC','localSum','kap1_ge_one','cor63_fixed','mean_sq','G2_mean','gramNorm','Gram','locPair','cvalC','fEval','factor16']
 decl=re.compile(r'^(?:(?:private|noncomputable|protected|opaque) )*(?:def|theorem|lemma|structure|class|abbrev|axiom|instance)\s+([^\s(:{]+)',re.M)
 out=[]
 for ix,chunk in enumerate(chunks):
@@ -22,7 +22,7 @@ for ix,chunk in enumerate(chunks):
             if len(frag)>35000:frag=frag[:35000]+'\n[TRUNCATED]\n'
             out.append((ix,name,frag))
 # Print complete important blocks first; artifact retains all matches.
-priority=['main_estimate','loc_smooth_mixed','loc_mixed','G2','avg','cw','dsc','LocM','InputsM','MomentNonneg','locKernel','locQuad','classInd','classMu','locP','lVec','locRowC','cor63_fixed']
+priority=['pointwise_lower','Mo','Mfull','Mfull_err','ccStar','Gmat','locForm','Emat','lambdaGamma','quad','Mzero','Mpos','Msum','winFT','windowFT','bfun','lower','lower_le','main_estimate','loc_smooth_mixed','loc_mixed','G2','avg','cw','dsc','LocM','InputsM','MomentNonneg','locKernel','locQuad','classInd','classMu','locP','lVec','locRowC','cor63_fixed']
 for key in priority:
     for ix,name,frag in out:
         if name==key:
