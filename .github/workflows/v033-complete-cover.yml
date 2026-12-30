@@ -91,3 +91,5 @@ jobs:
             final.json
             tail_final.json
           retention-days: 30
+
+# Re-run after fixing the final.json output argument shadowing.
