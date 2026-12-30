@@ -27,3 +27,5 @@ jobs:
 # Third extraction includes the atomic positive matrix summand and window normalization.
 
 # Fourth extraction: check the exact rectangular window and source coefficient map.
+
+# Final transfer extraction: exact stepG and W16 definitions.
