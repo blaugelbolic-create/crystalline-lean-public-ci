@@ -1,0 +1,265 @@
+name: V035 rational certification and relational improvement
+on:
+  push:
+    branches: ['research/v029-joint-neighborhood-20261229']
+    paths: ['.github/workflows/v035-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - p: '122'
+            b: 1
+            run: 52635916299
+            artifact: 'ulp-122-1'
+            shard: 0
+          - p: '122'
+            b: 1
+            run: 52635916299
+            artifact: 'ulp-122-1'
+            shard: 1
+          - p: '122'
+            b: 1
+            run: 52635916299
+            artifact: 'ulp-122-1'
+            shard: 2
+          - p: '122'
+            b: 1
+            run: 52635916299
+            artifact: 'ulp-122-1'
+            shard: 3
+          - p: '122'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-122-0'
+            shard: 0
+          - p: '122'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-122-0'
+            shard: 1
+          - p: '122'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-122-0'
+            shard: 2
+          - p: '122'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-122-0'
+            shard: 3
+          - p: '222'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-222-0'
+            shard: 0
+          - p: '222'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-222-0'
+            shard: 1
+          - p: '222'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-222-0'
+            shard: 2
+          - p: '222'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-222-0'
+            shard: 3
+          - p: '112'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-112-0'
+            shard: 0
+          - p: '112'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-112-0'
+            shard: 1
+          - p: '112'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-112-0'
+            shard: 2
+          - p: '112'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-112-0'
+            shard: 3
+          - p: '222'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-222-2'
+            shard: 0
+          - p: '222'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-222-2'
+            shard: 1
+          - p: '222'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-222-2'
+            shard: 2
+          - p: '222'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-222-2'
+            shard: 3
+          - p: '212'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-212-0'
+            shard: 0
+          - p: '212'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-212-0'
+            shard: 1
+          - p: '212'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-212-0'
+            shard: 2
+          - p: '212'
+            b: 0
+            run: 52638704594
+            artifact: 'curvature-212-0'
+            shard: 3
+          - p: '212'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-212-1'
+            shard: 0
+          - p: '212'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-212-1'
+            shard: 1
+          - p: '212'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-212-1'
+            shard: 2
+          - p: '212'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-212-1'
+            shard: 3
+          - p: '212'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-212-2'
+            shard: 0
+          - p: '212'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-212-2'
+            shard: 1
+          - p: '212'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-212-2'
+            shard: 2
+          - p: '212'
+            b: 2
+            run: 52638704594
+            artifact: 'curvature-212-2'
+            shard: 3
+          - p: '222'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-222-1'
+            shard: 0
+          - p: '222'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-222-1'
+            shard: 1
+          - p: '222'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-222-1'
+            shard: 2
+          - p: '222'
+            b: 1
+            run: 52638704594
+            artifact: 'curvature-222-1'
+            shard: 3
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: prior
+      - run: python research/v029_mixed_packing/v035_rational_replay.py --artifact "$(find prior -name result.json)" --shard ${{ matrix.shard }} --parts 4 --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rational-${{ matrix.p }}-${{ matrix.b }}-${{ matrix.shard }}
+          path: result.json
+          retention-days: 30
+  gluing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - run: python research/v029_mixed_packing/v035_oneway_glue.py --out result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v035-oneway-gradient-search
+          path: result.json
+  moment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - run: python research/v029_mixed_packing/detector_projection.py
+      - shell: bash
+        run: |
+          python - <<'PY'
+          from fractions import Fraction as Q
+          import json
+          r=json.load(open("detector_projection.json"))
+          print("PROJECTION EXACT", r["total"], r["budget"])
+          assert Q(r["total"]) < Q(4026042,100000)
+          assert Q(r["budget"]) < Q(304247,10000)
+          for C in (Q(4026042,100000),Q(304247,10000)):
+              s=Q(89712821862827,125276441400000)+Q(12500000,6327093)*Q(3,10**6)*(41-C)
+              d=Q(215777884887827,251499228750000)+Q(2,677439)*(41-C)
+              print("TIGHT ENDPOINT",str(C),str(s),float(s),str(d),float(d))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v035-exact-projection
+          path: detector_projection.json
