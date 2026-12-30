@@ -21,3 +21,5 @@ jobs:
           lake update
           lake exe cache get
       - run: lake env lean V035.lean
+
+# Recheck with explicit polynomial normalization.
