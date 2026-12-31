@@ -1,0 +1,49 @@
+name: V039 mixed Fourier amplitude cone
+on:
+  push:
+    branches:
+      - research/v039-mixed-kernel-cone-20261231
+    paths:
+      - '.github/workflows/v039-mixed-cone.yml'
+      - 'research/v039_kernel_cone/**'
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      ZETA_SRC: ${{ github.workspace }}
+    defaults:
+      run:
+        working-directory: research/v039_kernel_cone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Exact rational cross-budget checks
+        run: python cone.py --sanity
+      - name: Matched-grid Fejer and mixed-amplitude search
+        run: CONE_STEP=.12 CONE_OUTPUT=cone-coarse-results.json python cone.py
+      - name: Finer matched-grid reduced-active search
+        run: CONE_STEP=.06 CONE_ACTIVE=cone-coarse-results.json CONE_OUTPUT=cone-fine-results.json python cone.py
+      - name: Off-grid falsification and observed-margin shift
+        run: python falsify_cone.py cone-fine-results.json
+      - name: Save reproducible numerical diagnostics (not proof)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v039-cone-diagnostics
+          path: research/v039_kernel_cone/*results.json
+      - name: Save shifted candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v039-shifted-candidate
+          path: research/v039_kernel_cone/cone-falsified-shifted.json
+          if-no-files-found: warn
