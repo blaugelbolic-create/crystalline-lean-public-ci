@@ -1,0 +1,77 @@
+name: V040 exchange-candidate exact interval certification
+on:
+  push:
+    branches:
+      - research/v040-gram-cone-20261231
+    paths:
+      - '.github/workflows/v040-exchange-interval.yml'
+      - 'research/v039_kernel_cone/certify_cone.py'
+      - 'research/v039_kernel_cone/candidate39_exchange.json'
+permissions:
+  contents: read
+concurrency:
+  group: v040-exchange-interval-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  triples:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        pattern: ['111','112','121','122','212','222']
+        region: [0,1,2,3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      ZETA_SRC: ${{ github.workspace }}
+    defaults:
+      run:
+        working-directory: research/v039_kernel_cone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Exact rational continuous rectangle certification
+        run: |
+          mkdir -p cert40exchange
+          python certify_cone.py --candidate candidate39_exchange.json --mode triple --pattern ${{ matrix.pattern }} --region ${{ matrix.region }} --output cert40exchange/t${{ matrix.pattern }}-${{ matrix.region }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v040-exchange-triple-${{ matrix.pattern }}-${{ matrix.region }}
+          path: research/v039_kernel_cone/cert40exchange/
+  ranks:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ['rank','tails']
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      ZETA_SRC: ${{ github.workspace }}
+    defaults:
+      run:
+        working-directory: research/v039_kernel_cone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Exact rational interval rank or tail certificate
+        run: |
+          mkdir -p cert40exchange
+          python certify_cone.py --candidate candidate39_exchange.json --mode ${{ matrix.mode }} --output cert40exchange/${{ matrix.mode }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v040-exchange-${{ matrix.mode }}
+          path: research/v039_kernel_cone/cert40exchange/
