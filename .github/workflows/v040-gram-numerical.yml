@@ -1,0 +1,35 @@
+name: V040 Gram-cone spectral pricing numerical reproduction
+on:
+  push:
+    branches: [research/v040-gram-cone-20261231]
+    paths: ['.github/workflows/v040-gram-numerical.yml','research/v039_kernel_cone/price_cone.py']
+permissions:
+  contents: read
+jobs:
+  pricing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ZETA_SRC: ${{ github.workspace }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      CONE_STEP: '.12'
+      CONE_ADVERSARY: cone-exchange-shifted.json
+      PRICING_ROUNDS: '8'
+    defaults:
+      run:
+        working-directory: research/v039_kernel_cone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.3.5 scipy==1.17.0
+      - run: python price_cone.py | tee gram-coarse.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v040-gram-grid
+          path: |
+            research/v039_kernel_cone/gram-results.json
+            research/v039_kernel_cone/gram-coarse.log
